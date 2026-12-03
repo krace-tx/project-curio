@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/godot_env_sync/ui/env_sync_dialog.gd" id="1_5gb3d"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_header_bar.tscn" id="2_fmbn1"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_paths_panel.tscn" id="3_70ok6"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_component_tree.tscn" id="4_j5dgm"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_terminal_panel.tscn" id="5_tydlp"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_shield_key_dialog.tscn" id="6_kdig"]
+
+[node name="EnvSyncDialog" type="Window" unique_id=1685280802]
+title = "Env Sync"
+initial_position = 2
+size = Vector2i(1080, 740)
+visible = false
+transient = true
+min_size = Vector2i(900, 580)
+script = ExtResource("1_5gb3d")
+
+[node name="BackgroundPanel" type="PanelContainer" parent="." unique_id=2033364552]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="SafeMargin" type="MarginContainer" parent="BackgroundPanel" unique_id=123010668]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="RootColumn" type="VBoxContainer" parent="BackgroundPanel/SafeMargin" unique_id=2142801430]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="HeaderBar" parent="BackgroundPanel/SafeMargin/RootColumn" unique_id=1082711017 instance=ExtResource("2_fmbn1")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PathsPanel" parent="BackgroundPanel/SafeMargin/RootColumn" unique_id=163126345 instance=ExtResource("3_70ok6")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WorkspaceSplit" type="VSplitContainer" parent="BackgroundPanel/SafeMargin/RootColumn" unique_id=973635787]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="ComponentTreePanel" parent="BackgroundPanel/SafeMargin/RootColumn/WorkspaceSplit" unique_id=2100712808 instance=ExtResource("4_j5dgm")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TerminalPanel" parent="BackgroundPanel/SafeMargin/RootColumn/WorkspaceSplit" unique_id=662911326 instance=ExtResource("5_tydlp")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PollTimer" type="Timer" parent="." unique_id=268449782]
+unique_name_in_owner = true
+wait_time = 0.1
+
+[node name="ShieldKeyDialog" parent="." unique_id=1942002099 instance=ExtResource("6_kdig")]
+unique_name_in_owner = true

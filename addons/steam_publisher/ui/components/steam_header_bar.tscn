@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/steam_publisher/ui/components/steam_header_bar.gd" id="1_hcvtj"]
+
+[node name="SteamHeaderBar" type="HBoxContainer" unique_id=747282004]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_hcvtj")
+
+[node name="StatusBadge" type="PanelContainer" parent="." unique_id=624402765]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="BadgeRow" type="HBoxContainer" parent="StatusBadge" unique_id=95571541]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="StatusIcon" type="TextureRect" parent="StatusBadge/BadgeRow" unique_id=2134701205]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 3
+
+[node name="PrefixLabel" type="Label" parent="StatusBadge/BadgeRow" unique_id=832656953]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Steam"
+
+[node name="StatusLabel" type="Label" parent="StatusBadge/BadgeRow" unique_id=494982242]
+unique_name_in_owner = true
+layout_mode = 2
+text = "AppID 480 · Spacewar"
+
+[node name="TopSpacer" type="Control" parent="." unique_id=626342943]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SettingsButton" type="Button" parent="." unique_id=994048574]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+toggle_mode = true
+text = "Settings"
+
+[node name="RefreshButton" type="Button" parent="." unique_id=379487566]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "Refresh"
+
+[node name="SaveButton" type="Button" parent="." unique_id=1643508931]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "Save"
+
+[node name="PortalButton" type="Button" parent="." unique_id=41296751]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "Portal"
+
+[node name="StopButton" type="Button" parent="." unique_id=1083313218]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "Stop"

@@ -1,0 +1,21 @@
+"DepotBuild"
+{
+	"DepotID" "{{DEPOT_ID}}"
+
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+
+	"FileExclusion" "*.pdb"
+	"FileExclusion" "*.sym"
+	"FileExclusion" "*.debug"
+	"FileExclusion" "*.skey"
+	"FileExclusion" "*shield.map"
+	"FileExclusion" "*.unwrapped"
+	"FileExclusion" "*.DS_Store"
+	"FileExclusion" "Thumbs.db"
+	"FileExclusion" "steam_appid.txt"
+}

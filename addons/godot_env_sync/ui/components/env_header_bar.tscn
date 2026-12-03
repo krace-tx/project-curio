@@ -1,0 +1,181 @@
+[gd_scene format=3 uid="uid://t3phkhxm7huf"]
+
+[ext_resource type="Script" uid="uid://c35x0kgqkl4aq" path="res://addons/godot_env_sync/ui/components/env_header_bar.gd" id="1_y8mhg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8mhg"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.52, 0.92, 0.64, 0.12)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.92, 0.64, 0.32)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5yiii"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.22, 0.44, 0.88, 0.36)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.58, 0.98, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mrfc"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.18, 0.36, 0.76, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.58, 0.98, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mwwnv"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.28, 0.5, 0.94, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.68, 1, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plh6v"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.82, 0.24, 0.24, 0.34)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.4, 0.4, 0.68)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ch2xr"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.72, 0.18, 0.18, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.4, 0.4, 0.88)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wfxi0"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.9, 0.28, 0.28, 0.48)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.5, 0.5, 0.88)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="EnvHeaderBar" type="HBoxContainer" unique_id=1082711017]
+theme_override_constants/separation = 8
+script = ExtResource("1_y8mhg")
+
+[node name="StatusBadge" type="PanelContainer" parent="." unique_id=1664740863]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_y8mhg")
+
+[node name="BadgeRow" type="HBoxContainer" parent="StatusBadge" unique_id=1139957117]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StatusIcon" type="TextureRect" parent="StatusBadge/BadgeRow" unique_id=1171084870]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+stretch_mode = 3
+
+[node name="EngineLabel" type="Label" parent="StatusBadge/BadgeRow" unique_id=1838268764]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.749, 0.796, 0.851, 1)
+text = "Engine"
+
+[node name="VersionValue" type="Label" parent="StatusBadge/BadgeRow" unique_id=655668896]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.522, 0.922, 0.624, 1)
+text = "4.7.1.stable · Synced"
+
+[node name="TopSpacer" type="Control" parent="." unique_id=1059200735]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RefreshButton" type="Button" parent="." unique_id=221806781]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+text = "Refresh"
+
+[node name="SaveButton" type="Button" parent="." unique_id=582788126]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+text = "Save"
+
+[node name="AlignAllButton" type="Button" parent="." unique_id=1670520142]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 30)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_5yiii")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_7mrfc")
+theme_override_styles/hover = SubResource("StyleBoxFlat_mwwnv")
+text = "Align All"
+
+[node name="StopButton" type="Button" parent="." unique_id=249567605]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_plh6v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ch2xr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wfxi0")
+text = "Stop"

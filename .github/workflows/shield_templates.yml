@@ -1,0 +1,133 @@
+name: Shield Six-Platform Custom Templates
+
+on:
+  workflow_dispatch:
+    inputs:
+      godot_ref:
+        description: Godot git tag or branch
+        required: true
+        default: '4.7.1-stable'
+
+jobs:
+  windows-desktop:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install scons
+      - shell: pwsh
+        env:
+          SHIELD_KEY_B64: ${{ secrets.SHIELD_KEY_B64 }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SHIELD_KEY_B64)) { throw 'Missing secret SHIELD_KEY_B64' }
+          python addons/shield_exporter/native/scripts/build_custom_templates.py --clone --branch "${{ inputs.godot_ref }}" --platform windows --arch "${{ matrix.arch }}" --out "build/templates/${{ inputs.godot_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shield-template-windows-${{ matrix.arch }}
+          path: build/templates/${{ inputs.godot_ref }}/*
+
+  macos-universal:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install scons
+      - env:
+          SHIELD_KEY_B64: ${{ secrets.SHIELD_KEY_B64 }}
+        run: |
+          test -n "${SHIELD_KEY_B64}" || { echo "Missing secret SHIELD_KEY_B64" >&2; exit 1; }
+          python3 addons/shield_exporter/native/scripts/build_custom_templates.py --clone --branch "${{ inputs.godot_ref }}" --platform macos --arch universal --out "build/templates/${{ inputs.godot_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shield-template-macos-universal
+          path: build/templates/${{ inputs.godot_ref }}/*
+
+  linux-desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev libwayland-dev
+          pip install scons
+      - env:
+          SHIELD_KEY_B64: ${{ secrets.SHIELD_KEY_B64 }}
+        run: |
+          test -n "${SHIELD_KEY_B64}" || { echo "Missing secret SHIELD_KEY_B64" >&2; exit 1; }
+          python3 addons/shield_exporter/native/scripts/build_custom_templates.py --clone --branch "${{ inputs.godot_ref }}" --platform linuxbsd --arch x86_64 --out "build/templates/${{ inputs.godot_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shield-template-linux-x86_64
+          path: build/templates/${{ inputs.godot_ref }}/*
+
+  android-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: pip install scons
+      - env:
+          SHIELD_KEY_B64: ${{ secrets.SHIELD_KEY_B64 }}
+        run: |
+          test -n "${SHIELD_KEY_B64}" || { echo "Missing secret SHIELD_KEY_B64" >&2; exit 1; }
+          python3 addons/shield_exporter/native/scripts/build_custom_templates.py --clone --branch "${{ inputs.godot_ref }}" --platform android --out "build/templates/${{ inputs.godot_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shield-template-android
+          path: build/templates/${{ inputs.godot_ref }}/*
+
+  ios-mobile:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install scons
+      - env:
+          SHIELD_KEY_B64: ${{ secrets.SHIELD_KEY_B64 }}
+        run: |
+          test -n "${SHIELD_KEY_B64}" || { echo "Missing secret SHIELD_KEY_B64" >&2; exit 1; }
+          python3 addons/shield_exporter/native/scripts/build_custom_templates.py --clone --branch "${{ inputs.godot_ref }}" --platform ios --out "build/templates/${{ inputs.godot_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shield-template-ios-xcframework
+          path: build/templates/${{ inputs.godot_ref }}/*
+
+  web-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.64'
+      - run: pip install scons
+      - env:
+          SHIELD_KEY_B64: ${{ secrets.SHIELD_KEY_B64 }}
+        run: |
+          test -n "${SHIELD_KEY_B64}" || { echo "Missing secret SHIELD_KEY_B64" >&2; exit 1; }
+          python3 addons/shield_exporter/native/scripts/build_custom_templates.py --clone --branch "${{ inputs.godot_ref }}" --platform web --out "build/templates/${{ inputs.godot_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shield-template-web-wasm32
+          path: build/templates/${{ inputs.godot_ref }}/*

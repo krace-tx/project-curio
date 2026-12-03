@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/steam_publisher/ui/components/steam_settings_drawer.gd" id="1_j6esk"]
+
+[node name="SteamSettingsDrawer" type="PanelContainer" unique_id=1026248792]
+size_flags_horizontal = 3
+script = ExtResource("1_j6esk")
+
+[node name="DrawerColumn" type="VBoxContainer" parent="." unique_id=941721097]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DrawerHeader" type="HBoxContainer" parent="DrawerColumn" unique_id=530668377]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SectionTitle" type="Label" parent="DrawerColumn/DrawerHeader" unique_id=97437386]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Settings"
+
+[node name="PresetRiskLabel" type="Label" parent="DrawerColumn/DrawerHeader" unique_id=1188871662]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="SteamCmdRow" type="HBoxContainer" parent="DrawerColumn" unique_id=117390722]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="SteamCmdLabel" type="Label" parent="DrawerColumn/SteamCmdRow" unique_id=1180462862]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "SteamCMD"
+
+[node name="SteamCmdEdit" type="LineEdit" parent="DrawerColumn/SteamCmdRow" unique_id=1211350848]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="BrowseCmdButton" type="Button" parent="DrawerColumn/SteamCmdRow" unique_id=1246228338]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "Browse"
+
+[node name="InstallCmdButton" type="Button" parent="DrawerColumn/SteamCmdRow" unique_id=779614547]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "Install"
+
+[node name="ProfileRow" type="HBoxContainer" parent="DrawerColumn" unique_id=297352364]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ProfileLabel" type="Label" parent="DrawerColumn/ProfileRow" unique_id=2003084528]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Profile"
+
+[node name="AppNameEdit" type="LineEdit" parent="DrawerColumn/ProfileRow" unique_id=1252891699]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Game"
+clear_button_enabled = true
+
+[node name="AppIdLabel" type="Label" parent="DrawerColumn/ProfileRow" unique_id=835440476]
+unique_name_in_owner = true
+layout_mode = 2
+text = "App ID"
+
+[node name="AppIdSpin" type="SpinBox" parent="DrawerColumn/ProfileRow" unique_id=1788993709]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+max_value = 999999999.0
+value = 480.0
+rounded = true
+allow_greater = true
+
+[node name="WinDepotLabel" type="Label" parent="DrawerColumn/ProfileRow" unique_id=1418165604]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Win"
+
+[node name="WinDepotSpin" type="SpinBox" parent="DrawerColumn/ProfileRow" unique_id=808039704]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+max_value = 999999999.0
+rounded = true
+allow_greater = true
+
+[node name="MacDepotLabel" type="Label" parent="DrawerColumn/ProfileRow" unique_id=909950780]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mac"
+
+[node name="MacDepotSpin" type="SpinBox" parent="DrawerColumn/ProfileRow" unique_id=1944044692]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+max_value = 999999999.0
+rounded = true
+allow_greater = true
+
+[node name="LinuxDepotLabel" type="Label" parent="DrawerColumn/ProfileRow" unique_id=537138875]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Linux"
+
+[node name="LinuxDepotSpin" type="SpinBox" parent="DrawerColumn/ProfileRow" unique_id=272617932]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+max_value = 999999999.0
+rounded = true
+allow_greater = true
+
+[node name="SecurityRow" type="HBoxContainer" parent="DrawerColumn" unique_id=778877458]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="SecurityTitleLabel" type="Label" parent="DrawerColumn/SecurityRow" unique_id=1989381798]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Security"
+
+[node name="ShieldCheck" type="CheckBox" parent="DrawerColumn/SecurityRow" unique_id=1668921972]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+button_pressed = true
+text = "Shield Pack"
+
+[node name="DrmWrapCheck" type="CheckBox" parent="DrawerColumn/SecurityRow" unique_id=945096075]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+text = "Steam DRM"
+
+[node name="DrmCompatCheck" type="CheckBox" parent="DrawerColumn/SecurityRow" unique_id=1492970935]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+disabled = true
+button_pressed = true
+text = "Compat Flag"
+
+[node name="CmdFileDialog" type="FileDialog" parent="." unique_id=2101944132]
+unique_name_in_owner = true
+title = "Open a File"
+file_mode = 0
+access = 2
+use_native_dialog = true

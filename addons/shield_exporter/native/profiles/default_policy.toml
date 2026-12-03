@@ -1,0 +1,37 @@
+# Shield 通用固定保护策略，零框架依赖，适用任意 Godot 4 工程
+
+[protection]
+enable_semantic_poison = true
+enable_api_gateway = true
+enable_vm_lowering = true
+strip_comments = true
+lexicon_domain = "mixed"
+
+[whitelist]
+# 仅保留 Shield 运行时桥接符号；Autoload、场景反射、字符串反射、Resource 与 get_property_list 序列化类全部自动识别保留
+keep_symbols = [
+    "ShieldBridge",
+    "ShieldRuntime",
+    "commit_state",
+    "mount_verified_patch",
+    "is_native_active",
+    "verify_payload_sha256"
+]
+
+# 免混淆与免改写的插件目录前缀
+keep_path_prefixes = [
+    "res://addons/"
+]
+
+[gateway]
+# 收敛至数字槽位网关的 Godot 引擎高频实例方法
+routed_methods = [
+    "get_node_or_null",
+    "has_node",
+    "set_meta",
+    "get_meta",
+    "has_meta",
+    "emit_signal",
+    "is_inside_tree",
+    "queue_free"
+]

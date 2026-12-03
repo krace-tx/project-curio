@@ -1,0 +1,76 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Project Curio"
+config/version="0.1.0"
+run/main_scene="res://src/app/boot/boot_scene.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="project_curio"
+config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.992125, 0.959447, 0.892338, 1)
+config/icon="res://icon.png"
+config/macos_native_icon="res://icon.icns"
+config/windows_native_icon="res://icon.ico"
+
+[autoload]
+
+App="*res://src/framework/runtime/autoload/app.gd"
+EventBus="*res://src/framework/runtime/autoload/event_bus.gd"
+PerfStat="*uid://brhrw524atjxy"
+
+[debug]
+
+gdscript/warnings/redundant_await=0
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/build_isolation/plugin.cfg", "res://addons/ffmpeg/plugin.cfg", "res://addons/flow_graph/plugin.cfg", "res://addons/godot_cpp_ext/plugin.cfg", "res://addons/godot_env_sync/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/godotsteam/plugin.cfg", "res://addons/locate_in_filesystem/plugin.cfg", "res://addons/perf_stat/plugin.cfg", "res://addons/shield_exporter/plugin.cfg", "res://addons/steam_publisher/plugin.cfg", "res://addons/video_player_android/plugin.cfg", "res://addons/video_player_ios/plugin.cfg")
+
+[file_customization]
+
+folder_colors={
+"res://addons/": "gray",
+"res://android/": "gray",
+"res://build/": "gray",
+"res://docs/": "blue",
+"res://docs/architecture/": "purple",
+"res://docs/deployment/": "teal",
+"res://docs/design/": "orange",
+"res://src/": "green",
+"res://src/app/": "blue",
+"res://src/assets/": "orange",
+"res://src/features/": "teal",
+"res://src/framework/": "red",
+"res://src/test/": "pink"
+}
+
+[physics]
+
+common/physics_ticks_per_second=120
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+textures/vram_compression/import_etc2_astc=true
+
+[steam]
+
+store/wishlist_app_id=480

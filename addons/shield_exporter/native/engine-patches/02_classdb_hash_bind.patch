@@ -1,0 +1,16 @@
+diff --git a/core/config/project_settings.cpp b/core/config/project_settings.cpp
+index 0e078c3..27706b1 100644
+--- a/core/config/project_settings.cpp
++++ b/core/config/project_settings.cpp
+@@ -579,7 +579,11 @@ void ProjectSettings::_emit_changed() {
+ }
+ 
+ bool ProjectSettings::load_resource_pack(const String &p_pack, bool p_replace_files, int p_offset) {
++#if defined(MODULE_SHIELD_ENABLED) && !defined(TOOLS_ENABLED)
++	return false;
++#else
+ 	return ProjectSettings::_load_resource_pack(p_pack, p_replace_files, p_offset, false);
++#endif
+ }
+ 
+ bool ProjectSettings::_load_resource_pack(const String &p_pack, bool p_replace_files, int p_offset, bool p_main_pack) {

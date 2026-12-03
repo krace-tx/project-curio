@@ -1,0 +1,19 @@
+#!/usr/bin/env python
+# ==============================================================================
+# 文件职责：Shield Godot 原生模块 SCons 构建脚本
+#
+# 核心作用：
+# 1. 克隆 Godot 模块公共编译环境 env_modules，隔离本模块的独立编译参数。
+# 2. 注入 GODOT_MODULE 宏，激活 ShieldFileAccess 与 ShieldPackSource 等引擎适配类。
+# 3. 在非 MSVC 平台启用 -fvisibility=hidden，收敛符号导出以减少逆向分析靶点。
+# 4. 将唯一实现编译单元 register_types.cpp 注册进引擎 modules_sources 静态链接列表。
+# ==============================================================================
+
+Import("env")
+Import("env_modules")
+
+env_shield = env_modules.Clone()
+env_shield.Append(CPPDEFINES=["GODOT_MODULE"])
+if env_shield.get("platform", "") != "windows" or env_shield.get("use_mingw", False):
+    env_shield.Append(CCFLAGS=["-fvisibility=hidden"])
+env_shield.add_source_files(env.modules_sources, "register_types.cpp")

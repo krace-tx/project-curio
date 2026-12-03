@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/godot_env_sync/ui/components/env_paths_panel.gd" id="1_dh5jv"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_path_row.tscn" id="2_vfe73"]
+[ext_resource type="PackedScene" path="res://addons/godot_env_sync/ui/components/env_shield_key_row.tscn" id="3_skrow"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ac3vl"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0.16)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.07)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="EnvPathsPanel" type="PanelContainer" unique_id=2074916673]
+theme_override_styles/panel = SubResource("StyleBoxFlat_ac3vl")
+script = ExtResource("1_dh5jv")
+
+[node name="PathsColumn" type="VBoxContainer" parent="." unique_id=330327877]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PathsHeader" type="HBoxContainer" parent="PathsColumn" unique_id=1595660842]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PathsTitle" type="Label" parent="PathsColumn/PathsHeader" unique_id=1745305653]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.82, 1)
+text = "Paths"
+
+[node name="PathsSpacer" type="Control" parent="PathsColumn/PathsHeader" unique_id=1806824871]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AdvancedToggle" type="Button" parent="PathsColumn/PathsHeader" unique_id=172585076]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 22)
+layout_mode = 2
+text = "More"
+flat = true
+
+[node name="ToolchainRootRow" parent="PathsColumn" unique_id=565132785 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Toolchain Root"
+
+[node name="AndroidSdkRow" parent="PathsColumn" unique_id=745660053 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Android SDK"
+
+[node name="JavaSdkRow" parent="PathsColumn" unique_id=742359054 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Java SDK"
+
+[node name="GodotSourceRow" parent="PathsColumn" unique_id=1188330803 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Godot Source"
+
+[node name="ShieldKeyRow" parent="PathsColumn" unique_id=1942001099 instance=ExtResource("3_skrow")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AdvancedRows" type="VBoxContainer" parent="PathsColumn" unique_id=1047370673]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ShieldOutRow" parent="PathsColumn/AdvancedRows" unique_id=1838702611 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Shield Dir"
+
+[node name="KeystoreRow" parent="PathsColumn/AdvancedRows" unique_id=1261163837 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Keystore"
+pick_file = true
+
+[node name="VulkanSdkRow" parent="PathsColumn/AdvancedRows" unique_id=2018747371 instance=ExtResource("2_vfe73")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Vulkan SDK"
+
+[node name="DirPicker" type="FileDialog" parent="." unique_id=1552355969]
+unique_name_in_owner = true
+title = "Open a Directory"
+file_mode = 2
+access = 2
+use_native_dialog = true

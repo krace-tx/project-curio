@@ -1,0 +1,40 @@
+diff --git a/modules/gdscript/gdscript_tokenizer_buffer.cpp b/modules/gdscript/gdscript_tokenizer_buffer.cpp
+index 01ea731..c6c7644 100644
+--- a/modules/gdscript/gdscript_tokenizer_buffer.cpp
++++ b/modules/gdscript/gdscript_tokenizer_buffer.cpp
+@@ -32,6 +32,11 @@
+ 
+ #include "core/io/compression.h"
+ #include "core/io/marshalls.h"
++#include "modules/modules_enabled.gen.h" // IWYU pragma: keep.
++#if defined(MODULE_SHIELD_ENABLED) && __has_include("modules/shield/generated/shield_tokenizer_perm.gen.h")
++#include "modules/shield/generated/shield_tokenizer_perm.gen.h"
++#define SHIELD_TOKEN_SHUFFLE_ACTIVE 1
++#endif
+ 
+ int GDScriptTokenizerBuffer::_token_to_binary(const Token &p_token, Vector<uint8_t> &r_buffer, int p_start, HashMap<StringName, uint32_t> &r_identifiers_map, HashMap<Variant, uint32_t> &r_constants_map) {
+ 	int pos = p_start;
+@@ -175,7 +180,11 @@ Error GDScriptTokenizerBuffer::set_code_buffer(const Vector<uint8_t> &p_buffer)
+ 		for (uint32_t j = 0; j < len; j++) {
+ 			uint8_t tmp[4];
+ 			for (uint32_t k = 0; k < 4; k++) {
++#ifdef SHIELD_TOKEN_SHUFFLE_ACTIVE
++				tmp[k] = shield::generated::GDSCRIPT_TOKEN_DECODE[b[j * 4 + k]] ^ 0xb6;
++#else
+ 				tmp[k] = b[j * 4 + k] ^ 0xb6;
++#endif
+ 			}
+ 			cs.write[j] = decode_uint32(tmp);
+ 		}
+@@ -313,7 +322,11 @@ Vector<uint8_t> GDScriptTokenizerBuffer::parse_code_string(const String &p_code,
+ 			encode_uint32(s[i], tmp);
+ 
+ 			for (int b = 0; b < 4; b++) {
++#ifdef SHIELD_TOKEN_SHUFFLE_ACTIVE
++				contents.write[buf_pos + b] = shield::generated::GDSCRIPT_TOKEN_ENCODE[tmp[b] ^ 0xb6];
++#else
+ 				contents.write[buf_pos + b] = tmp[b] ^ 0xb6;
++#endif
+ 			}
+ 
+ 			buf_pos += 4;

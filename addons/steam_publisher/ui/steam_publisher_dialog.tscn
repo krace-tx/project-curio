@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/steam_publisher/ui/steam_publisher_dialog.gd" id="1_uid84"]
+[ext_resource type="PackedScene" path="res://addons/steam_publisher/ui/components/steam_header_bar.tscn" id="2_dcf7u"]
+[ext_resource type="PackedScene" path="res://addons/steam_publisher/ui/components/steam_build_card.tscn" id="3_lub7k"]
+[ext_resource type="PackedScene" path="res://addons/steam_publisher/ui/components/steam_upload_form.tscn" id="4_0frl0"]
+[ext_resource type="PackedScene" path="res://addons/steam_publisher/ui/components/steam_settings_drawer.tscn" id="5_vsnbe"]
+[ext_resource type="PackedScene" path="res://addons/steam_publisher/ui/components/steam_terminal_panel.tscn" id="6_iao47"]
+
+[node name="SteamPublisherDialog" type="Window" unique_id=899695006]
+title = "Steam Publisher"
+initial_position = 2
+size = Vector2i(1040, 760)
+visible = false
+transient = true
+min_size = Vector2i(900, 680)
+script = ExtResource("1_uid84")
+
+[node name="BackgroundPanel" type="PanelContainer" parent="." unique_id=668623707]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="WindowColumn" type="VBoxContainer" parent="BackgroundPanel" unique_id=556717099]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="TitleBarPanel" type="PanelContainer" parent="BackgroundPanel/WindowColumn" unique_id=1282407118]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleBarRow" type="HBoxContainer" parent="BackgroundPanel/WindowColumn/TitleBarPanel" unique_id=246059061]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleSafeLeft" type="Control" parent="BackgroundPanel/WindowColumn/TitleBarPanel/TitleBarRow" unique_id=438748890]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WindowTitleLabel" type="Label" parent="BackgroundPanel/WindowColumn/TitleBarPanel/TitleBarRow" unique_id=1016170345]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Steam Publisher"
+
+[node name="TitleBarSpacer" type="Control" parent="BackgroundPanel/WindowColumn/TitleBarPanel/TitleBarRow" unique_id=644553216]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SafeMargin" type="MarginContainer" parent="BackgroundPanel/WindowColumn" unique_id=1596093224]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="RootColumn" type="VBoxContainer" parent="BackgroundPanel/WindowColumn/SafeMargin" unique_id=132650000]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="HeaderBar" parent="BackgroundPanel/WindowColumn/SafeMargin/RootColumn" unique_id=747282004 instance=ExtResource("2_dcf7u")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WorkbenchRow" type="HBoxContainer" parent="BackgroundPanel/WindowColumn/SafeMargin/RootColumn" unique_id=755061324]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BuildCard" parent="BackgroundPanel/WindowColumn/SafeMargin/RootColumn/WorkbenchRow" unique_id=524915416 instance=ExtResource("3_lub7k")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="UploadForm" parent="BackgroundPanel/WindowColumn/SafeMargin/RootColumn/WorkbenchRow" unique_id=1471465841 instance=ExtResource("4_0frl0")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SettingsDrawer" parent="BackgroundPanel/WindowColumn/SafeMargin/RootColumn" unique_id=1026248792 instance=ExtResource("5_vsnbe")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="TerminalPanel" parent="BackgroundPanel/WindowColumn/SafeMargin/RootColumn" unique_id=674107724 instance=ExtResource("6_iao47")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PollTimer" type="Timer" parent="." unique_id=69879070]
+unique_name_in_owner = true
+wait_time = 0.1

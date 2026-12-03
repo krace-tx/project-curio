@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/godot_env_sync/ui/components/env_shield_key_dialog.gd" id="1_kdig"]
+
+[node name="EnvShieldKeyDialog" type="Window" unique_id=1942002001]
+title = "Shield Key"
+initial_position = 2
+size = Vector2i(600, 400)
+visible = false
+transient = true
+exclusive = true
+min_size = Vector2i(520, 340)
+script = ExtResource("1_kdig")
+
+[node name="BackgroundPanel" type="PanelContainer" parent="." unique_id=1942002002]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Margin" type="MarginContainer" parent="BackgroundPanel" unique_id=1942002003]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="Column" type="VBoxContainer" parent="BackgroundPanel/Margin" unique_id=1942002004]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="TargetRow" type="HBoxContainer" parent="BackgroundPanel/Margin/Column" unique_id=1942002005]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TargetLabel" type="Label" parent="BackgroundPanel/Margin/Column/TargetRow" unique_id=1942002006]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "Key Path"
+
+[node name="TargetPathEdit" type="LineEdit" parent="BackgroundPanel/Margin/Column/TargetRow" unique_id=1942002007]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="TargetBrowseButton" type="Button" parent="BackgroundPanel/Margin/Column/TargetRow" unique_id=1942002008]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+text = "Browse"
+
+[node name="ModeTabs" type="TabContainer" parent="BackgroundPanel/Margin/Column" unique_id=1942002009]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Import" type="MarginContainer" parent="BackgroundPanel/Margin/Column/ModeTabs" unique_id=1942002010]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+metadata/_tab_index = 0
+
+[node name="ImportColumn" type="VBoxContainer" parent="BackgroundPanel/Margin/Column/ModeTabs/Import" unique_id=1942002011]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="SourceRow" type="HBoxContainer" parent="BackgroundPanel/Margin/Column/ModeTabs/Import/ImportColumn" unique_id=1942002012]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SourceLabel" type="Label" parent="BackgroundPanel/Margin/Column/ModeTabs/Import/ImportColumn/SourceRow" unique_id=1942002013]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "Key File"
+
+[node name="SourceFileEdit" type="LineEdit" parent="BackgroundPanel/Margin/Column/ModeTabs/Import/ImportColumn/SourceRow" unique_id=1942002014]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="SourceBrowseButton" type="Button" parent="BackgroundPanel/Margin/Column/ModeTabs/Import/ImportColumn/SourceRow" unique_id=1942002015]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+text = "Browse"
+
+[node name="PasteLabel" type="Label" parent="BackgroundPanel/Margin/Column/ModeTabs/Import/ImportColumn" unique_id=1942002016]
+layout_mode = 2
+text = "Key Content"
+
+[node name="PasteContentEdit" type="TextEdit" parent="BackgroundPanel/Margin/Column/ModeTabs/Import/ImportColumn" unique_id=1942002017]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+placeholder_text = "root_seed=... / Base64"
+wrap_mode = 1
+
+[node name="Generate" type="MarginContainer" parent="BackgroundPanel/Margin/Column/ModeTabs" unique_id=1942002018]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+metadata/_tab_index = 1
+
+[node name="GenerateColumn" type="VBoxContainer" parent="BackgroundPanel/Margin/Column/ModeTabs/Generate" unique_id=1942002019]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="GenerateStatusLabel" type="Label" parent="BackgroundPanel/Margin/Column/ModeTabs/Generate/GenerateColumn" unique_id=1942002020]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ready to Generate"
+
+[node name="OverwriteCheck" type="CheckBox" parent="BackgroundPanel/Margin/Column/ModeTabs/Generate/GenerateColumn" unique_id=1942002021]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Overwrite Existing Key"
+
+[node name="ErrorLabel" type="Label" parent="BackgroundPanel/Margin/Column" unique_id=1942002022]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.5, 0.48, 1)
+
+[node name="ButtonBar" type="HBoxContainer" parent="BackgroundPanel/Margin/Column" unique_id=1942002023]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="CancelButton" type="Button" parent="BackgroundPanel/Margin/Column/ButtonBar" unique_id=1942002024]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 30)
+layout_mode = 2
+text = "Cancel"
+
+[node name="SubmitButton" type="Button" parent="BackgroundPanel/Margin/Column/ButtonBar" unique_id=1942002025]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 30)
+layout_mode = 2
+text = "Import"
+
+[node name="KeyFilePicker" type="FileDialog" parent="." unique_id=1942002026]
+unique_name_in_owner = true
+title = "Import Shield Key"
+file_mode = 0
+access = 2
+use_native_dialog = true

@@ -1,0 +1,27 @@
+[configuration]
+
+entry_symbol = "godot_cpp_ext_library_init"
+compatibility_minimum = "4.5"
+reloadable = true
+
+[libraries]
+
+macos.editor = "res://addons/godot_cpp_ext/bin/macos/libgodot_cpp_ext.macos.universal.dylib"
+macos.debug = "res://addons/godot_cpp_ext/bin/macos/libgodot_cpp_ext.macos.universal.dylib"
+macos.release = "res://addons/godot_cpp_ext/bin/macos/libgodot_cpp_ext.macos.universal.dylib"
+
+ios.debug = "res://addons/godot_cpp_ext/bin/ios/libgodot_cpp_ext.ios.framework"
+ios.release = "res://addons/godot_cpp_ext/bin/ios/libgodot_cpp_ext.ios.framework"
+
+android.debug.arm64 = "res://addons/godot_cpp_ext/bin/android/libgodot_cpp_ext.android.arm64.so"
+android.release.arm64 = "res://addons/godot_cpp_ext/bin/android/libgodot_cpp_ext.android.arm64.so"
+android.debug.x86_64 = "res://addons/godot_cpp_ext/bin/android/libgodot_cpp_ext.android.x86_64.so"
+android.release.x86_64 = "res://addons/godot_cpp_ext/bin/android/libgodot_cpp_ext.android.x86_64.so"
+
+windows.editor.x86_64 = "res://addons/godot_cpp_ext/bin/windows/libgodot_cpp_ext.windows.x86_64.dll"
+windows.debug.x86_64 = "res://addons/godot_cpp_ext/bin/windows/libgodot_cpp_ext.windows.x86_64.dll"
+windows.release.x86_64 = "res://addons/godot_cpp_ext/bin/windows/libgodot_cpp_ext.windows.x86_64.dll"
+
+linux.editor.x86_64 = "res://addons/godot_cpp_ext/bin/linux/libgodot_cpp_ext.linux.x86_64.so"
+linux.debug.x86_64 = "res://addons/godot_cpp_ext/bin/linux/libgodot_cpp_ext.linux.x86_64.so"
+linux.release.x86_64 = "res://addons/godot_cpp_ext/bin/linux/libgodot_cpp_ext.linux.x86_64.so"

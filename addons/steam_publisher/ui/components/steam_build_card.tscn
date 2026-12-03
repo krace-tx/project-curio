@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/steam_publisher/ui/components/steam_build_card.gd" id="1_uatiw"]
+
+[node name="SteamBuildCard" type="PanelContainer" unique_id=524915416]
+custom_minimum_size = Vector2(360, 0)
+size_flags_horizontal = 3
+script = ExtResource("1_uatiw")
+
+[node name="CardColumn" type="VBoxContainer" parent="." unique_id=2053810391]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="CardHeader" type="HBoxContainer" parent="CardColumn" unique_id=288087111]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SectionTitle" type="Label" parent="CardColumn/CardHeader" unique_id=1436075901]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Build Target"
+
+[node name="HeaderSpacer" type="Control" parent="CardColumn/CardHeader" unique_id=688233160]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="DepotLabel" type="Label" parent="CardColumn/CardHeader" unique_id=964342644]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No Depot"
+
+[node name="EditionRow" type="HBoxContainer" parent="CardColumn" unique_id=1889728720]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="EditionLabel" type="Label" parent="CardColumn/EditionRow" unique_id=345907146]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Edition"
+
+[node name="EditionOption" type="OptionButton" parent="CardColumn/EditionRow" unique_id=434492509]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PresetRow" type="HBoxContainer" parent="CardColumn" unique_id=129220974]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PresetLabel" type="Label" parent="CardColumn/PresetRow" unique_id=1555836041]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Preset"
+
+[node name="PresetOption" type="OptionButton" parent="CardColumn/PresetRow" unique_id=1628538377]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="OpenExportButton" type="Button" parent="CardColumn/PresetRow" unique_id=670874151]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "Presets"
+
+[node name="ModeRow" type="HBoxContainer" parent="CardColumn" unique_id=989132218]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="RunModeLabel" type="Label" parent="CardColumn/ModeRow" unique_id=1774017422]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Mode"
+
+[node name="RunModeOption" type="OptionButton" parent="CardColumn/ModeRow" unique_id=1754933435]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatusRow" type="HBoxContainer" parent="CardColumn" unique_id=476134384]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="StatusTitleLabel" type="Label" parent="CardColumn/StatusRow" unique_id=602146439]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Build"
+
+[node name="ArtifactStateLabel" type="Label" parent="CardColumn/StatusRow" unique_id=1525856662]
+unique_name_in_owner = true
+layout_mode = 2
+text = "○ No Path"
+
+[node name="ArtifactMetaLabel" type="Label" parent="CardColumn/StatusRow" unique_id=1165957247]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="RevealDirButton" type="Button" parent="CardColumn/StatusRow" unique_id=2034040193]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "Reveal"
+
+[node name="BottomSpacer" type="Control" parent="CardColumn" unique_id=961428101]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ExportButton" type="Button" parent="CardColumn" unique_id=290040243]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Export"

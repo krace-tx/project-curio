@@ -1,0 +1,14 @@
+"AppBuild"
+{
+	"AppID" "{{APP_ID}}"
+	"Desc" "{{BUILD_DESC}}"
+	"Preview" "{{PREVIEW_FLAG}}"
+	"SetLive" "{{TARGET_BRANCH}}"
+	"ContentRoot" "{{CONTENT_ROOT}}"
+	"BuildOutput" "{{OUTPUT_ROOT}}"
+
+	"Depots"
+	{
+		"{{DEPOT_ID}}" "{{DEPOT_VDF_PATH}}"
+	}
+}

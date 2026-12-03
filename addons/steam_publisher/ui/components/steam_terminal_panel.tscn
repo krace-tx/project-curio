@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/steam_publisher/ui/components/steam_terminal_panel.gd" id="1_dus8n"]
+
+[node name="SteamTerminalPanel" type="PanelContainer" unique_id=674107724]
+custom_minimum_size = Vector2(0, 140)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_dus8n")
+
+[node name="TerminalColumn" type="VBoxContainer" parent="." unique_id=2031610516]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="TerminalHeader" type="PanelContainer" parent="TerminalColumn" unique_id=1202292040]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HeaderRow" type="HBoxContainer" parent="TerminalColumn/TerminalHeader" unique_id=444836838]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="LogTitleLabel" type="Label" parent="TerminalColumn/TerminalHeader/HeaderRow" unique_id=1691411108]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Output"
+
+[node name="TaskProgressBar" type="ProgressBar" parent="TerminalColumn/TerminalHeader/HeaderRow" unique_id=1174659814]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(160, 8)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="HeaderSpacer" type="Control" parent="TerminalColumn/TerminalHeader/HeaderRow" unique_id=222234478]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CopyLogButton" type="Button" parent="TerminalColumn/TerminalHeader/HeaderRow" unique_id=125847836]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 32)
+layout_mode = 2
+text = "Copy"
+flat = true
+
+[node name="ClearLogButton" type="Button" parent="TerminalColumn/TerminalHeader/HeaderRow" unique_id=718135775]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 32)
+layout_mode = 2
+text = "Clear"
+flat = true
+
+[node name="LogBox" type="RichTextLabel" parent="TerminalColumn" unique_id=977035767]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_constants/line_separation = 3
+scroll_following = true
+context_menu_enabled = true
+selection_enabled = true

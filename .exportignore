@@ -1,0 +1,48 @@
+# ==============================================================================
+# Godot 导出打包忽略清单 (.exportignore)
+# ==============================================================================
+# 【定位】
+#   区别于 Godot 原生的 `.gdignore`（连同编辑器一起屏蔽，无法打开场景按 F6 调试），
+#   本清单仅在 Project -> Export 打包时生效：编辑器内正常开发调试，导出时物理剥离。
+#
+# 【语法速查（同 .gitignore，自上而下顺序匹配，最后命中的规则决定去留）】
+#   - `# ...`        注释行
+#   - `dir/`         剥离整个目录及其全部子文件
+#   - `*.ext`        剥离任意层级下的指定扩展名文件（跨层通配支持 `**`）
+#   - `!pattern`     取反白名单：在前序忽略规则下重新放行指定目录或单文件
+#   - `[tag]`        条件段落：仅当导出预设 Features 含该标签时生效（支持 `[a, b]`、`[a & !b]`、`[all]`）
+# ==============================================================================
+
+src/test/
+src/**/native/
+src/**/*.cpp
+src/**/*.h
+src/**/*.hpp
+build/
+android/
+docs/
+.agents/
+*.md
+export_presets.cfg
+steam_publisher.cfg
+*.DotSettings*
+addons/build_isolation/
+addons/godot_mcp/
+addons/blender_mcp/
+addons/locate_in_filesystem/
+addons/godot_env_sync/
+addons/scene_paths_gen/
+addons/steam_publisher/
+addons/shield_exporter/
+!addons/shield_exporter/runtime/
+addons/godot_cpp_ext/
+!addons/godot_cpp_ext/godot_cpp_ext.gdextension
+!addons/godot_cpp_ext/bin/
+addons/flow_graph/editor/
+addons/flow_graph/plugin.cfg
+addons/flow_graph/plugin.gd
+addons/perf_stat/plugin.cfg
+addons/perf_stat/plugin.gd
+
+[!perf_overlay]
+addons/perf_stat/internal/

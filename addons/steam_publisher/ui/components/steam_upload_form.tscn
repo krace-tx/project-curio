@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/steam_publisher/ui/components/steam_upload_form.gd" id="1_n6fad"]
+
+[node name="SteamUploadForm" type="PanelContainer" unique_id=1471465841]
+custom_minimum_size = Vector2(360, 0)
+size_flags_horizontal = 3
+script = ExtResource("1_n6fad")
+
+[node name="FormColumn" type="VBoxContainer" parent="." unique_id=950990281]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="CardHeader" type="HBoxContainer" parent="FormColumn" unique_id=2009009599]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SectionTitle" type="Label" parent="FormColumn/CardHeader" unique_id=183951988]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SteamPipe Upload"
+
+[node name="HeaderSpacer" type="Control" parent="FormColumn/CardHeader" unique_id=2098271238]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CmdStateLabel" type="Label" parent="FormColumn/CardHeader" unique_id=1682779829]
+unique_name_in_owner = true
+layout_mode = 2
+text = "● SteamCMD"
+
+[node name="AccountRow" type="HBoxContainer" parent="FormColumn" unique_id=1470575387]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="AccountLabel" type="Label" parent="FormColumn/AccountRow" unique_id=1697016128]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Account"
+
+[node name="UsernameEdit" type="LineEdit" parent="FormColumn/AccountRow" unique_id=1782481061]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="BranchRow" type="HBoxContainer" parent="FormColumn" unique_id=2123914121]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BranchLabel" type="Label" parent="FormColumn/BranchRow" unique_id=1003711025]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Branch"
+
+[node name="BranchEdit" type="LineEdit" parent="FormColumn/BranchRow" unique_id=1261383286]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="BranchPresetButton" type="MenuButton" parent="FormColumn/BranchRow" unique_id=1349929634]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "Presets"
+flat = false
+
+[node name="DescRow" type="HBoxContainer" parent="FormColumn" unique_id=2042233191]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="DescLabel" type="Label" parent="FormColumn/DescRow" unique_id=573751236]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Build Note"
+
+[node name="DescEdit" type="LineEdit" parent="FormColumn/DescRow" unique_id=1966646294]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="RefreshDescButton" type="Button" parent="FormColumn/DescRow" unique_id=1395765573]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "Refresh"
+
+[node name="OptionsRow" type="HBoxContainer" parent="FormColumn" unique_id=1072264607]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="OptionsLabel" type="Label" parent="FormColumn/OptionsRow" unique_id=2138313736]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Options"
+
+[node name="PreviewCheck" type="CheckBox" parent="FormColumn/OptionsRow" unique_id=607832652]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 32)
+layout_mode = 2
+text = "Preview"
+
+[node name="OpenWebCheck" type="CheckBox" parent="FormColumn/OptionsRow" unique_id=559608505]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 32)
+layout_mode = 2
+button_pressed = true
+text = "Open Web"
+
+[node name="BottomSpacer" type="Control" parent="FormColumn" unique_id=453105435]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="FormColumn" unique_id=1429414520]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SilentUploadButton" type="Button" parent="FormColumn/ActionRow" unique_id=1487248446]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Silent Upload"
+
+[node name="TerminalUploadButton" type="Button" parent="FormColumn/ActionRow" unique_id=208553570]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Upload"
+
+[node name="DefaultBranchConfirm" type="ConfirmationDialog" parent="." unique_id=456680281]
+unique_name_in_owner = true
+title = "Confirm Live Branch"
+ok_button_text = "Push Live"
+dialog_text = "Pushing a single platform directly to default branch may unlist other platforms. Continue?"

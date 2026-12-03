@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://fsawmfgvx3c0"]
+
+[ext_resource type="Script" uid="uid://c6ek46b7xm0e4" path="res://addons/godot_env_sync/ui/components/env_path_row.gd" id="1_oae3x"]
+
+[node name="EnvPathRow" type="HBoxContainer" unique_id=565132785]
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_oae3x")
+
+[node name="PathLabel" type="Label" parent="." unique_id=1231157308]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.839, 0.878, 0.929, 1)
+text = "Path"
+
+[node name="PathEdit" type="LineEdit" parent="." unique_id=837414820]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="BrowseButton" type="Button" parent="." unique_id=1675869349]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+text = "Browse"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AppEnvConfig" format=3]
+
+[ext_resource type="Script" path="res://src/app/boot/types/app_env_config.gd" id="1_env_cfg"]
+
+[resource]
+script = ExtResource("1_env_cfg")
+min_log_level = 0
+api_base_url = ""
+service_endpoints = Dictionary[StringName, String]({})
+remote_auth_enabled = false
+auth_exchange_endpoint = "/v1/auth/exchange"
+auth_refresh_endpoint = "/v1/auth/refresh"
+save_encryption_enabled = false
+save_bind_device = true
+save_auto_compress = true
+save_allow_plaintext_fallback = true
+patch_enabled = false
+patch_build_id = ""
+patch_manifest_urls = PackedStringArray()
+patch_allow_offline_fallback = true
+patch_max_unconfirmed_boots = 2

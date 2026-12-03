@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BootConfig" format=3]
+
+[ext_resource type="Script" path="res://src/app/boot/types/boot_config.gd" id="1_boot_cfg"]
+
+[resource]
+script = ExtResource("1_boot_cfg")
+entry_scene_path = ""
+entry_transition = 4
+verify_native_ext = false

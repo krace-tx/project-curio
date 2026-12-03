@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/godot_env_sync/ui/components/env_shield_key_row.gd" id="1_krow"]
+
+[node name="EnvShieldKeyRow" type="HBoxContainer" unique_id=1942001001]
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_krow")
+
+[node name="PathLabel" type="Label" parent="." unique_id=1942001002]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.839, 0.878, 0.929, 1)
+text = "Shield Key"
+
+[node name="PathEdit" type="LineEdit" parent="." unique_id=1942001003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="ActionButton" type="Button" parent="." unique_id=1942001004]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 30)
+layout_mode = 2
+text = "Setup"

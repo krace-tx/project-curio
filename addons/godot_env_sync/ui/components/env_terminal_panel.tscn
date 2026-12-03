@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://bvebd2tw2vbyi"]
+
+[ext_resource type="Script" uid="uid://ctwt1l6d45m7u" path="res://addons/godot_env_sync/ui/components/env_terminal_panel.gd" id="1_w6fcj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w6fcj"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.07, 0.09, 0.12, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xt4lr"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.11, 0.14, 0.19, 0.95)
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.07)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+
+[node name="EnvTerminalPanel" type="PanelContainer" unique_id=662911326]
+custom_minimum_size = Vector2(0, 190)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.95
+theme_override_styles/panel = SubResource("StyleBoxFlat_w6fcj")
+script = ExtResource("1_w6fcj")
+
+[node name="TerminalColumn" type="VBoxContainer" parent="." unique_id=2029105533]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="TerminalHeader" type="PanelContainer" parent="TerminalColumn" unique_id=1580859377]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xt4lr")
+
+[node name="TerminalHeaderBar" type="HBoxContainer" parent="TerminalColumn/TerminalHeader" unique_id=1308299303]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OutputLabel" type="Label" parent="TerminalColumn/TerminalHeader/TerminalHeaderBar" unique_id=1634071693]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.863, 0.922, 1)
+text = "Output"
+
+[node name="TaskProgressBar" type="ProgressBar" parent="TerminalColumn/TerminalHeader/TerminalHeaderBar" unique_id=2063290639]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(160, 8)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="LogSpacer" type="Control" parent="TerminalColumn/TerminalHeader/TerminalHeaderBar" unique_id=943650671]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CopyLogButton" type="Button" parent="TerminalColumn/TerminalHeader/TerminalHeaderBar" unique_id=1950863477]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 24)
+layout_mode = 2
+text = "Copy"
+flat = true
+
+[node name="ClearLogButton" type="Button" parent="TerminalColumn/TerminalHeader/TerminalHeaderBar" unique_id=1215750920]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 24)
+layout_mode = 2
+text = "Clear"
+flat = true
+
+[node name="LogBox" type="RichTextLabel" parent="TerminalColumn" unique_id=902931402]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_constants/line_separation = 3
+scroll_following = true
+context_menu_enabled = true
+selection_enabled = true

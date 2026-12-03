@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://ciksaat5xfx8j"]
+
+[ext_resource type="Script" uid="uid://bagtyf8pskena" path="res://addons/godot_env_sync/ui/components/env_component_tree.gd" id="1_e1wg0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e1wg0"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0.18)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.08)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="EnvComponentTree" type="PanelContainer" unique_id=2100712808]
+custom_minimum_size = Vector2(0, 210)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.15
+theme_override_styles/panel = SubResource("StyleBoxFlat_e1wg0")
+script = ExtResource("1_e1wg0")
+
+[node name="ComponentTree" type="Tree" parent="." unique_id=642365566]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 7
+columns = 5
+column_titles_visible = true
+hide_root = true
