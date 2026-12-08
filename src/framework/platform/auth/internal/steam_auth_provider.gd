@@ -1,75 +1,81 @@
 class_name SteamAuthProvider
-extends AuthProviderAdapter
+extends RefCounted
 
-## Valve Steam 平台认证适配器（GodotSteam Dynamic Reflection Bridge）。[br]
+## Valve Steam 平台身份凭证动态桥接供给器。
 ##
-## 核心特性：[br]
-## 1. [b]外部插件零硬耦合[/b]：采用 [method Engine.has_singleton] 动态探测 [code]Steam[/code] 单例，未安装 GodotSteam 插件时零编译报错；[br]
-## 2. [b]新版 WebAPI Ticket 优先[/b]：优先调用 Steamworks 推荐的 [code]getAuthTicketForWebApi(identity)[/code]，自动向下兼容 [code]getAuthSessionTicket()[/code]；[br]
-## 3. [b]Steam Deck / 离线模式无缝保底[/b]：当 Steam 客户端处于离线模式（[code]loggedOn() == false[/code] 但 [code]getSteamID() > 0[/code]）时，
-##    直接签发携带 [code]is_platform_offline = true[/code] 的真实 SteamID64 凭证，确保单机游玩与存档槽归属不断链；[br]
-## 4. [b]票据句柄生命周期闭环[/b]：登出或销毁时自动调用 [code]cancelAuthTicket[/code] 释放底层票据句柄。
+## 定位：归属 framework/platform/auth/internal，通过 Engine 单例探测对接 GodotSteam，支持 WebAPI 票据握手与 Steam 离线模式无缝保底。
+## 核心流程：setup 按需初始化 SteamAPI -> acquire_credential_async 采集 SteamID64 与昵称 -> 在线态申请 WebAPI Ticket 并在退出时释放句柄。
+## 依赖边界：仅依赖 AuthOptions、AuthCredential、Result 与引擎动态单例 Steam。
 
 #region Constants & State
-## GodotSteam 引擎单例注册名称
+## GodotSteam 引擎单例名称。
 const SINGLETON_STEAM: StringName = &"Steam"
+## 渠道不可用错误码。
+const _ERR_UNAVAILABLE: String = "Auth.ProviderUnavailable"
+## 凭证获取失败错误码。
+const _ERR_CREDENTIAL: String = "Auth.CredentialFailed"
+## 玩家或系统主动取消错误码。
+const _ERR_CANCELLED: String = "Auth.UserCancelled"
+## 票据握手超时错误码。
+const _ERR_TIMEOUT: String = "Auth.TicketTimeout"
 
-## 是否已完成进程级 Steamworks API 初始化（steamInitEx / steamInit）
+## 进程级 SteamAPI 是否已完成单次初始化。
 static var _steam_initialized: bool = false
 
-## 当前持有的 Steam 认证票据句柄（HAuthTicket，>0 时需在登出或销毁时调用 cancelAuthTicket）
+## 当前活跃的 Steam 票据句柄。
 var _active_ticket_handle: int = 0
-## 是否已收到外部取消取证指令
+## 是否已收到外部取消取证指令。
 var _cancel_requested: bool = false
 #endregion
 
 
-#region AuthProviderAdapter Implementation
+#region Provider Contract
+## 初始化供给器并尝试激活 SteamAPI。
 func setup() -> void:
 	_ensure_steam_initialized()
 
 
-func get_provider_id() -> StringName:
-	return AuthProviderType.STEAM
+## 销毁供给器并释放悬挂票据句柄。
+func dispose() -> void:
+	cancel_pending()
 
 
-func get_provider_name() -> String:
-	return "Steamworks (GodotSteam)"
-
-
-## 检测当前环境中 GodotSteam 单例是否已挂载、Steam 客户端是否正在运行且已分配有效 SteamID64。
-func is_available() -> bool:
-	var steam := _get_steam_singleton()
-	if steam == null:
-		return false
-	if not _ensure_steam_initialized():
-		return false
-	if steam.has_method("isSteamRunning") and not bool(steam.call("isSteamRunning")):
-		return false
-	if steam.has_method("getSteamID"):
-		return int(steam.call("getSteamID")) > 0
-	return false
-
-
-## 取消正在等待中的票据请求并释放已持有的 Steam HAuthTicket 句柄。
+## 取消在途票据请求并释放底层活跃句柄。
 func cancel_pending() -> void:
 	_cancel_requested = true
 	_release_active_ticket()
 
 
-## 采集 Steam 平台身份凭证（包含 SteamID64、昵称、离线状态判定及可选的 WebAPI Ticket 异步握手）。
+## 返回 Steam 渠道标识。
+func get_provider_id() -> StringName:
+	return AuthOptions.PROVIDER_STEAM
+
+
+## 返回 Steam 渠道可读名称。
+func get_provider_name() -> String:
+	return "Steamworks"
+
+
+## 检测当前环境中 GodotSteam 单例是否已挂载、Steam 客户端运行中且拥有有效 SteamID64。
+func is_available() -> bool:
+	var steam := _get_steam_singleton()
+	if steam == null or not _ensure_steam_initialized():
+		return false
+	if steam.has_method("isSteamRunning") and not bool(steam.call("isSteamRunning")):
+		return false
+	return int(steam.call("getSteamID")) > 0 if steam.has_method("getSteamID") else false
+
+
+## 采集 Steam 平台身份凭证并在在线态按需申请 WebAPI 认证票据。
 func acquire_credential_async(options: AuthOptions) -> Result:
 	_cancel_requested = false
 	var steam := _get_steam_singleton()
 	if steam == null or not is_available():
-		return Result.err_code(
-			AuthError.PROVIDER_UNAVAILABLE,
-			"Steam client is not running or GodotSteam singleton is unavailable."
-		)
+		return Result.err_code(_ERR_UNAVAILABLE, "Steam client is not running or GodotSteam singleton is unavailable.")
 
 	var steam_id: int = int(steam.call("getSteamID")) if steam.has_method("getSteamID") else 0
 	if steam_id <= 0:
-		return Result.err_code(AuthError.CREDENTIAL_FAILED, "Invalid SteamID64 (0) returned by Steamworks.")
+		return Result.err_code(_ERR_CREDENTIAL, "Invalid SteamID64 returned by Steamworks.")
 
 	var persona_name: String = "SteamPlayer"
 	if steam.has_method("getPersonaName"):
@@ -82,7 +88,7 @@ func acquire_credential_async(options: AuthOptions) -> Result:
 	var ui_lang: String = str(steam.call("getSteamUILanguage")) if steam.has_method("getSteamUILanguage") else ""
 
 	var credential := AuthCredential.new({
-		"provider": AuthProviderType.STEAM,
+		"provider": AuthOptions.PROVIDER_STEAM,
 		"platform_user_id": str(steam_id),
 		"display_name": persona_name,
 		"is_platform_offline": not is_logged_on,
@@ -93,7 +99,6 @@ func acquire_credential_async(options: AuthOptions) -> Result:
 	})
 
 	var opts := options if options != null else AuthOptions.new()
-	# 若处于 Steam 离线模式或业务配置无需在线 Ticket（纯本地直通），0ms 立即返回 Steam 身份凭证
 	if not is_logged_on or not opts.require_ticket:
 		return Result.ok(credential)
 
@@ -114,11 +119,10 @@ func acquire_credential_async(options: AuthOptions) -> Result:
 
 
 #region Internal Steam Ticket Helpers
-## 向 Steamworks 异步申请 WebAPI Ticket，优先使用 getAuthTicketForWebApi 并向下兼容旧会话票据。
 func _request_web_api_ticket_async(steam: Object, opts: AuthOptions) -> Result:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
-		return Result.err_code(AuthError.CREDENTIAL_FAILED, "SceneTree unavailable for async Steam ticket acquisition.")
+		return Result.err_code(_ERR_CREDENTIAL, "SceneTree unavailable for async Steam ticket acquisition.")
 
 	var state := {"done": false, "result": 0, "handle": 0, "ticket_hex": ""}
 	var bind_res := _begin_steam_ticket_request(steam, opts, state)
@@ -132,7 +136,6 @@ func _request_web_api_ticket_async(steam: Object, opts: AuthOptions) -> Result:
 	return _finalize_steam_ticket_result(state, timeout_sec)
 
 
-## 绑定 Steam 票据信号并发起异步取票调用。
 func _begin_steam_ticket_request(steam: Object, opts: AuthOptions, state: Dictionary) -> Result:
 	if steam.has_method("getAuthTicketForWebApi") and steam.has_signal("get_ticket_for_web_api"):
 		var on_web_ticket := func(ticket_handle: int, result_code: int, _ticket_size: int, ticket_bytes: Variant) -> void:
@@ -146,7 +149,7 @@ func _begin_steam_ticket_request(steam: Object, opts: AuthOptions, state: Dictio
 		return Result.ok({"signal": "get_ticket_for_web_api", "cb": on_web_ticket})
 
 	if not steam.has_method("getAuthSessionTicket"):
-		return Result.err_code(AuthError.CREDENTIAL_FAILED, "Steam singleton missing ticket acquisition methods.")
+		return Result.err_code(_ERR_CREDENTIAL, "Steam singleton missing ticket acquisition methods.")
 
 	var cb := Callable()
 	if steam.has_signal("get_auth_session_ticket_response"):
@@ -167,7 +170,6 @@ func _begin_steam_ticket_request(steam: Object, opts: AuthOptions, state: Dictio
 	return Result.ok({"signal": "get_auth_session_ticket_response", "cb": cb})
 
 
-## 逐帧驱动 Steam 回调直至票据回调抵达、主动取消或等待超时。
 func _poll_steam_ticket_until_done_async(steam: Object, tree: SceneTree, state: Dictionary, timeout_sec: float) -> void:
 	var started_msec := Time.get_ticks_msec()
 	while not bool(state["done"]) and not _cancel_requested:
@@ -178,7 +180,6 @@ func _poll_steam_ticket_until_done_async(steam: Object, tree: SceneTree, state: 
 			break
 
 
-## 解绑临时注册的 Steam 票据回调信号。
 static func _disconnect_steam_ticket_signal(steam: Object, binding: Dictionary) -> void:
 	var sig_name: String = str(binding.get("signal", ""))
 	var cb: Callable = binding.get("cb", Callable())
@@ -186,18 +187,16 @@ static func _disconnect_steam_ticket_signal(steam: Object, binding: Dictionary) 
 		steam.disconnect(sig_name, cb)
 
 
-## 校验 Steam 票据等待结果并在失败或取消时释放活跃票据句柄。
 func _finalize_steam_ticket_result(state: Dictionary, timeout_sec: float) -> Result:
 	if _cancel_requested:
 		_release_active_ticket()
-		return Result.err_code(AuthError.USER_CANCELLED, "Steam ticket request was cancelled.")
+		return Result.err_code(_ERR_CANCELLED, "Steam ticket request was cancelled.")
 	if not bool(state["done"]):
 		_release_active_ticket()
-		return Result.err_code(AuthError.TICKET_TIMEOUT, "Timed out waiting for Steam auth ticket after %.1f seconds." % timeout_sec)
-	# Steam EResult k_EResultOK == 1
+		return Result.err_code(_ERR_TIMEOUT, "Timed out waiting for Steam auth ticket after %.1f seconds." % timeout_sec)
 	if int(state["result"]) != 1 or str(state["ticket_hex"]).is_empty():
 		_release_active_ticket()
-		return Result.err_code(AuthError.CREDENTIAL_FAILED, "Steam auth ticket failed with EResult=%d." % int(state["result"]))
+		return Result.err_code(_ERR_CREDENTIAL, "Steam auth ticket failed with EResult=%d." % int(state["result"]))
 	return Result.ok({
 		"ticket_handle": _active_ticket_handle if _active_ticket_handle > 0 else int(state["handle"]),
 		"ticket_hex": str(state["ticket_hex"]),
@@ -227,13 +226,9 @@ func _release_active_ticket() -> void:
 
 
 static func _get_steam_singleton() -> Object:
-	if Engine.has_singleton(SINGLETON_STEAM):
-		return Engine.get_singleton(SINGLETON_STEAM)
-	return null
+	return Engine.get_singleton(SINGLETON_STEAM) if Engine.has_singleton(SINGLETON_STEAM) else null
 
 
-## 按需执行进程级 GodotSteam 单次初始化（调用 steamInitEx 或 steamInit），支持多实例重复安全调用。[br]
-## 在正式导出包（非编辑器模式）且配置了有效 AppID 时，自动调用 [code]restartAppIfNecessary[/code] 唤起 Steam 客户端。
 static func _ensure_steam_initialized() -> bool:
 	if _steam_initialized:
 		return true
@@ -241,7 +236,6 @@ static func _ensure_steam_initialized() -> bool:
 	if steam == null:
 		return false
 
-	# 正式导出包（非编辑器环境）：若玩家直接双击 exe 且未开 Steam，由 SteamAPI 自动拉起 Steam 客户端并重启游戏
 	if not OS.has_feature("editor") and steam.has_method("restartAppIfNecessary"):
 		var configured_app_id := int(ProjectSettings.get_setting("steam/initialization/app_id", 0))
 		if configured_app_id > 0 and bool(steam.call("restartAppIfNecessary", configured_app_id)):
@@ -255,17 +249,13 @@ static func _ensure_steam_initialized() -> bool:
 	if steam.has_method("steamInitEx"):
 		var init_res: Variant = steam.call("steamInitEx")
 		if init_res is Dictionary:
-			var status: int = int((init_res as Dictionary).get("status", -1))
-			# STEAM_API_INIT_RESULT_OK == 0
-			_steam_initialized = (status == 0)
+			_steam_initialized = (int((init_res as Dictionary).get("status", -1)) == 0)
 			return _steam_initialized
-	elif steam.has_method("steamInit"):
-		var init_res: Variant = steam.call("steamInit")
-		if init_res is Dictionary:
-			_steam_initialized = bool((init_res as Dictionary).get("status", false)) or int((init_res as Dictionary).get("status", 0)) == 1
-			return _steam_initialized
-		elif init_res is bool:
-			_steam_initialized = bool(init_res)
-			return _steam_initialized
-	return false
+	if steam.has_method("steamInit"):
+		var legacy_res: Variant = steam.call("steamInit")
+		if legacy_res is bool:
+			_steam_initialized = legacy_res
+		elif legacy_res is Dictionary:
+			_steam_initialized = (int((legacy_res as Dictionary).get("status", -1)) == 1)
+	return _steam_initialized
 #endregion

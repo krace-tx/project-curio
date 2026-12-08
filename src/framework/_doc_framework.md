@@ -5,7 +5,6 @@
 
 ```text
 src/framework/
-├── pack.json
 ├── core/
 ├── platform/
 ├── content/

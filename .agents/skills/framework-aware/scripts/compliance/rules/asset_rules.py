@@ -172,7 +172,7 @@ def _audit_assets_pool(ctx: WorkspaceContext, assets_root: Path, res: RuleResult
                             )
                         )
                     _walk(child)
-            elif child.is_file() and not _is_ignored_meta(child.name) and child.name != "pack.json":
+            elif child.is_file() and not _is_ignored_meta(child.name):
                 res.errors.append(
                     Violation(
                         location=child.relative_to(ctx.root).as_posix(),

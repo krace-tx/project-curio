@@ -1080,6 +1080,154 @@ bool run_suite_h_pack_slicing_and_manifest_signing(const std::filesystem::path &
 		SHIELD_CHECK(write_bytes_disk(bad_m, tampered_manifest));
 		SHIELD_CHECK(!shield::cli::verify_manifest_file(bundle, bad_m, summary.signature_path, {}, verified_packs, err));
 	}
+
+	// 3. Addressables slice_plan.json 切片、#@vm 同包落位、按包防回滚水位、纯资源包热解挂与 shield.map 符号锚定
+	{
+		std::filesystem::path proj = p_work_dir / "addr_proj";
+		std::filesystem::path out_v1 = p_work_dir / "addr_out_v1";
+		std::filesystem::path out_v2 = p_work_dir / "addr_out_v2";
+		std::filesystem::path map_v1 = p_work_dir / "addr_v1.map";
+		std::filesystem::path map_v2 = p_work_dir / "addr_v2.map";
+		std::filesystem::create_directories(proj / "src/core");
+		std::filesystem::create_directories(proj / "src/assets/arena");
+		std::filesystem::create_directories(proj / "src/features/pvp");
+		std::filesystem::create_directories(proj / "addressables");
+
+		auto write_str = [](const std::filesystem::path &p, const std::string &s) -> bool {
+			return write_bytes_disk(p, std::vector<uint8_t>(s.begin(), s.end()));
+		};
+		SHIELD_CHECK(write_str(proj / "project.godot", "[application]\nconfig/name=\"AddrDemo\"\n"));
+		SHIELD_CHECK(write_str(proj / "src/core/boot.gd", "extends Node\nfunc start_core(v: int) -> int:\n\treturn v + 1\n"));
+		SHIELD_CHECK(write_str(proj / "src/assets/arena/sky.gdshader", "shader_type spatial;\n"));
+		SHIELD_CHECK(write_str(
+				proj / "src/features/pvp/pvp_calc.gd",
+				"extends RefCounted\n#@vm\nfunc eval_pvp_dmg(atk: int, def_v: int) -> int:\n\treturn atk * 2 - def_v\n"));
+		SHIELD_CHECK(write_str(
+				proj / "addressables/runtime_catalog.json",
+				"{\"schema_version\":1,\"entries\":{\"arena/sky\":{\"path\":\"res://src/assets/arena/sky.gdshader\",\"group\":\"assets_arena\"}}}\n"));
+		SHIELD_CHECK(write_str(
+				proj / "addressables/slice_plan.json",
+				"{\n"
+				"  \"schema_version\": 1,\n"
+				"  \"groups\": [\n"
+				"    {\"id\": \"assets_arena\", \"stage\": \"on_demand\", \"ship_in_base\": false, \"restart_required\": false, \"allow_scripts\": false, \"dependencies\": [], \"prefixes\": [\"res://src/assets/arena/\"], \"files\": []},\n"
+				"    {\"id\": \"gameplay_pvp\", \"stage\": \"on_demand\", \"ship_in_base\": false, \"restart_required\": false, \"allow_scripts\": true, \"dependencies\": [\"assets_arena\"], \"prefixes\": [\"res://src/features/pvp/\"], \"files\": []}\n"
+				"  ]\n"
+				"}\n"));
+
+		shield::cli::ShieldKeyBundle bundle;
+		SHIELD_CHECK(bundle.generate_fresh());
+
+		shield::cli::SliceOptions opts1{};
+		opts1.input_dir = proj;
+		opts1.out_dir = out_v1;
+		opts1.map_output_path = map_v1.string();
+		opts1.release_seq = 1u;
+		shield::cli::SliceReleaseSummary sum1{};
+		std::string err;
+		SHIELD_CHECK(shield::cli::slice_and_sign_release(bundle, opts1, sum1, err));
+
+		std::filesystem::path arena_v1_spck;
+		std::filesystem::path pvp_v1_spck;
+		for (const auto &pk : sum1.packs) {
+			if (pk.id == "assets_arena") {
+				arena_v1_spck = out_v1 / pk.file;
+				SHIELD_CHECK(pk.asset_count == 1u);
+			} else if (pk.id == "gameplay_pvp") {
+				pvp_v1_spck = out_v1 / pk.file;
+				// pvp_calc.gd 加上随源脚本同包切片的 #@vm .vbc 字节码共 2 项资产
+				SHIELD_CHECK(pk.asset_count == 2u);
+			}
+		}
+		SHIELD_CHECK(std::filesystem::exists(arena_v1_spck));
+		SHIELD_CHECK(std::filesystem::exists(pvp_v1_spck));
+
+		// 热更 v2：新增函数并用 --pin-map 锁定 v1 已发布符号不漂移
+		SHIELD_CHECK(write_str(
+				proj / "src/features/pvp/pvp_calc.gd",
+				"extends RefCounted\nfunc extra_helper(z: int) -> int:\n\treturn z + 9\n#@vm\nfunc eval_pvp_dmg(atk: int, def_v: int) -> int:\n\treturn atk * 3 - def_v\n"));
+		shield::cli::SliceOptions opts2 = opts1;
+		opts2.out_dir = out_v2;
+		opts2.pin_map_path = map_v1.string();
+		opts2.map_output_path = map_v2.string();
+		opts2.release_seq = 2u;
+		shield::cli::SliceReleaseSummary sum2{};
+		SHIELD_CHECK(shield::cli::slice_and_sign_release(bundle, opts2, sum2, err));
+
+		std::unordered_map<std::string, std::string> pinned1, pinned2;
+		SHIELD_CHECK(shield::cli::SymbolMapVault::load_pinned_symbols(bundle, map_v1.string(), pinned1, err));
+		SHIELD_CHECK(shield::cli::SymbolMapVault::load_pinned_symbols(bundle, map_v2.string(), pinned2, err));
+		for (const auto &kv : pinned1) {
+			SHIELD_CHECK(pinned2[kv.first] == kv.second);
+		}
+
+		std::filesystem::path pvp_v2_spck;
+		for (const auto &pk : sum2.packs) {
+			if (pk.id == "gameplay_pvp") pvp_v2_spck = out_v2 / pk.file;
+		}
+		SHIELD_CHECK(std::filesystem::exists(pvp_v2_spck));
+
+		uint32_t verified_v1 = 0u, verified_v2 = 0u;
+		SHIELD_CHECK(shield::cli::verify_manifest_file(bundle, sum1.manifest_path, sum1.signature_path, out_v1 / "packs", verified_v1, err));
+		SHIELD_CHECK(verified_v1 == 3u);
+		SHIELD_CHECK(shield::cli::verify_manifest_file(bundle, sum2.manifest_path, sum2.signature_path, out_v2 / "packs", verified_v2, err));
+		SHIELD_CHECK(verified_v2 == 3u);
+
+		// 使用内嵌白盒材料验证跨发版混合序号按包挂载与纯资源包运行期热解挂
+		auto emb_mat = shield::crypto::BuildPolymorphicMaterial::load_embedded();
+		uint8_t ed_seed[32] = {};
+		uint8_t ed_pub[32] = {};
+		SHIELD_CHECK(shield::cli::os_random_bytes(ed_seed, sizeof(ed_seed)));
+		shield::crypto::ed25519_public_from_seed(ed_seed, ed_pub);
+
+		std::filesystem::path wb_base = p_work_dir / "wb_base.spck";
+		std::filesystem::path wb_arena_s1 = p_work_dir / "wb_arena_s1.spck";
+		std::filesystem::path wb_pvp_s1 = p_work_dir / "wb_pvp_s1.spck";
+		std::filesystem::path wb_pvp_s2 = p_work_dir / "wb_pvp_s2.spck";
+		SyntheticArchiveInfo wb_info{};
+		SHIELD_CHECK(build_embedded_test_archive(
+				wb_base, emb_mat, ed_seed, ed_pub, 0u,
+				shield::vfs::SHIELD_PERM_BASE_ARCHIVE | shield::vfs::SHIELD_PERM_ALLOW_SCRIPTS,
+				{
+					{ "res://.shield/baseline_manifest.json", shield::vfs::SHIELD_ASSET_GENERIC, { '{', '}' } },
+					{ "res://addressables/runtime_catalog.json", shield::vfs::SHIELD_ASSET_GENERIC, { '{', '}' } },
+				},
+				wb_info));
+		SHIELD_CHECK(build_embedded_test_archive(
+				wb_arena_s1, emb_mat, ed_seed, ed_pub, 1u,
+				shield::vfs::SHIELD_PERM_ASSETS_ONLY,
+				{ { "res://src/assets/arena/sky.gdshader", shield::vfs::SHIELD_ASSET_GENERIC, { 'S', 'K', 'Y' } } },
+				wb_info));
+		SHIELD_CHECK(build_embedded_test_archive(
+				wb_pvp_s1, emb_mat, ed_seed, ed_pub, 1u,
+				shield::vfs::SHIELD_PERM_ALLOW_SCRIPTS,
+				{ { "res://src/features/pvp/pvp_calc.gd", shield::vfs::SHIELD_ASSET_PROTECTED_CODE, { 'V', '1' } } },
+				wb_info));
+		SHIELD_CHECK(build_embedded_test_archive(
+				wb_pvp_s2, emb_mat, ed_seed, ed_pub, 2u,
+				shield::vfs::SHIELD_PERM_ALLOW_SCRIPTS,
+				{ { "res://src/features/pvp/pvp_calc.gd", shield::vfs::SHIELD_ASSET_PROTECTED_CODE, { 'V', '2' } } },
+				wb_info));
+
+		shield::vfs::ShieldVfsRegistry vfs(emb_mat, ed_pub);
+		SHIELD_CHECK(vfs.mount_archive(wb_base.string(), true, false) == shield::vfs::ShieldMountStatus::OK);
+		SHIELD_CHECK(vfs.has_virtual_path("res://.shield/baseline_manifest.json"));
+		SHIELD_CHECK(vfs.has_virtual_path("res://addressables/runtime_catalog.json"));
+
+		// 先挂载 seq=2 的代码包 gameplay_pvp，再挂载未改动 seq=1 的纯资源包 assets_arena 必须成功
+		SHIELD_CHECK(vfs.mount_pack_archive("gameplay_pvp", wb_pvp_s2.string()) == shield::vfs::ShieldMountStatus::OK);
+		SHIELD_CHECK(vfs.mount_pack_archive("assets_arena", wb_arena_s1.string()) == shield::vfs::ShieldMountStatus::OK);
+		SHIELD_CHECK(vfs.has_virtual_path("res://src/assets/arena/sky.gdshader"));
+		// 同包回滚到 seq=1 必须被拒绝
+		SHIELD_CHECK(vfs.mount_pack_archive("gameplay_pvp", wb_pvp_s1.string()) == shield::vfs::ShieldMountStatus::ERR_ROLLBACK_SEQUENCE);
+
+		// 含脚本包与底包禁止运行期热卸载，纯资源包允许热卸载并在稍后重新挂载
+		SHIELD_CHECK(!vfs.unmount_archive("gameplay_pvp"));
+		SHIELD_CHECK(vfs.unmount_archive("assets_arena"));
+		SHIELD_CHECK(!vfs.has_virtual_path("res://src/assets/arena/sky.gdshader"));
+		SHIELD_CHECK(vfs.mount_pack_archive("assets_arena", wb_arena_s1.string()) == shield::vfs::ShieldMountStatus::OK);
+		SHIELD_CHECK(vfs.has_virtual_path("res://src/assets/arena/sky.gdshader"));
+	}
 	return true;
 }
 

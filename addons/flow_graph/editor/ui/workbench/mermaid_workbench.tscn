@@ -62,11 +62,13 @@ color = Color(0.22, 0.255, 0.31, 0.85)
 
 [node name="InstanceSelect" type="OptionButton" parent="ToolbarPanel/ToolbarHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(336, 30)
+custom_minimum_size = Vector2(200, 30)
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "切换会话：源码草稿、图蓝图资源、实时实例或离线快照"
 focus_mode = 0
+clip_text = true
+text_overrun_behavior = 3
 expand_icon = true
 
 [node name="OpenResBtn" type="Button" parent="ToolbarPanel/ToolbarHBox"]

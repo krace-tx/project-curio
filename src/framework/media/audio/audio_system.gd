@@ -1,31 +1,40 @@
 class_name AudioSystem
-extends BaseAudioSystem
+extends Node
 
-## 音频系统：提供 BGM/SFX 分组总线音量控制、BGM 跨场景交叉淡变、音画避让解耦与 SFX 智能声道池。[br]
+## 音频总线音量管理、背景音乐交叉淡变、正交避让与音效声道池公开门面服务。
 ##
-## [b]核心设计特性：[/b][br]
-## 1. [b]同步缓存热路径（Zero-Coroutine Hot Path）[/b]：[method play_sfx] 与 [method play_bgm] 主入口不挂 [code]await[/code]；
-##    当传入 [AudioStream] 或路径已命中 [BaseAssetSystem.get_cached] 时，零协程状态机分配、零帧延迟当场播放；[br]
-## 2. [b]异步切歌竞态守卫（BGM Request Versioning）[/b]：通过单调递增版本号 [code]_bgm_request_id[/code]
-##    拦截异步加载期间过期的切歌或停止指令，彻底消除快速切场景时的 BGM 覆盖串音；[br]
-## 3. [b]正交音画避让（Orthogonal BGM Ducking）[/b]：将用户设定音量 [code]_user_bus_volumes[/code] 与避让衰减系数
-##    [code]_bgm_duck_scale[/code] 分离存储，过场视频避让期间 [method get_bus_volume] 仍返回真实用户设定值，永不污染玩家配置。
+## 定位：归属 framework/media/audio，统一承载 Master/BGM/SFX 总线控制、无竞态切歌淡变与高频短音效同步快取播放。
+## 核心流程：play_bgm 与 play_sfx 优先命中 BaseAssetSystem 同步缓存瞬发 -> 未命中异步加载并经递增请求号防覆盖 -> duck_bgm 正交衰减背景音乐。
+## 依赖边界：仅依赖 BgmPlayer、SfxPool、BaseAssetSystem、BaseFrameworkLogger 与 Result。
 
 #region Module Dependency Manifest
+## 模块唯一标识。
 const MODULE_ID: StringName = &"audio"
+## 硬依赖子系统列表。
 const REQUIRED_MODULES: Array[StringName] = []
+## 可选依赖子系统列表。
 const OPTIONAL_MODULES: Array[StringName] = [&"asset", &"logger"]
 #endregion
 
-#region Constants & Enums
+#region Constants & Public Properties
+## 主音量总线名称。
+const BUS_MASTER: String = "Master"
+## 背景音乐总线名称。
+const BUS_BGM: String = "BGM"
+## 交互音效总线名称。
+const BUS_SFX: String = "SFX"
+
 const _BUS_MASTER: String = BUS_MASTER
 const _BUS_BGM: String = BUS_BGM
 const _BUS_BGM_ALIAS: String = "Music"
 const _BUS_SFX: String = BUS_SFX
 
-const _SILENT_DB: float = BgmPlayer.SILENT_DB  ## 视作静音的分贝值(≈线性 0)
-const MIN_INTERVAL_MS: int = 30                ## 同音效最小播放间隔（毫秒）
-const _MAX_THROTTLE_KEYS: int = 128            ## 限频时间戳表容量上限，防止无限增长
+const _SILENT_DB: float = BgmPlayer.SILENT_DB
+const MIN_INTERVAL_MS: int = 30
+const _MAX_THROTTLE_KEYS: int = 128
+
+## 默认全局通用按钮点击音效路径，由业务层按需注入。
+var default_button_sfx: String = ""
 #endregion
 
 #region Dependencies & State

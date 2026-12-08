@@ -4,7 +4,7 @@ extends BaseFrameworkLogger
 ## 全项目统一日志记录器。
 ##
 ## 提供 tag 分类 + 级别过滤 + 环形缓冲(崩溃/上报时可导出最近若干条)。
-## Boot 在 [BaseRuntimeEnvironment] 之后创建；[method _init] 按环境设 [member min_level]。
+## 启动期在 RuntimeEnvironment 之后创建，初始化时按部署环境设定默认最低输出级别。
 ##
 ## 控制台走 [method @GlobalScope.print_rich]（编辑器 BBCode，终端 ANSI）。
 ## WARN / ERROR 另外 [code]push_warning[/code] / [code]push_error[/code]，进调试器面板。
@@ -22,7 +22,7 @@ var _entries: PackedStringArray = PackedStringArray()
 
 
 ## [param env] 非空时按环境设 [member min_level]：PROD→WARN，LOCAL/DEV→DEBUG。
-func _init(env: BaseRuntimeEnvironment = null) -> void:
+func _init(env: RuntimeEnvironment = null) -> void:
 	if env == null:
 		return
 	min_level = LogLevel.WARN if env.is_prod() else LogLevel.DEBUG

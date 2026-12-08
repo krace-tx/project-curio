@@ -1,0 +1,57 @@
+{
+	"catalog_virtual_path": "res://addressables/runtime_catalog.json",
+	"groups": [
+		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_arena",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/assets/arena/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [],
+			"files": [],
+			"id": "content_wuwa_roster",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/content/wuwa_roster/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [],
+			"files": [],
+			"id": "framework",
+			"prefixes": [
+				"res://src/framework/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [
+				"assets_arena",
+				"content_wuwa_roster"
+			],
+			"files": [],
+			"id": "gameplay_boss_pvp",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		}
+	],
+	"schema_version": 1
+}

@@ -1,15 +1,18 @@
 class_name EnvBootStep
 extends BaseBootStep
 
-## 运维环境档案加载与全服务配置下发步骤。
+## 运维环境预设解析与全服务配置下发步骤。
 ##
-## 定位：按 App.env 探测到的部署档位加载静态映射的 env_*.tres，并将策略一次性下发至各框架门面。
-## 核心流程：解析档位路径 -> 加载 AppEnvConfig -> 下发日志/网络/鉴权/存档加密配置 -> 绑定 ShieldRuntime 与热更配置。
+## 定位：从 App.env 当前激活的环境预设中提取 AppEnvConfig，并将策略一次性下发至各框架门面。
+## 核心流程：解析当前生效预设 -> 校验 AppEnvConfig -> 下发日志/网络/鉴权/存档加密配置 -> 绑定 ShieldRuntime 与热更配置。
 ## 依赖边界：归属 src/app/boot/steps，严禁硬编码明文加密口令、裸 user:// 路径或运行时目录枚举。
 
 #region Constants
 ## 本步骤唯一标识。
 const STEP_ID: StringName = &"env"
+
+## 默认环境预设切换注册表资源路径。
+const DEFAULT_REGISTRY_PATH: String = "res://src/app/boot/configs/env_registry.tres"
 
 ## 环境配置装配日志标签。
 const _LOG_TAG: String = "BootEnv"
@@ -17,19 +20,11 @@ const _LOG_TAG: String = "BootEnv"
 ## 非发布构建兜底读取核心存档加密口令的环境变量名。
 const _ENV_VAR_SAVE_PASSPHRASE: String = "APP_SAVE_PASSPHRASE"
 
-## 档位环境档案资源缺失或类型不合法错误码。
+## 环境预设资源缺失或类型不合法错误码。
 const _ERR_LOAD_FAILED: String = "Boot.EnvLoadFailed"
 
 ## 发布构建启用存档加密但未注入密钥提供器时的熔断错误码。
 const _ERR_MISSING_PASSPHRASE: String = "Boot.MissingSavePassphrase"
-
-## 静态精确映射四档位环境档案路径，兼容加密打包后禁枚举规则。
-const _ENV_PROFILE_PATHS: Dictionary = {
-	EnvType.Tier.LOCAL: "res://src/app/boot/configs/env_local.tres",
-	EnvType.Tier.DEV: "res://src/app/boot/configs/env_dev.tres",
-	EnvType.Tier.STAGING: "res://src/app/boot/configs/env_staging.tres",
-	EnvType.Tier.PROD: "res://src/app/boot/configs/env_prod.tres",
-}
 #endregion
 
 
@@ -39,7 +34,7 @@ func get_step_id() -> StringName:
 	return STEP_ID
 
 
-## 加载当前档位对应的环境配置并一次性下发至全部依赖子系统。
+## 加载当前激活的环境预设配置并一次性下发至全部依赖子系统。
 func execute_async(ctx: BootContext) -> Result:
 	var env_res: Result = _resolve_env_config(ctx)
 	if env_res.is_err():
@@ -57,26 +52,27 @@ func execute_async(ctx: BootContext) -> Result:
 		return patch_res
 
 	if App.logger != null:
-		App.logger.info(_LOG_TAG, "Applied env profile tier=%s patch=%s remote_auth=%s" % [
-			App.env.get_tier_name(), str(env_cfg.patch_enabled), str(env_cfg.remote_auth_enabled)
+		App.logger.info(_LOG_TAG, "Applied env preset id=%s patch=%s remote_auth=%s" % [
+			String(App.env.get_env_id()), str(env_cfg.patch_enabled), str(env_cfg.remote_auth_enabled)
 		])
 	return Result.ok()
 #endregion
 
 
 #region Internal Wiring
-## 按当前部署档位加载环境档案资源，已预注入 ctx.env_config 时直接复用。
+## 从上下文覆写或 App.env 预设注册表中解析当前生效的 AppEnvConfig。
 func _resolve_env_config(ctx: BootContext) -> Result:
 	if ctx.env_config != null:
+		App.env.register_preset(ctx.env_config, true)
 		return Result.ok(ctx.env_config)
-	var tier: EnvType.Tier = App.env.get_tier()
-	var profile_path: String = str(_ENV_PROFILE_PATHS.get(tier, _ENV_PROFILE_PATHS[EnvType.Tier.LOCAL]))
-	if not ResourceLoader.exists(profile_path):
-		return Result.err_code(_ERR_LOAD_FAILED, "Missing env profile resource: %s" % profile_path)
-	var loaded: AppEnvConfig = ResourceLoader.load(profile_path) as AppEnvConfig
-	if loaded == null:
-		return Result.err_code(_ERR_LOAD_FAILED, "Invalid AppEnvConfig resource: %s" % profile_path)
-	return Result.ok(loaded)
+	if App.env.get_registry() == null:
+		var load_res: Result = App.env.load_registry(DEFAULT_REGISTRY_PATH)
+		if load_res.is_err():
+			return Result.err_code(_ERR_LOAD_FAILED, load_res.error_message())
+	var active: AppEnvConfig = App.env.get_preset() as AppEnvConfig
+	if active == null:
+		return Result.err_code(_ERR_LOAD_FAILED, "Active EnvPreset is missing or not an AppEnvConfig.")
+	return Result.ok(active)
 
 
 ## 下发日志最低级别、默认网络主地址与独立鉴权域网关路径。
@@ -131,8 +127,15 @@ func _resolve_save_passphrase(ctx: BootContext, env_cfg: AppEnvConfig) -> String
 	return ""
 
 
-## 注册 ShieldRuntime 默认验签与挂载钩子并向 App.patch 下发强类型热更配置。
+## 注册 ShieldRuntime 与 Addressables 桥接钩子并向 App.patch 下发强类型热更配置。
 func _apply_patch_config(env_cfg: AppEnvConfig) -> Result:
+	Addressables.configure_hooks(
+		_ensure_addressable_group_async,
+		_unmount_addressable_group,
+		_load_addressable_asset_async,
+		_release_addressable_asset
+	)
+	Addressables.reload_catalog()
 	if App.patch == null:
 		return Result.ok()
 	App.patch.set_default_hooks(
@@ -142,7 +145,41 @@ func _apply_patch_config(env_cfg: AppEnvConfig) -> Result:
 	return App.patch.configure(env_cfg.to_patch_config(App.env.get_platform_name()))
 
 
-## 适配 PatchConfig 两参数挂载回调至 ShieldRuntime 单参数验签挂载接口。
-static func _mount_verified_pack(pack_path: String, _entry: PatchPackEntry) -> bool:
-	return ShieldRuntime.mount_verified_patch(pack_path)
+## 适配 PatchConfig 两参数挂载回调至 ShieldRuntime 按包水位验签挂载接口。
+static func _mount_verified_pack(pack_path: String, entry: PatchPackEntry) -> bool:
+	var pack_id: String = entry.id if entry != null else ""
+	return ShieldRuntime.mount_verified_patch(pack_path, pack_id)
+
+
+## 桥接寻址分包就绪请求至 App.patch，本地离线未启用热更时直接放行。
+static func _ensure_addressable_group_async(group_id: StringName) -> bool:
+	if App.patch == null or not App.patch.get_diagnostics().get("enabled", false):
+		return true
+	var res: Result = await App.patch.ensure_pack_ready_async(group_id)
+	if res.is_ok():
+		App.patch.mark_pack_loaded(group_id)
+		return true
+	return false
+
+
+## 桥接纯资源分包运行期热卸载请求至底层加密 VFS 与补丁沙盒。
+static func _unmount_addressable_group(group_id: StringName) -> bool:
+	return ShieldRuntime.unmount_verified_patch(String(group_id))
+
+
+## 桥接寻址底层加载请求至框架统一并发缓存服务 App.asset。
+static func _load_addressable_asset_async(vpath: String) -> Resource:
+	if App.asset == null:
+		return ResourceLoader.load(vpath)
+	var cached: Resource = App.asset.get_cached(vpath)
+	if cached != null:
+		return cached
+	var res: Result = await App.asset.load(vpath)
+	return res.value as Resource if res.is_ok() else null
+
+
+## 桥接寻址资产缓存释放通知至 App.asset。
+static func _release_addressable_asset(vpath: String) -> void:
+	if App.asset != null:
+		App.asset.release(vpath)
 #endregion

@@ -403,7 +403,7 @@ func _download_file_internal_async(task: NetworkDownload) -> Result:
 	_cleanup_transfer(transfer_id, false)
 
 	if wait_res["cancelled"]:
-		FileIO.remove_file(tmp_path)
+		SandboxFS.remove_entry(tmp_path)
 		return Result.err_ex(NetworkError.CANCELLED, "Download cancelled: %s" % str(wait_res["reason"]), {"url": resolved_url, "save_path": clean_save_path}, false, null, FrameworkError.CATEGORY_CANCELLED)
 
 	return _finalize_download_response(wait_res["response"] as Array, task, tmp_path, clean_save_path, resolved_url, final_downloaded, final_total)
@@ -511,27 +511,27 @@ func _finalize_download_response(
 	var ctx := {"url": resolved_url, "save_path": clean_save_path, "result_code": result_code, "status_code": status_code}
 
 	if result_code != HTTPRequest.RESULT_SUCCESS:
-		FileIO.remove_file(tmp_path)
+		SandboxFS.remove_entry(tmp_path)
 		var code_str := NetworkError.TIMEOUT if result_code == HTTPRequest.RESULT_TIMEOUT else NetworkError.TRANSPORT_ERROR
 		var cat := FrameworkError.CATEGORY_TIMEOUT if result_code == HTTPRequest.RESULT_TIMEOUT else FrameworkError.CATEGORY_IO
 		return Result.err_ex(code_str, "Download failed: transport error %d HTTP %d." % [result_code, status_code], ctx, true, result_code, cat)
 
 	if status_code < 200 or status_code >= 300:
-		FileIO.remove_file(tmp_path)
+		SandboxFS.remove_entry(tmp_path)
 		return Result.err_ex(_classify_http_error(status_code), "Download failed: HTTP %d for '%s'." % [status_code, resolved_url], ctx, status_code >= 500 or status_code == 429, status_code, FrameworkError.CATEGORY_IO)
 
 	if task.on_progress.is_valid():
-		var downloaded := final_downloaded if final_downloaded > 0 else maxi(0, FileIO.get_file_size(tmp_path))
+		var downloaded := final_downloaded if final_downloaded > 0 else maxi(0, SandboxFS.get_file_size(tmp_path))
 		task.on_progress.call(downloaded, maxi(downloaded, final_total))
 
 	var hash_check: Result = _verify_optional_hashes(tmp_path, task, resolved_url)
 	if hash_check.is_err():
-		FileIO.remove_file(tmp_path)
+		SandboxFS.remove_entry(tmp_path)
 		return hash_check
 
-	var rename_res := FileIO.rename_file(tmp_path, clean_save_path)
+	var rename_res := SandboxFS.rename_entry(tmp_path, clean_save_path)
 	if rename_res.is_err():
-		FileIO.remove_file(tmp_path)
+		SandboxFS.remove_entry(tmp_path)
 		return Result.err_ex(NetworkError.IO_ERROR, "Download failed: atomic rename from '%s' to '%s' failed: %s" % [tmp_path, clean_save_path, rename_res.error_message()], ctx, false, rename_res.error, FrameworkError.CATEGORY_IO)
 	return Result.ok(clean_save_path)
 
@@ -608,7 +608,7 @@ func _cleanup_transfer(transfer_id: int, remove_tmp: bool) -> void:
 
 	var tmp_path: String = entry.get("tmp_path", "")
 	if remove_tmp and not tmp_path.is_empty():
-		FileIO.remove_file(tmp_path)
+		SandboxFS.remove_entry(tmp_path)
 
 
 func _abort_all_transfers(reason: String) -> void:

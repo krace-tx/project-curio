@@ -344,7 +344,7 @@ func _on_enter(_params: BaseParams = null) -> void:
 2. **帧循环内零开方与零堆分配**：
    - 在 `_process` / `_physics_process` 距离探测、交互范围、圆环与扇形判定中，统一调用 [`SpatialMath`](../src/framework/core/math/spatial_math.gd) 的 `is_within_radius`、`is_within_ring`、`is_within_cone`，内部全链路采用平方距离与点积平方比较，杜绝高频 `sqrt` 与 `atan2` 开销。
 3. **高频资源缓存与着色器预热**：
-   - 严禁在运行热帧内直接执行未预热的着色器编译与高频重复磁盘加载；加载期经由 [`BaseShaderSystem`](../src/framework/media/shader/base_shader_system.gd) 与 `App.asset` 完成预热，运行期经由 [`BudgetCache`](../src/framework/core/memory/budget_cache.gd) 与 [`CooldownScheduler`](../src/framework/core/async/cooldown_scheduler.gd) 控制预算与节流。
+   - 严禁在运行热帧内直接执行未预热的着色器编译与高频重复磁盘加载；加载期经由 [`ShaderSystem`](../src/framework/media/shader/shader_system.gd) 与 `App.asset` 完成预热，运行期经由 [`BudgetCache`](../src/framework/core/memory/budget_cache.gd) 控制内存水位。
 4. **高频音效与震动防爆节流**：
    - 音效统一经由 `App.audio.play_sfx()`，内置 16 通道空闲优先声道池与 `30ms` 同音限频；
    - 触觉反馈统一经由 `App.haptic.light() / medium() / heavy()`，内置 `25ms` 高频节流窗与高优先级防打断保护。

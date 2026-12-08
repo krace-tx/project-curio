@@ -68,12 +68,13 @@ public:
 		}
 	}
 
-	/// 为全部候选符号分配无碰撞异域伪装标识符并输出双向映射清单
+	/// 为全部候选符号分配无碰撞异域伪装标识符并输出双向映射清单，支持锁定历史版本已发布符号映射
 	void build_rename_table(
 			const ShieldKeyBundle &p_bundle,
 			const std::unordered_map<std::string, SymbolDeclInfo> &p_decls,
 			std::unordered_map<std::string, std::string> &r_orig_to_poisoned,
-			std::vector<PoisonedSymbolRecord> &r_records) const {
+			std::vector<PoisonedSymbolRecord> &r_records,
+			const std::unordered_map<std::string, std::string> *p_pinned_map = nullptr) const {
 		r_orig_to_poisoned.clear();
 		r_records.clear();
 		if (vocabulary.empty() || p_decls.empty()) {
@@ -88,7 +89,26 @@ public:
 		std::sort(sorted_keys.begin(), sorted_keys.end());
 
 		std::unordered_set<std::string> used_names;
+		if (p_pinned_map != nullptr) {
+			for (const auto &pkv : *p_pinned_map) {
+				if (!pkv.second.empty()) {
+					used_names.insert(pkv.second);
+				}
+			}
+			for (const std::string &orig : sorted_keys) {
+				auto pit = p_pinned_map->find(orig);
+				if (pit != p_pinned_map->end() && !pit->second.empty()) {
+					const SymbolDeclInfo &info = p_decls.at(orig);
+					r_orig_to_poisoned[orig] = pit->second;
+					r_records.push_back(PoisonedSymbolRecord{ pit->second, orig, info.virtual_path, info.line });
+				}
+			}
+		}
+
 		for (const std::string &orig : sorted_keys) {
+			if (r_orig_to_poisoned.find(orig) != r_orig_to_poisoned.end()) {
+				continue;
+			}
 			const SymbolDeclInfo &info = p_decls.at(orig);
 			uint8_t mac[32];
 			crypto::hmac_sha256(

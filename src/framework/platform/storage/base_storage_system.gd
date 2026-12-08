@@ -2,56 +2,75 @@
 class_name BaseStorageSystem
 extends RefCounted
 
-## 存储系统门面契约（Storage System Facade Contract）。[br]
+## 本地原子加密持久化与云端同步公开门面契约。
 ##
-## 本抽象基类作为业务层与存储子系统交互的唯一规范入口，统一编排：[br]
-## - [b]L1 内存高速缓存（Memory）[/b]：基于 [BudgetCache] 的容量水位与 TTL 管理，读写自动执行深拷贝隔离防止引用污染；[br]
-## - [b]L2 本地磁盘持久化（Disk user://）[/b]：内置 [code].tmp[/code] 事务级原子写、[code].bak[/code] 双写容灾自愈，以及可选 ZSTD 压缩与 AES-256 加密；[br]
-## - [b]L3 远端云存档/资源（Remote HTTP）[/b]：通过 [BaseNetworkClient] 透明收发 JSON 或流式下载文件，支持并发写入追踪与版本迁移。[br]
-##
-## 业务代码应统一通过 [code]App.storage[/code] 访问本契约提供的方法，而无需感知底层驱动细节。
+## 定位：归属 framework/platform/storage，为业务层提供基于 StorageItem 元数据的本地原子读写、版本迁移与显式云盘同步接口。
+## 核心流程：L1 BudgetCache 深拷贝快取 -> L2 磁盘 .tmp 原子落盘与 .bak 自愈加解密 -> 可选 CloudStorageBackend 云端推拉。
+## 依赖边界：仅依赖 StorageItem 与 Result，对外通过 App.storage 暴露。
+
+#region Error Codes
+## 目标 StorageItem 未注册绑定或标识非法。
+const ERR_UNBOUND_ITEM: String = "Storage.UnboundItem"
+## 读写参数非法或载荷类型不匹配。
+const ERR_INVALID_PARAM: String = "Storage.InvalidParam"
+## 指定条目在目标存储介质中不存在。
+const ERR_NOT_FOUND: String = "Storage.NotFound"
+## 本地磁盘读写、备份或原子重命名失败。
+const ERR_IO_ERROR: String = "Storage.IOError"
+## JSON 反序列化或序列化失败。
+const ERR_PARSE_ERROR: String = "Storage.ParseError"
+## 文件 MD5 摘要校验不匹配。
+const ERR_HASH_MISMATCH: String = "Storage.HashMismatch"
+## 加密存档解密失败或密文信封被篡改。
+const ERR_DECRYPT_FAILED: String = "Storage.DecryptFailed"
+## 单条数据体积超出内存预算缓存上限。
+const ERR_MEMORY_LIMIT_EXCEEDED: String = "Storage.MemoryLimitExceeded"
+## 云端网络服务或 Steam Cloud 不可用。
+const ERR_REMOTE_UNAVAILABLE: String = "Storage.RemoteUnavailable"
+## 等待进行中的异步写入任务完成超时。
+const ERR_FLUSH_TIMEOUT: String = "Storage.FlushTimeout"
+## 注册存档版本迁移函数时参数非法。
+const ERR_INVALID_MIGRATION: String = "Storage.InvalidMigration"
+## 存档版本号高于当前客户端支持的最高版本。
+const ERR_VERSION_TOO_NEW: String = "Storage.VersionTooNew"
+## 版本迁移链执行步数超过上限。
+const ERR_MIGRATION_LOOP: String = "Storage.MigrationLoop"
+## 缺失从旧版本到目标版本的中间迁移步骤。
+const ERR_MIGRATION_MISSING: String = "Storage.MigrationMissing"
+## 版本迁移回调函数执行返回错误。
+const ERR_MIGRATION_FAILED: String = "Storage.MigrationFailed"
+## 版本迁移回调函数未返回合法字典结构。
+const ERR_MIGRATION_INVALID_OUTPUT: String = "Storage.MigrationInvalidOutput"
+#endregion
 
 
 #region Configuration & Cache Management
-## 绑定一个存储配置项元数据 [StorageItem]。[br]
-##
-## [param item] 要注册的存储项元数据（包含 `key_id`、文件路径、加解密/压缩开关、版本演进号等）。[br]
-## 注册后，后续调用 [method read_async]、[method write_async] 等方法时，可直接传入对应的 `key_id`（[StringName] 或 [String]）。
+## 注册绑定一个 StorageItem 存储项元数据。
 @abstract
 func bind(item: StorageItem) -> void
 
 
-## 检查指定 [param key_id] 是否已在系统中注册绑定。
+## 检查指定键标识是否已注册绑定。
 @abstract
 func is_bound(key_id: StringName) -> bool
 
 
-## 获取已绑定的 [StorageItem]（未绑定时返回 [code]null[/code]）。
+## 获取已绑定的 StorageItem，未绑定时返回 null。
 @abstract
 func get_bound_item(key_id: StringName) -> StorageItem
 
 
-## 释放指定 [param key_id] 占用的 L1 内存缓存槽。[br]
-##
-## [param key_id] 存储项的唯一标识符。若为空字符串或内存中不存在该条目，则为安全无害的空操作。
+## 释放指定键占用的 L1 内存缓存槽位。
 @abstract
 func release(key_id: String) -> void
 
 
-## 清空当前存储系统内管理的所有 L1 内存缓存与注册绑定项。[br]
-##
-## 通常在玩家登出、账户切换或退出游戏时由框架统一调用。
+## 清空全部 L1 内存缓存、版本迁移表与绑定项。
 @abstract
 func clear() -> void
 
 
-## 为指定 [param key_id] 注册单步存档格式版本迁移函数。[br]
-##
-## 当读取到的旧存档 `_schema_version` 小于 [member StorageItem.schema_version] 时，按版本链自动依次执行迁移。[br]
-## [param key_id] 存储项唯一标识。[br]
-## [param from_version] 起始版本号。[br]
-## [param to_version] 目标版本号。[br]
-## [param migrate_fn] 迁移函数 `func(old_dict: Dictionary) -> Variant`（返回迁移后的 `Dictionary` 或 `Result`）。
+## 为指定键注册单步存档结构版本迁移回调。
 @abstract
 func register_migration(
 	key_id: StringName,
@@ -61,16 +80,7 @@ func register_migration(
 ) -> Result
 
 
-## 配置全局核心存档（[method StorageItem.for_save]）的透明加密与压缩策略。[br]
-##
-## 在启动阶段调用一次后，所有启用了 [member StorageItem.use_global_encryption]（[method StorageItem.for_save] 默认开启）
-## 且未单独指定 [member StorageItem.encryption_key] 的存档项，在读写 L2 本地磁盘时将自动按各自 `key_id` 领域盐值派生独立的 AES-256 认证加密密钥；
-## 通过 [method StorageItem.for_config] 创建的设备偏好设置自动豁免，始终保持明文 JSON。[br]
-##
-## [param passphrase] 全局存档主派生口令（传入空白字符串等同于调用 [method clear_save_encryption] 关闭全局加密）。[br]
-## [param bind_device] 为 [code]true[/code] 时自动混入当前设备硬件唯一指纹（[method OS.get_unique_id]），阻止跨机器拷贝替档（默认 [code]true[/code]）。[br]
-## [param auto_compress] 为 [code]true[/code] 时在加密前自动执行 ZSTD 内存帧压缩（默认 [code]true[/code]）。[br]
-## [param allow_plaintext_fallback] 为 [code]true[/code] 时允许平滑读取历史未加密的明文旧档并在下次保存时自动升级为密文；正式生产环境建议设为 [code]false[/code] 以防明文降级篡改。
+## 配置全局核心存档的透明加密与压缩策略。
 @abstract
 func set_save_encryption(
 	passphrase: String,
@@ -80,7 +90,7 @@ func set_save_encryption(
 ) -> void
 
 
-## 关闭并清空全局核心存档加密策略与派生密钥缓存（恢复明文落盘）。
+## 关闭并清空全局核心存档加密策略与派生密钥缓存。
 @abstract
 func clear_save_encryption() -> void
 
@@ -90,62 +100,44 @@ func clear_save_encryption() -> void
 func is_save_encryption_enabled() -> bool
 
 
-## 等待所有进行中的异步写入任务（含后台远端同步）完成，用于应用退出或切后台前的优雅落盘保证。
+## 等待所有进行中的异步写入与后台云端推送完成。
 @abstract
 func flush_async(timeout_seconds: float = 3.0) -> Result
 
 
-## 获取存储系统运行时诊断快照（含内存池占用、已绑定条目数、进行中的写入计数等）。
+## 获取存储系统运行时诊断快照字典。
 @abstract
 func get_diagnostics() -> Dictionary
 #endregion
 
 
-#region Public Async IO APIs (Multi-Tier: Memory / Disk / Remote)
-## 异步读取数据。[br]
-##
-## 根据指定的读取策略 [param policy]，在 L1 内存、L2 磁盘、L3 远端之间瀑布穿透查找。[br]
-## 当命中底层介质（如从磁盘或远端取得）后，系统会自动执行版本迁移并向更上层的本地缓存执行“缓存回灌（Backfill）”。[br]
-## [b]注意：[/b]本方法为异步方法，调用端必须使用 [code]await[/code] 等待结果；若传入 `key_id`，必须先通过 [method bind] 显式绑定。[br]
-##
-## [param target] 目标对象，支持传入已绑定的 `key_id`（[StringName] / [String]）或直接传入 [StorageItem] 实例。[br]
-## [param policy] 读取策略模式（见 [StorageReadMode] 常量，默认为 [code]StorageReadMode.CACHE_FIRST[/code]）。[br]
-## @return 返回 [Result] 对象：[br]
-##   - 成功时：[code]result.value[/code] 在 `JSON` 模式下为深拷贝隔离的 [Dictionary]/[Array]，在 `FILE` 模式下统一为 [PackedByteArray]；[br]
-##   - 失败时：[code]result.error[/code] 为携带 [StorageError] 错误码的 [FrameworkError]。
+#region Local Persistence & Cloud Sync
+## 异步读取本地数据，优先命中 L1 深拷贝缓存，未命中则读取 L2 磁盘并自动执行版本迁移与缓存回填。
 @abstract
-func read_async(target: Variant, policy: int = 0) -> Result
+func read_async(target: Variant) -> Result
 
 
-## 异步写入数据（同 `key_id` 并发写入自动串行化排队，防止 `.tmp` 踩踏与数据覆盖）。[br]
-##
-## 根据指定的写入策略 [param policy]，依次向各级介质执行版本戳标记、序列化并落盘/上传。[br]
-## 本地磁盘写入时会自动使用 [code].tmp[/code] 原子重命名与 [code].bak[/code] 容灾备份机制。[br]
-## [b]注意：[/b]本方法为异步方法，调用端必须使用 [code]await[/code] 等待结果；若传入 `key_id`，必须先通过 [method bind] 显式绑定。[br]
-##
-## [param target] 目标对象，支持已绑定的 `key_id`（[StringName] / [String]）或 [StorageItem] 实例。[br]
-## [param data] 需要保存的数据对象（`JSON` 模式下为 [Dictionary]/[Array]，`FILE` 模式下为 [PackedByteArray]）。[br]
-## [param policy] 写入策略模式（见 [StorageWriteMode] 常量，默认为 [code]StorageWriteMode.LOCAL_FIRST[/code]）。[br]
-## @return 返回 [Result] 对象。
+## 异步写入本地数据，同键自动串行排队落盘，若条目配置了云端目标则在后台异步推送。
 @abstract
-func write_async(target: Variant, data: Variant, policy: int = 0) -> Result
+func write_async(target: Variant, data: Variant) -> Result
 
 
-## 异步删除本地数据（清理 L1 内存缓存与 L2 本地磁盘主文件、`.bak` 及 `.tmp`）。[br]
-##
-## [b]注意：[/b]本方法为异步方法，调用端必须使用 [code]await[/code] 等待结果。[br]
-## 为防止不可逆灾难，本方法仅清理本地介质，不会物理删除远端云存储文件。[br]
-##
-## [param target] 目标对象，支持已绑定的 `key_id`（[StringName] / [String]）或 [StorageItem] 实例。[br]
-## @return 返回 [Result] 对象，表示删除是否成功（文件原本不存在时亦幂等返回成功）。
+## 显式从远端云盘或 Steam Cloud 拉取数据，自动执行版本迁移并回写本地磁盘与内存缓存。
+@abstract
+func pull_cloud_async(target: Variant) -> Result
+
+
+## 显式将指定载荷或当前本地已存数据推送至远端云盘或 Steam Cloud。
+@abstract
+func push_cloud_async(target: Variant, data: Variant = null) -> Result
+
+
+## 异步清理指定条目的本地内存缓存及磁盘主文件、备份与临时文件。
 @abstract
 func delete_async(target: Variant) -> Result
 
 
-## 检查指定存储项是否存在本地数据（优先探测 L1 内存缓存，未命中则探测 L2 磁盘主文件或 `.bak` 备份）。[br]
-##
-## [param target] 目标对象，支持已绑定的 `key_id`（[StringName] / [String]）或 [StorageItem] 实例。[br]
-## @return 返回 [Result] 对象：成功时 [code]result.value[/code] 为 [bool]（`true` 表示存在有效数据）。
+## 检查指定条目是否存在本地缓存或磁盘持久化文件。
 @abstract
 func has(target: Variant) -> Result
 #endregion

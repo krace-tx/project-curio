@@ -75,6 +75,12 @@ var cdn_mirror: String = ""
 ## 可选定向切片模块白名单，逗号分隔模块 ID，留空表示全量切片。
 var only_modules: String = ""
 
+## 寻址分包插件生成的切片计划相对路径。
+var slice_plan_rel: String = ShieldExportOptions.DEFAULT_SLICE_PLAN_REL
+
+## 可选历史版本符号映射锚定文件相对路径。
+var pin_map_rel: String = ""
+
 #endregion
 
 

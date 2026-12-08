@@ -31,7 +31,13 @@ addons/godot_mcp/
 addons/blender_mcp/
 addons/locate_in_filesystem/
 addons/godot_env_sync/
-addons/scene_paths_gen/
+addons/addressables/editor/
+addons/addressables/builder/
+addons/addressables/plugin.cfg
+addons/addressables/plugin.gd
+addressables/groups/
+addressables/settings.tres
+addressables/slice_plan.json
 addons/steam_publisher/
 addons/shield_exporter/
 !addons/shield_exporter/runtime/

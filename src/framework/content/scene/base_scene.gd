@@ -77,20 +77,10 @@ func report_enter_progress(sub_ratio: float, hint_key: StringName = &"") -> void
 #endregion
 
 
-#region Declarative Asset & Shader Manifest Hooks
-## 声明当前场景进场前需并发预加载并纳入栈帧 [code]Pin[/code] 租约保活的动态资源路径列表（在实例化后、入树前调用）。[br]
-## [param _params] 本次跳转传入的强类型参数（可据此按关卡 ID 动态拼装怪物/音效预载表）。
+#region Declarative Asset & Focus Policy Hooks
+## 声明当前场景进场前需并发预加载并纳入栈帧 [code]Pin[/code] 租约保活的动态资源路径列表。[br]
+## [param _params] 本次跳转传入的强类型参数。
 func _get_preload_assets(_params: BaseParams = null) -> Array[String]:
-	return []
-
-
-## 声明当前场景进场前需通过 [BaseShaderSystem] 激活的着色器作用域标识列表，出栈销毁时自动释放租约。
-func _get_shader_scopes(_params: BaseParams = null) -> Array[StringName]:
-	return []
-
-
-## 声明当前场景进场前需临时分帧烘烤的材质、着色器或特效预制体路径列表，由 [BaseScopeWarmer] 托管并在退场时释放。
-func _get_warmup_shaders(_params: BaseParams = null) -> Array[String]:
 	return []
 
 

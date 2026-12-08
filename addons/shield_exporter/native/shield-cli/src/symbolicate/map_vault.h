@@ -98,6 +98,59 @@ public:
 		return ofs.good();
 	}
 
+	/// 解密历史 shield.map 提取已发布的原始符号到伪装符号双向锁表，供跨版本热更锚定符号防漂移
+	static bool load_pinned_symbols(
+			const ShieldKeyBundle &p_bundle,
+			const std::string &p_map_path,
+			std::unordered_map<std::string, std::string> &r_orig_to_poisoned,
+			std::string &r_error) {
+		r_orig_to_poisoned.clear();
+		std::ifstream ifs(p_map_path, std::ios::binary | std::ios::ate);
+		if (!ifs.is_open()) {
+			r_error = "无法打开历史符号映射文件: " + p_map_path;
+			return false;
+		}
+		std::streamsize total = ifs.tellg();
+		if (total < 44) {
+			r_error = "历史符号映射文件长度非法";
+			return false;
+		}
+		ifs.seekg(0, std::ios::beg);
+		std::vector<uint8_t> blob(static_cast<size_t>(total));
+		ifs.read(reinterpret_cast<char *>(blob.data()), total);
+		if (memcmp(blob.data(), MAP_MAGIC, 8) != 0) {
+			r_error = "历史符号映射文件魔数不匹配";
+			return false;
+		}
+		uint8_t key[32];
+		derive_vault_key(p_bundle, key);
+		const uint8_t *nonce = blob.data() + 16;
+		size_t cipher_len = blob.size() - 28 - 16;
+		std::vector<uint8_t> plain(cipher_len);
+		uint32_t diff = crypto::aead_chacha20_poly1305_decrypt_branchless(
+				key, nonce, blob.data(), 28, blob.data() + 28, cipher_len, blob.data() + 28 + cipher_len, plain.data());
+		crypto::secure_zero(key, sizeof(key));
+		if (diff != 0) {
+			r_error = "历史符号映射文件解密失败，密钥不匹配";
+			return false;
+		}
+		std::istringstream map_iss(std::string(reinterpret_cast<const char *>(plain.data()), plain.size()));
+		crypto::secure_zero(plain.data(), plain.size());
+		std::string line;
+		while (std::getline(map_iss, line)) {
+			std::vector<std::string> cols;
+			std::istringstream ls(line);
+			std::string col;
+			while (std::getline(ls, col, '\t')) {
+				cols.push_back(col);
+			}
+			if (cols.size() >= 3 && cols[0] == "SYM" && !cols[1].empty() && !cols[2].empty()) {
+				r_orig_to_poisoned[cols[2]] = cols[1];
+			}
+		}
+		return true;
+	}
+
 	/// 解密验证 shield.map 并将输入混淆崩溃日志中的所有伪装符号与字节码编号还原为源码真名
 	static bool symbolicate_text(
 			const ShieldKeyBundle &p_bundle,

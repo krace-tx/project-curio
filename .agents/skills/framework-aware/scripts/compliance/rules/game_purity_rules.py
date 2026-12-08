@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Dict, List, Optional, Tuple
 
@@ -492,22 +493,31 @@ def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
             rel = doc_fp.relative_to(ctx.root).as_posix()
             res.errors.append(Violation(location=rel, message="Missing mandatory living architecture document"))
 
-    scene_paths_fp = src_root / "app" / "boot" / "generated" / "scene_paths.gd"
+    catalog_fp = ctx.root / "addressables" / "runtime_catalog.json"
     checked_scene_consts = 0
-    if has_app and scene_paths_fp.is_file():
-        re_scene_const = re.compile(r'const\s+[A-Z0-9_]+\s*:\s*String\s*=\s*"(res://[^"]+\.tscn)"')
-        for ln, raw_line in enumerate(scene_paths_fp.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
-            m_sc = re_scene_const.search(raw_line)
-            if m_sc:
-                checked_scene_consts += 1
-                rel_scene = m_sc.group(1)[len("res://") :]
-                if not (ctx.root / rel_scene).is_file():
-                    res.errors.append(
-                        Violation(
-                            location=f"src/app/boot/generated/scene_paths.gd:{ln}",
-                            message=f"ScenePaths target does not exist on disk: '{m_sc.group(1)}'",
-                        )
-                    )
+    if catalog_fp.is_file():
+        try:
+            cat_data = json.loads(catalog_fp.read_text(encoding="utf-8"))
+            entries = cat_data.get("entries", {}) if isinstance(cat_data, dict) else {}
+            if isinstance(entries, dict):
+                for key_name, meta in entries.items():
+                    if not isinstance(meta, dict):
+                        continue
+                    vpath = str(meta.get("path", ""))
+                    if vpath.startswith("res://"):
+                        checked_scene_consts += 1
+                        rel_target = vpath[len("res://") :]
+                        if not (ctx.root / rel_target).is_file():
+                            res.errors.append(
+                                Violation(
+                                    location="addressables/runtime_catalog.json",
+                                    message=f"Addressable entry '{key_name}' target missing on disk: '{vpath}'",
+                                )
+                            )
+        except (OSError, json.JSONDecodeError) as exc:
+            res.errors.append(
+                Violation(location="addressables/runtime_catalog.json", message=f"Invalid runtime_catalog.json: {exc}")
+            )
 
     re_inline_code = re.compile(r"`[^`]*`")
     re_md_link = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")

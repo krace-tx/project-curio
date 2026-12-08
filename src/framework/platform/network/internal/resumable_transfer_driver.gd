@@ -60,7 +60,7 @@ func download_file_resumable_async(
 	if part_path.strip_edges().is_empty():
 		return Result.err_ex(NetworkError.INVALID_PARAM, "Resumable download part_path cannot be empty.", {"url": url}, false, null, FrameworkError.CATEGORY_PARAM)
 
-	var resume_offset: int = maxi(0, FileIO.get_file_size(part_path)) if FileIO.file_exists(part_path) else 0
+	var resume_offset: int = maxi(0, SandboxFS.get_file_size(part_path)) if SandboxFS.file_exists(part_path) else 0
 	var headers: PackedStringArray = PackedStringArray()
 	headers.append_array(custom_headers)
 	if resume_offset > 0:
@@ -78,7 +78,7 @@ func download_file_resumable_async(
 	if code == 416:
 		client.close()
 		# 偏移越界时删除失效残片，由调用方决定从 0 重试
-		FileIO.remove_file(part_path)
+		SandboxFS.remove_entry(part_path)
 		return Result.err_ex(
 			NetworkError.HTTP_CLIENT_ERROR,
 			"HTTP 416 range not satisfiable for %s" % url,
@@ -251,7 +251,7 @@ func _read_body_to_buffer_async(
 
 #region Static Helpers
 static func _open_part_file(part_path: String, write_offset: int) -> FileAccess:
-	if write_offset > 0 and FileIO.file_exists(part_path):
+	if write_offset > 0 and SandboxFS.file_exists(part_path):
 		var rw: FileAccess = FileAccess.open(part_path, FileAccess.READ_WRITE)
 		if rw != null:
 			rw.seek(write_offset)

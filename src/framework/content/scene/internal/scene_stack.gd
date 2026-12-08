@@ -90,17 +90,13 @@ func make_entry(
 	path: String,
 	scene: BaseScene,
 	params: BaseParams,
-	leased_assets: Array[String],
-	leased_shader_scopes: Array[StringName] = [],
-	temp_shader_scope: StringName = &""
+	leased_assets: Array[String]
 ) -> Dictionary:
 	return {
 		"path": path,
 		"scene": scene,
 		"params": params,
 		"leased_assets": leased_assets,
-		"leased_shader_scopes": leased_shader_scopes,
-		"temp_shader_scope": temp_shader_scope,
 		"hidden_nodes": [] as Array[Node],
 		"cloaked_nodes": [] as Array[Node],
 	}

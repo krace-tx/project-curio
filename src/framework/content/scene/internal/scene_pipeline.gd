@@ -6,7 +6,7 @@ extends RefCounted
 ## [b]核心设计原理：[/b][br]
 ## 1. [b]单一管线消除分支复制[/b]：统一串联 Stage 1（前置减负）➔ Stage 2（按序先行卸载或定格）➔ Stage 3（四段自适应加权预载与隐身入树）
 ##    ➔ Stage 4（揭幕信号与流式/遮罩过渡）➔ Stage 5（后置退出或快照休眠）➔ Stage 6（平稳空闲窗）；[br]
-## 2. [b]先卸后载自愈保护[/b]：在 [constant SceneLoadOrder.UNLOAD_FIRST_SNAPSHOT] 销毁旧场景前先预检目标路径，并暂存轻量栈帧快照，
+## 2. 先卸后载自愈保护：在净底图先卸后载模式销毁旧场景前先预检目标路径，并暂存轻量栈帧快照，
 ##    一旦加载中途异常立即自动重建原栈顶场景，彻底消除空树黑屏风险。
 
 #region Error Codes & State
@@ -75,20 +75,18 @@ func execute_replace(
 		old_scene.cancel_tasks("Scene replaced.")
 		old_scene.process_mode = Node.PROCESS_MODE_DISABLED
 
-	# Stage 2: 若为净底图先卸后载，立即截屏托底并销毁旧场景释放内存峰值
-	if order == SceneLoadOrder.UNLOAD_FIRST_SNAPSHOT and not old_entry.is_empty():
+	if order == SceneNavOptions.LoadOrder.UNLOAD_FIRST_SNAPSHOT and not old_entry.is_empty():
 		_transition.capture_clean_plate()
 		_stack.pop_entry()
 		await _finalize_exiting_scene(old_scene, old_entry, "Scene exited before load.")
 		old_scene = null
 		_assets.apply_under_shield_policy(opts.memory_policy)
 
-	# Stage 3: 启动瞬态遮罩会话并执行四段加权加载 + 隐身 _on_enter
 	var session: SceneOverlayDriver.OverlaySession = _overlay_driver.create_session(opts, ctx)
 	await session.start()
 	var prep_res: Result = await _stage_incoming_scene(path, params, session, old_scene, transition, true)
 	if prep_res.is_err():
-		if order == SceneLoadOrder.UNLOAD_FIRST_SNAPSHOT and _stack.is_empty() and not rollback_path.is_empty():
+		if order == SceneNavOptions.LoadOrder.UNLOAD_FIRST_SNAPSHOT and _stack.is_empty() and not rollback_path.is_empty():
 			await _recover_previous_scene(rollback_path, rollback_params)
 		await session.abort_and_dispose()
 		_transition.clear_clean_plate()
@@ -133,7 +131,7 @@ func execute_push(
 	var opts: SceneNavOptions = options if options != null else SceneNavOptions.default_options()
 	var old_entry: Dictionary = _stack.top_entry()
 	var old_scene: BaseScene = old_entry.get("scene") as BaseScene if not old_entry.is_empty() else null
-	var ctx := SceneTransitionContext.new(&"push", _stack.current_path(), path, SceneLoadOrder.STAGED_LOAD_FIRST, opts.memory_policy, transition)
+	var ctx := SceneTransitionContext.new(&"push", _stack.current_path(), path, SceneNavOptions.LoadOrder.STAGED_LOAD_FIRST, opts.memory_policy, transition)
 
 	_transition.acquire_shield()
 	if is_instance_valid(old_scene):
@@ -185,7 +183,7 @@ func execute_pop_to(
 	var top_entry: Dictionary = _stack.pop_entry()
 	var top_scene: BaseScene = top_entry.get("scene") as BaseScene
 	var target_preview: Dictionary = _stack.entry_at(idx)
-	var ctx := SceneTransitionContext.new(&"pop", String(top_entry.get("path", "")), String(target_preview.get("path", "")), SceneLoadOrder.STAGED_LOAD_FIRST, opts.memory_policy, transition)
+	var ctx := SceneTransitionContext.new(&"pop", String(top_entry.get("path", "")), String(target_preview.get("path", "")), SceneNavOptions.LoadOrder.STAGED_LOAD_FIRST, opts.memory_policy, transition)
 
 	_transition.acquire_shield()
 	if is_instance_valid(top_scene):
@@ -236,30 +234,19 @@ func execute_bind(path: String, scene: BaseScene, params: BaseParams) -> Result:
 		return Result.err_ex(ERR_INVALID_SCENE, "Bind failed: scene was freed during reparent.", {"path": path}, false, null, FrameworkError.CATEGORY_STATE)
 
 	var preload_paths: Array[String] = scene._get_preload_assets(params)
-	var shader_scopes: Array[StringName] = scene._get_shader_scopes(params)
-	var shader_paths: Array[String] = scene._get_warmup_shaders(params)
 	var all_paths: Array[String] = [path]
 	all_paths.append_array(preload_paths)
 	var leased: Array[String] = _assets.acquire_lease(all_paths)
 	if not preload_paths.is_empty():
 		await _assets.preload_dependencies(preload_paths)
 
-	var leased_scopes: Array[StringName] = []
-	var temp_scope: StringName = &""
-	if not shader_scopes.is_empty() or not shader_paths.is_empty():
-		var shd_res: Result = await _assets.acquire_shader_scopes(path, shader_scopes, shader_paths)
-		if shd_res.is_ok() and shd_res.value is Dictionary:
-			var shd_dict: Dictionary = shd_res.value as Dictionary
-			leased_scopes = _to_string_name_array(shd_dict.get("scopes", []))
-			temp_scope = StringName(str(shd_dict.get("temp_scope", "")))
-
-	var entry: Dictionary = _stack.make_entry(path, scene, params, leased, leased_scopes, temp_scope)
+	var entry: Dictionary = _stack.make_entry(path, scene, params, leased)
 	_stack.push_entry(entry)
 	_stack.wake_entry(entry)
 	await _invoke_hook_1(scene, &"_on_enter", params)
 	if is_instance_valid(scene) and _stack.current() == scene:
 		scene._on_reveal()
-	var ctx := SceneTransitionContext.new(&"bind", "", path, SceneLoadOrder.STAGED_LOAD_FIRST, SceneMemoryPolicy.KEEP_WARM, SceneTransitionType.NONE)
+	var ctx := SceneTransitionContext.new(&"bind", "", path, SceneNavOptions.LoadOrder.STAGED_LOAD_FIRST, SceneNavOptions.MemoryPolicy.KEEP_WARM, SceneTransitionType.NONE)
 	return Result.ok(ctx)
 
 
@@ -283,7 +270,7 @@ func _stage_incoming_scene(
 	pop_old_before_mount: bool
 ) -> Result:
 	var p1_cb := func(r: float) -> void:
-		session.report(r * 0.35, SceneLoadPhase.SCENE_LOAD)
+		session.report(r * 0.35, SceneNavOptions.LoadPhase.SCENE_LOAD)
 	var loaded_res: Result = await _assets.load_packed_scene(path, p1_cb)
 	if loaded_res.is_err():
 		return loaded_res
@@ -297,10 +284,7 @@ func _stage_incoming_scene(
 
 	var new_scene := raw_node as BaseScene
 	var preload_paths: Array[String] = new_scene._get_preload_assets(params)
-	var shader_scopes: Array[StringName] = new_scene._get_shader_scopes(params)
-	var shader_paths: Array[String] = new_scene._get_warmup_shaders(params)
-	var has_shaders: bool = not shader_scopes.is_empty() or not shader_paths.is_empty()
-	var weights: Vector3 = _compute_tail_weights(not preload_paths.is_empty(), has_shaders)
+	var weights: Vector2 = _compute_tail_weights(not preload_paths.is_empty())
 
 	var all_lease_paths: Array[String] = [path]
 	all_lease_paths.append_array(preload_paths)
@@ -310,30 +294,13 @@ func _stage_incoming_scene(
 	if not preload_paths.is_empty():
 		var w_pre: float = weights.x
 		var p2_cb := func(r: float) -> void:
-			session.report(cursor + r * w_pre, SceneLoadPhase.ASSET_PRELOAD)
+			session.report(cursor + r * w_pre, SceneNavOptions.LoadPhase.ASSET_PRELOAD)
 		var pre_res: Result = await _assets.preload_dependencies(preload_paths, p2_cb)
 		if pre_res.is_err():
 			_assets.release_lease(leased)
 			new_scene.free()
 			return pre_res
 		cursor += w_pre
-
-	var leased_scopes: Array[StringName] = []
-	var temp_scope: StringName = &""
-	if has_shaders:
-		var w_shd: float = weights.y
-		var p3_cb := func(r: float) -> void:
-			session.report(cursor + r * w_shd, SceneLoadPhase.SHADER_WARMUP)
-		var shd_res: Result = await _assets.acquire_shader_scopes(path, shader_scopes, shader_paths, p3_cb)
-		if shd_res.is_err():
-			_assets.release_lease(leased)
-			new_scene.free()
-			return shd_res
-		if shd_res.value is Dictionary:
-			var shd_dict: Dictionary = shd_res.value as Dictionary
-			leased_scopes = _to_string_name_array(shd_dict.get("scopes", []))
-			temp_scope = StringName(str(shd_dict.get("temp_scope", "")))
-		cursor += w_shd
 
 	if is_instance_valid(old_scene) and not _transition.has_clean_plate():
 		if transition == SceneTransitionType.CLEAN_PLATE or _transition.contains_3d_world(old_scene) or _transition.contains_3d_world(new_scene):
@@ -342,18 +309,17 @@ func _stage_incoming_scene(
 	if pop_old_before_mount and not _stack.is_empty() and (_stack.top_entry().get("scene") as BaseScene) == old_scene:
 		_stack.pop_entry()
 
-	var new_entry: Dictionary = _stack.make_entry(path, new_scene, params, leased, leased_scopes, temp_scope)
+	var new_entry: Dictionary = _stack.make_entry(path, new_scene, params, leased)
 	var mount_res: Result = _stack.mount_cloaked(new_entry)
 	if mount_res.is_err():
 		_assets.release_lease(leased)
-		_assets.release_shader_scopes(leased_scopes, temp_scope)
 		return mount_res
 
 	_stack.push_entry(new_entry)
-	var w_enter: float = weights.z
-	session.report(cursor, SceneLoadPhase.SCENE_ENTER)
+	var w_enter: float = weights.y
+	session.report(cursor, SceneNavOptions.LoadPhase.SCENE_ENTER)
 	new_scene.set_enter_progress_sink(func(sub_r: float, hint: StringName) -> void:
-		session.report(cursor + sub_r * w_enter, SceneLoadPhase.SCENE_ENTER, hint)
+		session.report(cursor + sub_r * w_enter, SceneNavOptions.LoadPhase.SCENE_ENTER, hint)
 	)
 	await _invoke_hook_1(new_scene, &"_on_enter", params)
 	if is_instance_valid(new_scene):
@@ -427,27 +393,22 @@ func _finalize_exiting_scene(scene: BaseScene, entry: Dictionary, reason: String
 			scene.cancel_tasks(reason)
 			NodeTree.safe_free(scene)
 	_assets.release_lease(_extract_leased(entry))
-	_assets.release_shader_scopes(
-		_extract_leased_shader_scopes(entry),
-		StringName(str(entry.get("temp_shader_scope", "")))
-	)
 
 
 func _resolve_load_order(requested: int, old_scene: BaseScene) -> int:
-	if requested != SceneLoadOrder.AUTO:
+	if requested != SceneNavOptions.LoadOrder.AUTO:
 		return requested
 	if is_instance_valid(old_scene) and _transition.contains_3d_world(old_scene):
-		return SceneLoadOrder.UNLOAD_FIRST_SNAPSHOT
-	return SceneLoadOrder.STAGED_LOAD_FIRST
+		return SceneNavOptions.LoadOrder.UNLOAD_FIRST_SNAPSHOT
+	return SceneNavOptions.LoadOrder.STAGED_LOAD_FIRST
 
 
-static func _compute_tail_weights(has_preload: bool, has_shaders: bool) -> Vector3:
-	var raw_pre: float = 35.0 if has_preload else 0.0
-	var raw_shd: float = 20.0 if has_shaders else 0.0
-	var raw_ent: float = 10.0
-	var sum_raw: float = raw_pre + raw_shd + raw_ent
+static func _compute_tail_weights(has_preload: bool) -> Vector2:
+	var raw_pre: float = 45.0 if has_preload else 0.0
+	var raw_ent: float = 20.0
+	var sum_raw: float = raw_pre + raw_ent
 	var span: float = 0.65
-	return Vector3(span * (raw_pre / sum_raw), span * (raw_shd / sum_raw), span * (raw_ent / sum_raw))
+	return Vector2(span * (raw_pre / sum_raw), span * (raw_ent / sum_raw))
 
 
 static func _extract_leased(entry: Dictionary) -> Array[String]:
@@ -457,23 +418,6 @@ static func _extract_leased(entry: Dictionary) -> Array[String]:
 	var raw: Array = entry.get("leased_assets", [])
 	for item: Variant in raw:
 		out.append(String(item))
-	return out
-
-
-static func _extract_leased_shader_scopes(entry: Dictionary) -> Array[StringName]:
-	if entry.is_empty():
-		return []
-	return _to_string_name_array(entry.get("leased_shader_scopes", []))
-
-
-static func _to_string_name_array(raw: Variant) -> Array[StringName]:
-	var out: Array[StringName] = []
-	if not (raw is Array):
-		return out
-	for item: Variant in (raw as Array):
-		var sid := StringName(str(item))
-		if not sid.is_empty():
-			out.append(sid)
 	return out
 
 

@@ -75,7 +75,8 @@ public:
 			std::vector<StagedAsset> &r_staged,
 			PipelineStats &r_stats,
 			std::string &r_error,
-			const std::filesystem::path &p_project_root = {}) {
+			const std::filesystem::path &p_project_root = {},
+			const std::string &p_optional_pin_map = {}) {
 		r_stats = PipelineStats{};
 		auto mat = p_bundle.derive_polymorphic_material();
 		VmIsaSpec vm_isa = VmIsaSpec::derive(p_bundle);
@@ -184,10 +185,21 @@ public:
 
 		PoisonPass poisoner;
 		poisoner.load_lexicons(p_lexicon_dir, p_policy.lexicon_domain);
+		std::unordered_map<std::string, std::string> pinned_symbols;
+		if (!p_optional_pin_map.empty() && std::filesystem::exists(p_optional_pin_map)) {
+			if (!SymbolMapVault::load_pinned_symbols(p_bundle, p_optional_pin_map, pinned_symbols, r_error)) {
+				return false;
+			}
+		}
 		std::unordered_map<std::string, std::string> orig_to_poisoned;
 		std::vector<PoisonedSymbolRecord> poison_records;
 		if (p_policy.enable_semantic_poison && !decls.empty()) {
-			poisoner.build_rename_table(p_bundle, decls, orig_to_poisoned, poison_records);
+			poisoner.build_rename_table(
+					p_bundle,
+					decls,
+					orig_to_poisoned,
+					poison_records,
+					pinned_symbols.empty() ? nullptr : &pinned_symbols);
 			r_stats.poisoned_symbols = uint32_t(poison_records.size());
 		}
 
@@ -253,6 +265,7 @@ public:
 		for (const VmCompiledFunction &vf : vm_units) {
 			StagedAsset vbc_asset;
 			vbc_asset.virtual_path = vf.virtual_bytecode_path;
+			vbc_asset.owner_source_path = vf.source_virtual_path;
 			vbc_asset.path_hash = crypto::hash_virtual_path(vf.virtual_bytecode_path, mat.sip_k0, mat.sip_k1);
 			vbc_asset.asset_flags = vfs::SHIELD_ASSET_PROTECTED_CODE;
 			vbc_asset.override_bytes = vf.encrypted_blob;

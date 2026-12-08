@@ -1,27 +1,37 @@
 class_name CursorSystem
-extends BaseCursorSystem
+extends Node
 
-## 全局自定义鼠标指针、五层交互状态裁决与顶层粒子特效系统实现（Cursor System Orchestrator）。[br]
+## 全局鼠标指针状态栈裁决、高分屏硬件光标缩放与窗口锁边公开门面服务。
 ##
-## [b]架构设计（三大单一职责微内核协同）：[/b][br]
-## 1. [b][CursorStateResolver][/b]：纯逻辑五层漏斗裁决当前 `(shape, is_pressed, layer)`；[br]
-## 2. [b][CursorPointerDriver][/b]：驱动 OS 硬件光标（含高分屏 DPI 自适应重采样）与画布软件光标互斥渲染；[br]
-## 3. [b][CursorVfxStage][/b]：在 `Layer.CURSOR (120)` 驱动零延迟移动星尘拖尾与 8 槽位点击爆裂环形对象池。
+## 定位：归属 framework/device/cursor，统一协调五层交互优先级光标裁决、软硬件指针互斥驱动、手柄自动隐藏与战斗锁边自愈。
+## 核心流程：每帧经 CursorStateResolver 裁决当前形状与按压态 -> 计算高分屏缩放系数驱动 CursorPointerDriver -> 联动焦点与暂停安全释放锁边。
+## 依赖边界：仅依赖 CursorStateResolver、CursorPointerDriver、CursorThemeConfig、CursorShapeType、DisplaySystem、BaseInputSystem、BaseFrameworkLogger 与 Result。
+
+#region Signals
+## 最终生效的光标形状或按压态发生变更时触发。
+@warning_ignore("unused_signal")
+signal cursor_shape_changed(new_shape: int, is_pressed: bool)
+## 光标可见性随键鼠与手柄切换发生变更时触发。
+@warning_ignore("unused_signal")
+signal cursor_visibility_changed(visible: bool)
+#endregion
 
 #region Module Dependency Manifest
+## 模块唯一标识。
 const MODULE_ID: StringName = &"cursor"
+## 硬依赖子系统列表。
 const REQUIRED_MODULES: Array[StringName] = []
+## 可选依赖子系统列表。
 const OPTIONAL_MODULES: Array[StringName] = [&"display", &"input", &"logger"]
 #endregion
 
-#region Injected Dependencies & Collaborators
-var _display_service: BaseDisplaySystem = null
+#region Dependencies & State
+var _display_service: DisplaySystem = null
 var _input_service: BaseInputSystem = null
 var _logger: BaseFrameworkLogger = null
 
 var _resolver: CursorStateResolver = CursorStateResolver.new()
 var _pointer_driver: CursorPointerDriver = null
-var _vfx_stage: CursorVfxStage = null
 var _fallback_layer: CanvasLayer = null
 
 var _confined_requested: bool = false
@@ -39,7 +49,7 @@ var _active_layer_tag: String = "L1_DEFAULT"
 
 #region Lifecycle
 func _init(
-	display_service: BaseDisplaySystem = null,
+	display_service: DisplaySystem = null,
 	input_service: BaseInputSystem = null,
 	logger: BaseFrameworkLogger = null
 ) -> void:
@@ -50,28 +60,27 @@ func _init(
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_mount_visual_stages()
+	_mount_pointer_driver()
 	_bind_bus_signals()
 	_evaluate_and_apply(true)
 
 
+## 初始化指针驱动节点、绑定全局信号并执行首次光标裁决。
 func initialize() -> Result:
-	_mount_visual_stages()
+	_mount_pointer_driver()
 	_bind_bus_signals()
 	_evaluate_and_apply(true)
-	_log_info("CursorSystem initialized (11 semantic shapes, 5-layer resolver, hybrid pointer & VFX stage ready).")
+	_log_info("CursorSystem initialized.")
 	return Result.ok()
 
 
+## 解绑全局事件并销毁指针驱动与兜底画布节点。
 func dispose() -> void:
 	_unbind_bus_signals()
 	_resolver.clear_overrides()
 	if is_instance_valid(_pointer_driver):
 		_pointer_driver.queue_free()
 		_pointer_driver = null
-	if is_instance_valid(_vfx_stage):
-		_vfx_stage.queue_free()
-		_vfx_stage = null
 	if is_instance_valid(_fallback_layer):
 		_fallback_layer.queue_free()
 		_fallback_layer = null
@@ -86,98 +95,95 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _cursor_visible:
 		return
-
 	if event is InputEventMouseMotion:
-		var canvas_pos := _get_canvas_mouse_pos()
 		if _pointer_driver != null:
-			_pointer_driver.update_cursor_position(canvas_pos)
-		if _vfx_stage != null:
-			_vfx_stage.notify_mouse_moved(canvas_pos)
+			_pointer_driver.update_cursor_position(_get_canvas_mouse_pos())
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_is_left_pressed = mb.pressed
-			var canvas_pos := _get_canvas_mouse_pos()
 			if _pointer_driver != null:
-				_pointer_driver.update_cursor_position(canvas_pos)
-			if mb.pressed and _vfx_stage != null:
-				_vfx_stage.trigger_click_burst(canvas_pos)
+				_pointer_driver.update_cursor_position(_get_canvas_mouse_pos())
 			_evaluate_and_apply(false)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_MOUSE_ENTER:
-		if _pointer_driver != null:
-			_pointer_driver.set_window_inside(true)
-		if _vfx_stage != null:
-			_vfx_stage.set_window_inside(true)
-	elif what == NOTIFICATION_WM_MOUSE_EXIT:
-		if _pointer_driver != null:
-			_pointer_driver.set_window_inside(false)
-		if _vfx_stage != null:
-			_vfx_stage.set_window_inside(false)
+	if what == NOTIFICATION_WM_MOUSE_ENTER and _pointer_driver != null:
+		_pointer_driver.set_window_inside(true)
+	elif what == NOTIFICATION_WM_MOUSE_EXIT and _pointer_driver != null:
+		_pointer_driver.set_window_inside(false)
 #endregion
 
 
-#region 1. Theme & Visual Mode Configuration
+#region Theme & Mode Configuration
+## 应用自定义光标主题资源，传 null 时恢复操作系统原生默认光标。
 func set_theme(theme: CursorThemeConfig) -> void:
 	if _pointer_driver != null:
 		_pointer_driver.set_theme(theme)
-	if _vfx_stage != null:
-		_vfx_stage.apply_theme(theme)
 	_evaluate_and_apply(true)
 
 
+## 获取当前生效的光标主题资源。
 func get_theme() -> CursorThemeConfig:
 	return _pointer_driver.get_theme() if _pointer_driver != null else null
 
 
+## 设置局内玩法上下文下的基准光标形状。
 func set_gameplay_cursor(shape: int) -> void:
 	_resolver.set_gameplay_cursor(shape)
 	_evaluate_and_apply(false)
 
 
+## 获取局内玩法上下文下的基准光标形状。
 func get_gameplay_cursor() -> int:
 	return _resolver.get_gameplay_cursor()
 
 
+## 设置是否全局偏好使用顶层画布软件光标模式。
 func set_software_cursor_preferred(preferred: bool) -> void:
 	if _pointer_driver != null:
 		_pointer_driver.set_software_preferred(preferred)
 	_evaluate_and_apply(true)
 
 
+## 查询当前是否正在使用软件光标渲染指针。
 func is_using_software_cursor() -> bool:
 	return _pointer_driver.is_using_software() if _pointer_driver != null else false
 #endregion
 
 
-#region 2. Five-Layer Interaction Cursor Switching
+#region Five-Layer Interaction Switching
+## 压入高优先级强锁光标覆盖。
 func push_override(token: StringName, shape: int, priority: int = 100) -> void:
 	_resolver.push_override(token, shape, priority)
 	_evaluate_and_apply(false)
 
 
+## 弹出指定令牌的强锁光标覆盖。
 func pop_override(token: StringName) -> void:
 	_resolver.pop_override(token)
 	_evaluate_and_apply(false)
 
 
+## 清空全部强锁光标覆盖栈。
 func clear_overrides() -> void:
 	_resolver.clear_overrides()
 	_evaluate_and_apply(false)
 
 
+## 为指定界面控件声明式绑定专属悬停与按压光标形状。
 func bind_control(control: Control, hover_shape: int, pressed_shape: int = -1) -> void:
 	_resolver.bind_control(control, hover_shape, pressed_shape)
 	_evaluate_and_apply(false)
 
 
+## 解除指定界面控件的光标形状绑定。
 func unbind_control(control: Control) -> void:
 	_resolver.unbind_control(control)
 	_evaluate_and_apply(false)
 
 
+## 为具备鼠标进出信号的世界节点自动绑定悬停光标生命周期。
 func bind_hover_node(node: Node, hover_shape: int, priority: int = 0) -> void:
 	if not is_instance_valid(node):
 		return
@@ -195,44 +201,27 @@ func bind_hover_node(node: Node, hover_shape: int, priority: int = 0) -> void:
 		node.tree_exiting.connect(on_exit, CONNECT_ONE_SHOT)
 
 
+## 登记世界物体悬停光标请求。
 func set_world_hover(source_id: Variant, shape: int, priority: int = 0) -> void:
 	_resolver.set_world_hover(source_id, shape, priority)
 	_evaluate_and_apply(false)
 
 
+## 清除指定来源的世界物体悬停光标请求。
 func clear_world_hover(source_id: Variant) -> void:
 	_resolver.clear_world_hover(source_id)
 	_evaluate_and_apply(false)
-#endregion
 
 
-#region 3. Particle VFX & Dynamic Impulse
-func set_vfx_enabled(trail_enabled: bool, click_enabled: bool = true) -> void:
-	if _vfx_stage != null:
-		_vfx_stage.set_vfx_enabled(trail_enabled, click_enabled)
-
-
-func is_trail_vfx_enabled() -> bool:
-	return _vfx_stage.is_trail_enabled() if _vfx_stage != null else false
-
-
-func is_click_vfx_enabled() -> bool:
-	return _vfx_stage.is_click_enabled() if _vfx_stage != null else false
-
-
+## 触发软件指针准星的缩放回弹脉冲。
 func pulse(scale_kick: float = 1.35, duration: float = 0.12) -> void:
 	if _pointer_driver != null:
 		_pointer_driver.pulse(scale_kick, duration)
-
-
-func spawn_click_burst(canvas_pos: Vector2 = Vector2(-1.0, -1.0)) -> void:
-	if _vfx_stage != null:
-		var pos := canvas_pos if (canvas_pos.x >= 0.0 and canvas_pos.y >= 0.0) else _get_canvas_mouse_pos()
-		_vfx_stage.trigger_click_burst(pos)
 #endregion
 
 
-#region 4. Confinement, Visibility & Diagnostics
+#region Confinement, Visibility & Diagnostics
+## 设置是否在局内激活态下将鼠标限制在游戏窗口边界内。
 func set_confined(confined: bool) -> void:
 	if _confined_requested == confined:
 		return
@@ -240,22 +229,27 @@ func set_confined(confined: bool) -> void:
 	_sync_visibility_and_confinement()
 
 
+## 查询当前是否请求了鼠标窗口边界限制。
 func is_confined() -> bool:
 	return _confined_requested
 
 
+## 查询当前光标是否可见。
 func is_cursor_visible() -> bool:
 	return _cursor_visible
 
 
+## 获取当前裁决生效的光标形状枚举值。
 func get_current_shape() -> int:
 	return _active_shape
 
 
+## 查询当前光标是否处于左键按压态。
 func is_pressed_state() -> bool:
 	return _active_pressed
 
 
+## 获取光标子系统运行时诊断快照字典。
 func get_diagnostics() -> Dictionary:
 	return {
 		"current_shape": String(CursorShapeType.to_string_name(_active_shape)),
@@ -266,33 +260,24 @@ func get_diagnostics() -> Dictionary:
 		"confined_requested": _confined_requested,
 		"override_count": _resolver.get_override_count(),
 		"world_hover_count": _resolver.get_world_hover_count(),
-		"trail_vfx_enabled": is_trail_vfx_enabled(),
-		"click_vfx_enabled": is_click_vfx_enabled(),
-		"total_click_bursts": _vfx_stage.get_total_bursts_spawned() if _vfx_stage != null else 0,
 	}
 #endregion
 
 
 #region Internal Evaluation & Synergy
-func _mount_visual_stages() -> void:
-	if _pointer_driver != null and _vfx_stage != null:
+func _mount_pointer_driver() -> void:
+	if _pointer_driver != null:
 		return
-
 	var target_layer: CanvasLayer = null
 	if _display_service != null:
-		target_layer = _display_service.get_layer(BaseDisplaySystem.Layer.CURSOR)
-
+		target_layer = _display_service.get_layer(DisplaySystem.Layer.CURSOR)
 	if target_layer == null:
 		if _fallback_layer == null:
 			_fallback_layer = CanvasLayer.new()
-			_fallback_layer.layer = BaseDisplaySystem.Layer.CURSOR
+			_fallback_layer.layer = DisplaySystem.Layer.CURSOR
 			_fallback_layer.name = "CursorFallbackLayer"
 			add_child(_fallback_layer)
 		target_layer = _fallback_layer
-
-	_vfx_stage = CursorVfxStage.new()
-	_vfx_stage.name = "CursorVfxStage"
-	target_layer.add_child(_vfx_stage)
 
 	_pointer_driver = CursorPointerDriver.new()
 	_pointer_driver.name = "CursorPointerDriver"
@@ -302,7 +287,6 @@ func _mount_visual_stages() -> void:
 func _evaluate_and_apply(force: bool) -> void:
 	if _pointer_driver == null:
 		return
-
 	var vp := get_viewport()
 	var hovered_ctrl: Control = vp.gui_get_hovered_control() if vp != null else null
 	var input_ctx: int = (
@@ -316,18 +300,17 @@ func _evaluate_and_apply(force: bool) -> void:
 	var new_pressed: bool = bool(eval_res["is_pressed"])
 	_active_layer_tag = str(eval_res["layer"])
 
-	var shape_or_press_changed := (new_shape != _active_shape or new_pressed != _active_pressed)
+	var changed := (new_shape != _active_shape or new_pressed != _active_pressed)
 	_active_shape = new_shape
 	_active_pressed = new_pressed
 
 	_sync_visibility_and_confinement()
 	var dpi_scale := _compute_dpi_scale()
-	if force or shape_or_press_changed:
-		_pointer_driver.apply_state(_active_shape, _active_pressed, dpi_scale)
-		if shape_or_press_changed:
-			cursor_shape_changed.emit(_active_shape, _active_pressed)
-	else:
-		_pointer_driver.apply_state(_active_shape, _active_pressed, dpi_scale)
+	_pointer_driver.apply_state(_active_shape, _active_pressed, dpi_scale)
+	if not force and changed:
+		cursor_shape_changed.emit(_active_shape, _active_pressed)
+	elif force and changed:
+		cursor_shape_changed.emit(_active_shape, _active_pressed)
 
 
 func _sync_visibility_and_confinement() -> void:
@@ -342,14 +325,10 @@ func _sync_visibility_and_confinement() -> void:
 		_input_service == null
 		or _input_service.get_active_context() == InputContextType.Context.GAMEPLAY
 	)
-	# 仅在开启了锁边、处于 GAMEPLAY 上下文、窗口持有焦点且未暂停时才真正锁住鼠标边界
 	var effective_confined := _confined_requested and in_gameplay and _is_window_focused and not _is_app_paused and _cursor_visible
 
 	if _pointer_driver != null:
 		_pointer_driver.apply_visibility_and_confinement(_cursor_visible, effective_confined)
-	if _vfx_stage != null:
-		_vfx_stage.set_master_visible(_cursor_visible)
-
 	if vis_changed:
 		cursor_visibility_changed.emit(_cursor_visible)
 
@@ -411,7 +390,6 @@ func _on_app_resumed() -> void:
 	_sync_visibility_and_confinement()
 
 
-## 窗口焦点变更时无条件解除或恢复鼠标边界锁定，避免失焦困死指针。
 func _on_window_focus_changed(focused: bool) -> void:
 	_is_window_focused = focused
 	if not focused:
@@ -419,9 +397,9 @@ func _on_window_focus_changed(focused: bool) -> void:
 	_sync_visibility_and_confinement()
 
 
-func _log_info(message: String) -> void:
+func _log_info(msg: String) -> void:
 	if _logger != null:
-		_logger.info("Cursor", message)
+		_logger.info("Cursor", msg)
 	else:
-		RawLog.write(LogLevel.INFO, "Cursor", message)
+		RawLog.write(LogLevel.INFO, "Cursor", msg)
 #endregion

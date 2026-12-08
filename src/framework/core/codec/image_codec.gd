@@ -1,12 +1,12 @@
 class_name ImageCodec
 extends RefCounted
 
-## 图像与纹理二进制编解码纯函数工具类。[br]
+## 图像与纹理内存字节流编解码纯函数工具类。[br]
 ##
 ## [b]模块定位与核心流程：[/b][br]
 ## 1. [b]零状态纯静态工具[/b]：直接完成 [Image]、[Texture2D] 与压缩图像字节流之间的双向转换，无瞬态对象分配；[br]
-## 2. [b]魔数表驱动格式嗅探[/b]：通过文件头前 12 字节识别 PNG、JPG、WebP、BMP、KTX 与 SVG，避免盲试解码触发引擎错误日志；[br]
-## 3. [b]依赖边界与跨介质解码[/b]：归属工具层，仅依赖 [Result] 与 [FileIO]，自动区分 [code]res://[/code] 导入资源与 [code]user://[/code] 原始缓存字节。
+## 2. [b]魔数表驱动格式嗅探[/b]：通过字节头前 12 字节识别 PNG、JPG、WebP、BMP、KTX 与 SVG，避免盲试解码触发引擎错误日志；[br]
+## 3. [b]依赖边界[/b]：归属 core/codec 纯内存编解码层，仅依赖 [Result]，零磁盘 I/O 与上层服务依赖。
 
 
 #region Constants
@@ -101,44 +101,6 @@ static func decode_texture(bytes: PackedByteArray) -> Result:
 	if tex == null:
 		return Result.err("ImageCodec.decode_texture failed: cannot create ImageTexture.")
 	return Result.ok(tex)
-
-
-## 从文件路径还原 [Image]；包内路径优先通过 [ResourceLoader] 读取编译纹理，外部与沙盒路径走字节魔数解码。
-static func decode_image_path(path: String) -> Result:
-	if path.is_empty():
-		return Result.err("ImageCodec.decode_image_path failed: path is empty.")
-
-	if path.begins_with("res://") and ResourceLoader.exists(path):
-		var res: Resource = ResourceLoader.load(path)
-		if res is Image:
-			return Result.ok(res)
-		if res is Texture2D:
-			var img: Image = (res as Texture2D).get_image()
-			if img != null and not img.is_empty():
-				return Result.ok(img)
-
-	var bytes_res: Result = FileIO.read_bytes(path)
-	if bytes_res.is_err():
-		return bytes_res
-	return decode_image(bytes_res.value as PackedByteArray)
-
-
-## 从文件路径还原 [Texture2D]；包内路径优先直接返回硬件纹理，外部路径经解码创建 [ImageTexture]。
-static func decode_texture_path(path: String) -> Result:
-	if path.is_empty():
-		return Result.err("ImageCodec.decode_texture_path failed: path is empty.")
-
-	if path.begins_with("res://") and ResourceLoader.exists(path):
-		var res: Resource = ResourceLoader.load(path)
-		if res is Texture2D:
-			return Result.ok(res)
-		if res is Image:
-			return Result.ok(ImageTexture.create_from_image(res as Image))
-
-	var img_res: Result = decode_image_path(path)
-	if img_res.is_err():
-		return img_res
-	return Result.ok(ImageTexture.create_from_image(img_res.value as Image))
 
 #endregion
 

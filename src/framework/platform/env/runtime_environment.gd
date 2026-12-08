@@ -1,251 +1,223 @@
 class_name RuntimeEnvironment
-extends BaseRuntimeEnvironment
+extends RefCounted
 
-## 运行环境不可变只读快照实现。[br]
+## 运行环境预设管理与宿主构建守卫服务。
 ##
-## 定位：在构造阶段一次性采集并冻结部署档位、构建形态、平台与启动参数事实，全程 O(1) 只读查询。[br]
-## 核心流程：捕获构建与平台 -> 采集命令行参数 -> 按安全防降级优先级冻结 EnvType.Tier。[br]
-## 依赖边界：归属 framework/platform/env/internal，零外部服务依赖。
+## 定位：归属 framework/platform/env，负责加载环境预设注册表、按构建安全优先级选定生效 EnvPreset 并支持调试期快捷切换。
+## 核心流程：采集宿主构建形态与调试环境覆写 -> 自动挂载 ProjectSettings 注册表资产或接收代码注册 -> 输出当前激活预设与生产安全信号。
+## 依赖边界：仅依赖 EnvPreset、EnvRegistry 与 Result，零上层业务路径耦合。
+
+## 当前激活的环境预设发生切换时触发。
+signal preset_changed(preset: EnvPreset)
 
 #region Module Dependency Manifest
-## 框架运行时拓扑注册的模块唯一标识
+## 框架运行时拓扑注册的模块唯一标识。
 const MODULE_ID: StringName = &"env"
-## 强依赖模块列表
+## 强依赖模块列表。
 const REQUIRED_MODULES: Array[StringName] = []
-## 可选依赖模块列表
+## 可选依赖模块列表。
 const OPTIONAL_MODULES: Array[StringName] = []
 #endregion
 
-#region Constants
-## 操作系统环境变量名，仅在 Debug 或编辑器构建中生效
-const _ENV_VAR_KEY: String = "APP_ENV"
-## 环境覆写命令行参数键名
-const _ARG_ENV_KEY: String = "env"
+#region Public Constants
+## ProjectSettings 中声明默认 EnvRegistry 资源路径的配置键。
+const REGISTRY_SETTING_KEY: String = "application/env/registry_path"
+## 注册表资源路径不存在或类型不匹配错误码。
+const ERR_INVALID_REGISTRY: String = "Env.InvalidRegistry"
+## 预设实例为空或缺少有效环境标识错误码。
+const ERR_INVALID_PRESET: String = "Env.InvalidPreset"
+## 目标环境标识未在当前注册表中登记错误码。
+const ERR_PRESET_NOT_FOUND: String = "Env.PresetNotFound"
+## 正式发布构建禁止运行期切换环境预设错误码。
+const ERR_RELEASE_LOCKED: String = "Env.ReleaseLocked"
 #endregion
 
-#region Immutable Snapshot State
-var _tier: EnvType.Tier = EnvType.Tier.LOCAL
-var _is_editor: bool = false
-var _is_debug_build: bool = false
+#region Private Constants
+## 非发布构建读取环境预设覆写标识的操作系统环境变量名。
+const _ENV_VAR_KEY: String = "APP_ENV"
+## 非发布构建读取环境预设覆写标识的命令行参数前缀。
+const _CLI_ENV_PREFIX: String = "--env="
+## 非发布构建读取环境预设覆写标识的命令行独立键名。
+const _CLI_ENV_FLAG: String = "--env"
+#endregion
+
+#region State
+## 当前绑定的环境预设注册表资源实例。
+var _registry: EnvRegistry = null
+## 当前激活生效的环境预设资源实例。
+var _active_preset: EnvPreset = null
+## 编辑器或调试态采集到的外部启动环境覆写标识。
+var _debug_override_id: StringName = &""
+## 当前是否为正式发布构建包。
 var _is_release_build: bool = false
-var _app_version: String = "0.0.0"
+## 宿主操作系统平台标准名称。
 var _platform_name: String = ""
-var _is_desktop: bool = false
-var _is_mobile: bool = false
-var _is_web: bool = false
-var _args: Dictionary = {}
-var _flags: Dictionary = {}
 #endregion
 
 
 #region Lifecycle
-## 构造并冻结运行环境只读快照；可选覆盖参数仅供测试隔离注入。
-func _init(
-	override_tier: int = -1,
-	override_platform: String = "",
-	override_args: PackedStringArray = PackedStringArray(),
-	override_debug_build: int = -1,
-	override_editor: int = -1
-) -> void:
-	_capture_snapshot(override_tier, override_platform, override_args, override_debug_build, override_editor)
+## 采集宿主构建态并按项目配置自动挂载默认环境预设注册表。
+func _init() -> void:
+	_is_release_build = not OS.has_feature("editor") and not OS.is_debug_build()
+	_platform_name = OS.get_name()
+	if not _is_release_build:
+		_debug_override_id = _detect_debug_override()
+	var configured_path: String = str(ProjectSettings.get_setting(REGISTRY_SETTING_KEY, "")).strip_edges()
+	if not configured_path.is_empty() and ResourceLoader.exists(configured_path):
+		load_registry(configured_path)
 
 
+## 框架统一生命周期初始化入口。
 func initialize() -> Result:
 	return Result.ok()
 
 
+## 释放持有的预设与注册表资源引用。
 func dispose() -> void:
-	pass
+	_active_preset = null
+	_registry = null
 #endregion
 
 
-#region Deployment Tier
-func get_tier() -> EnvType.Tier:
-	return _tier
+#region Preset Registration & Switching
+## 从指定资源路径加载并绑定 EnvRegistry 预设切换表。
+func load_registry(registry_path: String) -> Result:
+	var path: String = registry_path.strip_edges()
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return Result.err_code(ERR_INVALID_REGISTRY, "EnvRegistry resource not found: %s" % path)
+	var loaded: EnvRegistry = ResourceLoader.load(path) as EnvRegistry
+	if loaded == null:
+		return Result.err_code(ERR_INVALID_REGISTRY, "Resource is not an EnvRegistry: %s" % path)
+	return bind_registry(loaded)
 
 
-func get_tier_name() -> String:
-	return EnvType.to_name(_tier)
+## 绑定环境预设注册表实例并立即按当前构建态解析生效预设。
+func bind_registry(registry: EnvRegistry) -> Result:
+	if registry == null:
+		return Result.err_code(ERR_INVALID_REGISTRY, "Cannot bind null EnvRegistry.")
+	_registry = registry
+	var resolved: EnvPreset = _registry.resolve_active_preset(_is_release_build, _debug_override_id)
+	_apply_active_preset(resolved)
+	return Result.ok(resolved)
 
 
-func is_local() -> bool:
-	return _tier == EnvType.Tier.LOCAL
+## 代码动态注册单个环境预设，可选立即将其设为当前激活预设。
+func register_preset(preset: EnvPreset, make_active: bool = false) -> Result:
+	var id: StringName = EnvPreset.extract_id(preset)
+	if preset == null or id.is_empty():
+		return Result.err_code(ERR_INVALID_PRESET, "Cannot register null or unnamed EnvPreset.")
+	if _registry == null:
+		_registry = EnvRegistry.new()
+	_registry.register(preset)
+	if make_active or _active_preset == null:
+		_apply_active_preset(preset)
+	return Result.ok(preset)
 
 
+## 按标识切换当前激活的环境预设，正式发布构建拒绝运行期动态切换。
+func switch_preset(env_id: StringName) -> Result:
+	if _is_release_build:
+		return Result.err_code(ERR_RELEASE_LOCKED, "Switching environment preset at runtime is locked in release build.")
+	if _registry == null:
+		return Result.err_code(ERR_INVALID_REGISTRY, "No EnvRegistry bound.")
+	var target: EnvPreset = _registry.find_preset(env_id)
+	if target == null:
+		return Result.err_code(ERR_PRESET_NOT_FOUND, "Environment preset not found: %s" % String(env_id))
+	_registry.active_id = EnvPreset.extract_id(target)
+	_apply_active_preset(target)
+	return Result.ok(target)
+#endregion
+
+
+#region Preset & Host Queries
+## 返回当前绑定的环境预设注册表，未绑定时返回 null。
+func get_registry() -> EnvRegistry:
+	return _registry
+
+
+## 返回当前激活生效的环境预设资源，未绑定或未命中时返回 null。
+func get_preset() -> EnvPreset:
+	return _active_preset
+
+
+## 返回当前生效环境预设的标准化标识，未配置注册表时按构建态回退默认标识。
+func get_env_id() -> StringName:
+	if _active_preset != null:
+		var id: StringName = EnvPreset.extract_id(_active_preset)
+		if not id.is_empty():
+			return id
+	return &"prod" if _is_release_build else &"local"
+
+
+## 返回当前注册表中全部可用环境预设标识列表。
+func list_env_ids() -> PackedStringArray:
+	return _registry.list_ids() if _registry != null else PackedStringArray()
+
+
+## 判断当前生效环境是否启用生产安全与日志门禁策略。
 func is_prod() -> bool:
-	return _tier == EnvType.Tier.PROD
-#endregion
+	if _active_preset != null:
+		return EnvPreset.extract_is_production(_active_preset)
+	return _is_release_build
 
 
-#region Host, Build & Version
-func is_editor() -> bool:
-	return _is_editor
-
-
-func is_debug_build() -> bool:
-	return _is_debug_build
-
-
+## 判断当前是否为正式发布构建。
 func is_release_build() -> bool:
 	return _is_release_build
 
 
-func has_feature(tag: String) -> bool:
-	if tag.is_empty():
-		return false
-	return OS.has_feature(tag)
-
-
-func get_app_version() -> String:
-	return _app_version
-#endregion
-
-
-#region Platform
+## 返回当前宿主操作系统标准名称。
 func get_platform_name() -> String:
 	return _platform_name
 
 
-func is_desktop() -> bool:
-	return _is_desktop
-
-
-func is_mobile() -> bool:
-	return _is_mobile
-
-
-func is_web() -> bool:
-	return _is_web
-#endregion
-
-
-#region Launch Arguments & Diagnostics
-func get_arg(key: String, default_value: String = "") -> String:
-	var norm: String = _normalize_key(key)
-	if norm.is_empty() or not _args.has(norm):
-		return default_value
-	return str(_args[norm])
-
-
-func has_flag(flag: String) -> bool:
-	var norm: String = _normalize_key(flag)
-	if norm.is_empty():
-		return false
-	return _flags.has(norm) or _args.has(norm)
-
-
+## 导出当前运行环境与预设状态只读诊断字典。
 func get_diagnostics() -> Dictionary:
 	return {
-		"tier": get_tier_name(),
-		"editor": _is_editor,
-		"debug_build": _is_debug_build,
+		"env_id": String(get_env_id()),
+		"preset_path": _active_preset.resource_path if _active_preset != null else "",
+		"registered_ids": list_env_ids(),
+		"is_prod": is_prod(),
 		"release_build": _is_release_build,
-		"app_version": _app_version,
 		"platform": _platform_name,
-		"desktop": _is_desktop,
-		"mobile": _is_mobile,
-		"web": _is_web,
 	}
-
-
-func _to_string() -> String:
-	var mode: String = "Editor" if _is_editor else ("Debug" if _is_debug_build else "Release")
-	return "%s (%s, %s, v%s)" % [get_tier_name(), _platform_name, mode, _app_version]
 #endregion
 
 
-#region Internal Snapshot Detection
-func _capture_snapshot(
-	override_tier: int,
-	override_platform: String,
-	override_args: PackedStringArray,
-	override_debug_build: int,
-	override_editor: int
-) -> void:
-	_is_editor = OS.has_feature("editor") if override_editor < 0 else (override_editor != 0)
-	_is_debug_build = OS.is_debug_build() if override_debug_build < 0 else (override_debug_build != 0)
-	_is_release_build = not _is_editor and not _is_debug_build
-
-	var ver: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0")).strip_edges()
-	_app_version = ver if not ver.is_empty() else "0.0.0"
-
-	_platform_name = override_platform.strip_edges() if not override_platform.strip_edges().is_empty() else OS.get_name()
-	var is_android: bool = _platform_name == "Android"
-	var is_ios: bool = _platform_name == "iOS"
-	_is_web = (_platform_name == "Web") or OS.has_feature("web")
-	_is_mobile = not _is_editor and (is_android or is_ios)
-	_is_desktop = _platform_name in ["Windows", "macOS", "Linux", "FreeBSD", "NetBSD", "OpenBSD", "BSD"]
-
-	_parse_launch_args(override_args)
-	_tier = _detect_deployment_tier(override_tier)
-
-
-func _detect_deployment_tier(override_tier: int) -> EnvType.Tier:
-	if EnvType.is_valid(override_tier):
-		return override_tier as EnvType.Tier
-
-	# 正式发布包禁止外部命令行与环境变量降级覆盖
-	if _is_debug_build or _is_editor:
-		var arg_tier: int = EnvType.try_parse(get_arg(_ARG_ENV_KEY, ""))
-		if EnvType.is_valid(arg_tier):
-			return arg_tier as EnvType.Tier
-
-		var os_env: String = OS.get_environment(_ENV_VAR_KEY).strip_edges()
-		if not os_env.is_empty():
-			var env_tier: int = EnvType.try_parse(os_env)
-			if EnvType.is_valid(env_tier):
-				return env_tier as EnvType.Tier
-
-	if OS.has_feature("prod") or OS.has_feature("production"):
-		return EnvType.Tier.PROD
-	if OS.has_feature("staging"):
-		return EnvType.Tier.STAGING
-	if OS.has_feature("dev") or OS.has_feature("development"):
-		return EnvType.Tier.DEV
-	if OS.has_feature("local"):
-		return EnvType.Tier.LOCAL
-
-	return EnvType.Tier.PROD if _is_release_build else EnvType.Tier.LOCAL
-
-
-func _parse_launch_args(override_args: PackedStringArray) -> void:
-	_args.clear()
-	_flags.clear()
-	if not override_args.is_empty():
-		_ingest_arg_slice(override_args)
+#region Internal Helpers
+## 更新当前激活预设引用并在发生变更时派发信号。
+func _apply_active_preset(next_preset: EnvPreset) -> void:
+	if _active_preset == next_preset:
 		return
-	# 先读取引擎参数再读取 -- 后的用户参数，保证用户参数优先覆盖
-	_ingest_arg_slice(OS.get_cmdline_args())
-	_ingest_arg_slice(OS.get_cmdline_user_args())
+	_active_preset = next_preset
+	if _active_preset != null:
+		preset_changed.emit(_active_preset)
 
 
-func _ingest_arg_slice(raw_args: PackedStringArray) -> void:
-	var count: int = raw_args.size()
-	var i: int = 0
-	while i < count:
-		var token: String = raw_args[i].strip_edges()
-		if not token.begins_with("--") or token.length() <= 2:
-			i += 1
-			continue
-		var eq_idx: int = token.find("=")
-		if eq_idx > 2:
-			var k: String = _normalize_key(token.substr(0, eq_idx))
-			var v: String = token.substr(eq_idx + 1).strip_edges()
-			if not k.is_empty():
-				_args[k] = v
-				_flags[k] = true
-			i += 1
-			continue
-		var key: String = _normalize_key(token)
-		if not key.is_empty():
-			_flags[key] = true
-			if i + 1 < count and not raw_args[i + 1].strip_edges().begins_with("-"):
-				_args[key] = raw_args[i + 1].strip_edges()
-				i += 2
-				continue
-		i += 1
+## 按用户命令行参数优先、引擎命令行参数次之、操作系统环境变量兜底提取调试覆写标识。
+static func _detect_debug_override() -> StringName:
+	var user_id: StringName = _extract_cli_env(OS.get_cmdline_user_args())
+	if not user_id.is_empty():
+		return user_id
+	var cmd_id: StringName = _extract_cli_env(OS.get_cmdline_args())
+	if not cmd_id.is_empty():
+		return cmd_id
+	var os_val: String = OS.get_environment(_ENV_VAR_KEY).strip_edges().to_lower()
+	return StringName(os_val) if not os_val.is_empty() else &""
 
 
-static func _normalize_key(raw_key: String) -> String:
-	return raw_key.strip_edges().trim_prefix("--").to_lower()
+## 从单段命令行参数切片中提取 --env 值。
+static func _extract_cli_env(args: PackedStringArray) -> StringName:
+	var count: int = args.size()
+	for idx: int in range(count):
+		var token: String = args[idx].strip_edges()
+		if token.begins_with(_CLI_ENV_PREFIX):
+			var inline_val: String = token.substr(_CLI_ENV_PREFIX.length()).strip_edges().to_lower()
+			if not inline_val.is_empty():
+				return StringName(inline_val)
+		elif token == _CLI_ENV_FLAG and idx + 1 < count:
+			var next_val: String = args[idx + 1].strip_edges().to_lower()
+			if not next_val.is_empty() and not next_val.begins_with("-"):
+				return StringName(next_val)
+	return &""
 #endregion

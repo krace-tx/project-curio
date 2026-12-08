@@ -21,7 +21,7 @@ const MODULES: Array[Dictionary] = [
 	{"id": &"storage", "required": [],          "optional": [&"logger", &"net"]},
 	{"id": &"locale",  "required": [],          "optional": []},
 	{"id": &"shader",  "required": [&"asset"],  "optional": [&"logger"]},
-	{"id": &"scene",   "required": [&"asset"],  "optional": [&"shader", &"logger"]},
+	{"id": &"scene",   "required": [&"asset"],  "optional": [&"logger"]},
 	{"id": &"display", "required": [],          "optional": [&"logger"]},
 	{"id": &"cursor",  "required": [],          "optional": [&"display", &"input", &"logger"]},
 	{"id": &"audio",   "required": [],          "optional": [&"asset", &"logger"]},

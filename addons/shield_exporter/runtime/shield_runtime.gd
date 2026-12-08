@@ -21,20 +21,36 @@ static func commit_state(step_token: int) -> void:
 		bridge.call(&"commit_state", step_token)
 
 
-## 通过受控验签与防回滚通道挂载热更新归档包，严禁绕道裸调 load_resource_pack
-static func mount_verified_patch(patch_path: String) -> bool:
+## 通过受控验签与按包防回滚通道挂载热更新或按需分包归档，严禁绕道裸调 load_resource_pack
+static func mount_verified_patch(patch_path: String, pack_id: String = "") -> bool:
 	if patch_path.is_empty() or not FileAccess.file_exists(patch_path):
 		return false
 	if Engine.has_singleton(SINGLETON_NAME):
 		var bridge: Object = Engine.get_singleton(SINGLETON_NAME)
 		if bridge == null:
 			return false
+		if not pack_id.is_empty():
+			var tagged_spec: String = "@pack::%s::%s" % [pack_id, patch_path]
+			if bool(bridge.call(&"mount_patch", tagged_spec)):
+				return true
 		return bool(bridge.call(&"mount_patch", patch_path))
 
 	var fa: FileAccess = FileAccess.open(patch_path, FileAccess.READ)
 	if fa == null:
 		return false
 	return int(fa.get_length()) >= MIN_ARCHIVE_HEADER_BYTES
+
+
+## 在运行期安全解挂纯资源按需分包以释放虚拟路由与文件句柄，底包与含脚本分包返回 false
+static func unmount_verified_patch(pack_id_or_path: String) -> bool:
+	if pack_id_or_path.is_empty():
+		return false
+	if Engine.has_singleton(SINGLETON_NAME):
+		var bridge: Object = Engine.get_singleton(SINGLETON_NAME)
+		if bridge == null:
+			return false
+		return bool(bridge.call(&"mount_patch", "@unmount::" + pack_id_or_path))
+	return true
 
 
 ## 校验下载补丁字节流的 SHA-256 指纹是否与签名清单一致

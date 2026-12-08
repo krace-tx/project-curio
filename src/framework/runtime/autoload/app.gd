@@ -14,23 +14,23 @@ const _LOG_TAG: String = "App"
 const _ERR_BOOT_FAILED: String = "Core.BootFailed"
 
 #region Core Subsystems
-var env:		BaseRuntimeEnvironment	## 基础：运行环境只读事实快照
-var logger:		BaseFrameworkLogger		## 基础：分级日志、染色输出与环形诊断缓冲
-var clock:		BaseClockSystem			## 基础：防作弊单调时钟与服务器权威时间校准
-var asset:		BaseAssetSystem			## 资源：同步缓存直通、并发加载合并与 LRU 预算池
-var input:		BaseInputSystem			## 输入：键鼠/手柄双轨映射、组合键求值与交互改键
-var haptic:		BaseHapticFeedback		## 表现：三端触觉反馈、高优防打断与高频节流
-var net:		BaseNetworkClient		## 通讯：有界并发 HTTP 队列、退避重试与流式下载
-var patch:		BasePatchSystem			## 热更：分包签名清单校验、Range 206 续传与按需模块热挂载
-var auth:		BaseAuthSystem			## 鉴权：跨平台身份取证 (Steam/Apple/Google/Guest) 与网关换票
-var storage:	BaseStorageSystem		## 存储：L1 内存 + L2 磁盘 (.tmp/.bak 自愈) + L3 云端三级存储
-var locale:		BaseLocalizationSystem	## 表现：多语言区域切换与缺省回退
-var shader:		BaseShaderSystem		## 表现：着色器作用域注册、分帧 PSO 预热与租约管理
-var scene:		BaseSceneRouter			## 表现：顶层场景栈路由与流式视觉转场
-var display:	BaseDisplaySystem		## 表现：窗口状态机、异形屏安全区逆矩阵与全局画布分层
-var cursor:		BaseCursorSystem		## 表现：自定义鼠标光标、五层交互优先级与粒子伴生
-var audio:		BaseAudioSystem			## 表现：零协程缓存音效池、BGM 交叉淡变与正交音画避让
-var video:		BaseVideoPlayer			## 表现：跨平台视频播放门面 (FFmpeg / 移动原生 / Theora 保底)
+var env:		RuntimeEnvironment		## 平台：运行环境只读事实快照
+var logger:		BaseFrameworkLogger		## 核心契约：分级日志、染色输出与环形诊断缓冲
+var clock:		ClockSystem				## 系统：防作弊单调时钟与服务端权威时间校准
+var asset:		BaseAssetSystem			## 内容契约：同步缓存直通、并发加载合并与预算池
+var input:		BaseInputSystem			## 设备契约：双轨映射、上下文栈与交互改键
+var haptic:		HapticFeedback			## 设备：跨平台触觉反馈与双马达节流调度
+var net:		BaseNetworkClient		## 平台契约：有界并发 HTTP 队列、退避重试与流式传输
+var patch:		BasePatchSystem			## 内容契约：分包签名校验与资源包热挂载
+var auth:		AuthSystem				## 平台：Steam 与设备指纹游客认证及网关换票
+var storage:	BaseStorageSystem		## 平台契约：本地原子加密持久化与云盘同步
+var locale:		LocalizationSystem		## 系统：开放标准区域代码切换与语种匹配
+var shader:		ShaderSystem			## 媒体：着色器作用域注册、分帧预热与钉住租约
+var scene:		SceneRouter				## 内容：顶层场景栈路由与无黑幕切场管线
+var display:	DisplaySystem			## 设备：六层画布舞台、防越界窗口状态机与安全区投影
+var cursor:		CursorSystem			## 设备：五层优先级光标裁决、高分屏缩放与窗口锁边
+var audio:		AudioSystem				## 媒体：分组总线音量、背景音乐交叉淡变与音效池
+var video:		VideoPlayer				## 媒体：离屏首帧门控视频播控与背景音乐正交避让
 #endregion
 
 #region Runtime State

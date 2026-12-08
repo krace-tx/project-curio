@@ -9,8 +9,8 @@
 | `core/` | 常驻 `base.spck` | 跨玩法共享的局内通用内核，如属性聚合、战斗管线、实体控制基座与模式契约，零外部兄弟模块依赖 | [`_doc_core.md`](core/_doc_core.md) |
 | `lobby/` | 常驻 `base.spck` | 局外常驻主城或大世界舞台、选关配装入口，通过 [`app/session`](../app/session/_doc_session.md) 发起对局 | [`_doc_lobby.md`](lobby/_doc_lobby.md) |
 | `meta/` | 常驻 `base.spck` | 局外养成与商业系统容器，三级子模块按项目生长，局内战斗对其零依赖 | [`_doc_meta.md`](meta/_doc_meta.md) |
-| `gameplay/` | 按需 `<id>.spck` | 可插拔局内玩法模式容器，三级子模块强制声明 `pack.json` | [`_doc_gameplay.md`](gameplay/_doc_gameplay.md) |
-| `content/` | 按需 `<id>.spck` | 关卡场景与角色怪物配表容器，三级子模块强制声明 `pack.json` | [`_doc_content.md`](content/_doc_content.md) |
+| `gameplay/` | 按需 `<id>.spck` | 可插拔局内玩法模式容器，由 `res://addressables/groups/` 统一编排分包归属 | [`_doc_gameplay.md`](gameplay/_doc_gameplay.md) |
+| `content/` | 按需 `<id>.spck` | 关卡场景与角色怪物配表容器，由 `res://addressables/groups/` 统一编排分包归属 | [`_doc_content.md`](content/_doc_content.md) |
 
 ## 二、三级模块生长元规则
 

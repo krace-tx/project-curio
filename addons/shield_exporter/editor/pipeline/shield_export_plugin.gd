@@ -100,6 +100,8 @@ func _build_session(features: PackedStringArray, is_debug: bool, path: String) -
 	session.slice_dir_rel = _opt_str(ShieldExportOptions.OPT_SLICE_OUTPUT_DIR, ShieldExportOptions.DEFAULT_SLICE_DIR_REL)
 	session.cdn_mirror = _opt_str(ShieldExportOptions.OPT_CDN_MIRROR, "").strip_edges()
 	session.only_modules = _opt_str(ShieldExportOptions.OPT_ONLY_MODULES, "").strip_edges()
+	session.slice_plan_rel = _opt_str(ShieldExportOptions.OPT_SLICE_PLAN_FILE, ShieldExportOptions.DEFAULT_SLICE_PLAN_REL).strip_edges()
+	session.pin_map_rel = _opt_str(ShieldExportOptions.OPT_PIN_MAP_FILE, "").strip_edges()
 	return session
 
 

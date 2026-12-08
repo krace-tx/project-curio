@@ -55,7 +55,7 @@ const TABLE: Dictionary = {
 	&"dock.export_empty_err": "当前画布为空，请先创建节点或输入源码后再导出",
 
 	# 窗口菜单与独立浮动宿主
-	&"window.dock_back": "嵌回编辑器主视口",
+	&"window.dock_back": "嵌回底部面板",
 	&"window.pop_out": "提取为独立浮动窗口",
 	&"window.float_topmost": "浮动窗口始终置顶",
 	&"window.standalone_game": "独立游戏运行窗口",
@@ -66,8 +66,8 @@ const TABLE: Dictionary = {
 	&"float.win_title": "FlowGraph — 独立工作台",
 	&"float.card_title": "工作台已在独立窗口中打开",
 	&"float.card_sub": "可将浮动窗口移至副屏，与游戏或场景视口同屏实时联调",
-	&"float.btn_focus": "聚焦浮动窗口",
-	&"float.btn_dock": "嵌回编辑器主视口",
+	&"float.btn_focus": "聚焦窗口",
+	&"float.btn_dock": "嵌回底部",
 
 	# 面包屑与 60 帧历史回放条
 	&"nav.back": "← 返回上级",

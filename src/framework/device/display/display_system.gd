@@ -1,23 +1,65 @@
 class_name DisplaySystem
-extends BaseDisplaySystem
+extends Node
 
-## 全局显示设备、视口舞台、异形屏安全区与画布分层系统实现。[br]
+## 全局显示设备、画布舞台分层、防越界窗口状态机与异形屏安全区投影公开门面服务。
 ##
-## [b]核心设计（第一性原理）：[/b][br]
-## 1. [b]有状态显示与画布舞台合一[/b]：统一托管五大 [CanvasLayer] 渲染层（Background / Main / Popup / Toast / Top）
-##    以及 OS 窗口状态机、分辨率钳制、拉伸策略、异形屏 Safe Area 投影与 VSync 控制；[br]
-## 2. [b]防呆窗口状态机与边界钳制[/b]：切换窗口化模式或修改分辨率时，自动将最大尺寸钳制在当前显示器可用工作区内并执行居中对齐，
-##    彻底杜绝“低分屏误选 4K 窗口导致标题栏与确认按钮飞出屏幕外”的经典事故；[br]
-## 3. [b]异形屏安全区逆矩阵投影与防拉伸约束[/b]：通过物理屏幕安全区与窗口矩形求交 + [method Viewport.get_final_transform] 逆矩阵映射，
-##    精确还原逻辑画布空间下的内边距，并支持协同 [method SpatialMath.fit_rect_aspect] 锁定设计宽高比。
+## 定位：归属 framework/device/display，统一托管六层标准 CanvasLayer 画布舞台、桌面窗口模式与分辨率钳制、安全区逆矩阵映射及视口休眠。
+## 核心流程：_ready 初始化六层画布并监听根视口尺寸变更 -> 窗口模式与分辨率变更自动钳制在可用工作区内并居中 -> 逆矩阵投射逻辑安全区。
+## 依赖边界：仅依赖 SpatialMath、BaseFrameworkLogger、FrameworkError 与 Result。
+
+## 安全区缩放比例、宽高比锁定或根视口尺寸变更时触发。
+@warning_ignore("unused_signal")
+signal safe_area_changed()
 
 #region Module Dependency Manifest
+## 模块唯一标识。
 const MODULE_ID: StringName = &"display"
+## 硬依赖子系统列表。
 const REQUIRED_MODULES: Array[StringName] = []
+## 可选依赖子系统列表。
 const OPTIONAL_MODULES: Array[StringName] = [&"logger"]
 #endregion
 
-#region Constants & State
+#region Enums & Public Constants
+## 全局画布渲染层级枚举。
+enum Layer {
+	BACKGROUND = 10,
+	MAIN = 20,
+	POPUP = 30,
+	TOAST = 40,
+	TOP = 50,
+	CURSOR = 120,
+}
+
+## 窗口显示模式枚举。
+enum WindowMode {
+	WINDOWED = 0,
+	BORDERLESS_WINDOWED = 1,
+	FULLSCREEN = 2,
+	EXCLUSIVE_FULLSCREEN = 3,
+}
+
+## 安全区缩放比例下限。
+const MIN_SAFE_AREA_SCALE: float = 0.80
+## 安全区缩放比例上限。
+const MAX_SAFE_AREA_SCALE: float = 1.00
+## 默认安全区缩放比例。
+const DEFAULT_SAFE_AREA_SCALE: float = 1.00
+
+## 常见主流桌面分辨率梯度预设。
+const COMMON_RESOLUTIONS: Array[Vector2i] = [
+	Vector2i(1280, 720),
+	Vector2i(1366, 768),
+	Vector2i(1600, 900),
+	Vector2i(1920, 1080),
+	Vector2i(1920, 1200),
+	Vector2i(2560, 1080),
+	Vector2i(2560, 1440),
+	Vector2i(2560, 1600),
+	Vector2i(3440, 1440),
+	Vector2i(3840, 2160),
+]
+
 const EPSILON: float = 0.00001
 const ERR_INVALID_SIZE: String = "Display.InvalidSize"
 const ERR_INVALID_NODE: String = "Display.InvalidNode"
@@ -25,7 +67,7 @@ const ERR_INVALID_NODE: String = "Display.InvalidNode"
 var _safe_area_scale: float = DEFAULT_SAFE_AREA_SCALE
 var _lock_design_aspect: bool = false
 var _logger: BaseFrameworkLogger
-var _layers: Dictionary = {}  ## Layer enum -> CanvasLayer
+var _layers: Dictionary = {}
 var _viewport_collapsed: bool = false
 var _saved_object_picking: bool = true
 var _desired_msaa_2d: Viewport.MSAA = Viewport.MSAA_DISABLED

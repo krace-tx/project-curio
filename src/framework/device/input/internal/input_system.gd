@@ -317,14 +317,14 @@ func register_action(
 func rebind_interactive_async(
 	action: StringName,
 	device_type: int,
-	slot: int = InputBindingSlot.Slot.PRIMARY,
-	conflict_policy: int = InputConflictPolicy.Policy.SWAP,
+	slot: int = Slot.PRIMARY,
+	conflict_policy: int = ConflictPolicy.SWAP,
 	timeout_sec: float = 5.0
 ) -> Result:
 	if not _adapter.has_action(action):
-		return Result.err_code(InputError.ACTION_NOT_FOUND, "Action '%s' is not registered." % String(action))
+		return Result.err_code(ERR_ACTION_NOT_FOUND, "Action '%s' is not registered." % String(action))
 	if not _adapter.is_action_rebindable(action):
-		return Result.err_code(InputError.ACTION_LOCKED, "Action '%s' is locked and cannot be rebound." % String(action))
+		return Result.err_code(ERR_ACTION_LOCKED, "Action '%s' is locked and cannot be rebound." % String(action))
 
 	var start_res := _capturer.start_capture(action, device_type, timeout_sec)
 	if start_res.is_err():
@@ -368,8 +368,8 @@ func is_rebinding() -> bool:
 func bind_chord(
 	action: StringName,
 	chord: InputChord,
-	slot: int = InputBindingSlot.Slot.PRIMARY,
-	conflict_policy: int = InputConflictPolicy.Policy.SWAP
+	slot: int = Slot.PRIMARY,
+	conflict_policy: int = ConflictPolicy.SWAP
 ) -> Result:
 	flush_all_states()
 	var res := _adapter.bind_chord(action, chord, slot, conflict_policy)
@@ -386,13 +386,13 @@ func bind_chord(
 func bind_event(
 	action: StringName,
 	event: InputEvent,
-	slot: int = InputBindingSlot.Slot.PRIMARY,
-	conflict_policy: int = InputConflictPolicy.Policy.SWAP
+	slot: int = Slot.PRIMARY,
+	conflict_policy: int = ConflictPolicy.SWAP
 ) -> Result:
 	return bind_chord(action, InputChord.from_event(event), slot, conflict_policy)
 
 
-func unbind_slot(action: StringName, device_type: int, slot: int = InputBindingSlot.Slot.PRIMARY) -> Result:
+func unbind_slot(action: StringName, device_type: int, slot: int = Slot.PRIMARY) -> Result:
 	flush_all_states()
 	var res := _adapter.unbind_slot(action, device_type, slot)
 	if res.is_ok():
@@ -417,13 +417,13 @@ func reset_to_default(action: StringName = &"", device_type: int = -1) -> Result
 func get_action_glyph(
 	action: StringName,
 	device_type: int = -1,
-	slot: int = InputBindingSlot.Slot.PRIMARY
+	slot: int = Slot.PRIMARY
 ) -> InputGlyphInfo:
 	var target_device := device_type if device_type >= 0 else current_device
 	var chord := _adapter.get_chord(action, target_device, slot)
 	# 若主槽位为空且调用方请求主槽位展示，自动回退尝试副槽位
-	if chord.is_empty() and slot == InputBindingSlot.Slot.PRIMARY:
-		var fallback := _adapter.get_chord(action, target_device, InputBindingSlot.Slot.SECONDARY)
+	if chord.is_empty() and slot == Slot.PRIMARY:
+		var fallback := _adapter.get_chord(action, target_device, Slot.SECONDARY)
 		if not fallback.is_empty():
 			chord = fallback
 	return InputGlyphInfo.from_chord(chord, action, target_device, current_joy_brand)
@@ -432,7 +432,7 @@ func get_action_glyph(
 func get_action_chord(
 	action: StringName,
 	device_type: int,
-	slot: int = InputBindingSlot.Slot.PRIMARY
+	slot: int = Slot.PRIMARY
 ) -> InputChord:
 	return _adapter.get_chord(action, device_type, slot)
 

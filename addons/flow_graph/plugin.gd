@@ -1,12 +1,11 @@
 @tool
 extends EditorPlugin
 
-## FlowGraph 顶部主视口大画布插件门面（Main Screen & Resource Blueprint Plugin Facade）。[br]
+## FlowGraph 底部面板与图蓝图编辑器插件门面。
 ##
-## [b]核心设计：[/b][br]
-## 1. 挂载于 Godot 编辑器顶部主视口栏（`2D / 3D / Script / Game / FlowGraph`），支持一键提取为独立系统窗口 <-> 无损嵌回主视口；[br]
-## 2. 通过 `_handles` / `_edit` 协议嗅探（`to_flow_graph_ir` / `to_mermaid_ir`），双击任意 `FsmGraphDef` / `BTGraphDef` `.tres` 资源即自动在 FlowGraph 画布打开编辑；[br]
-## 3. 联动 `GraphDebugBridge` 的后台失焦保活，实现运行期实时流转监控与停止后离线快照定格。
+## 定位：将可视化状态机与行为树工作台挂载至 Godot 编辑器底部停靠栏，并接管图资源双击编辑与实时调试桥接。
+## 核心流程：入树注册调试器插件 -> 创建底部停靠宿主与浮动窗口宿主 -> 双击图资源自动展开底部面板或聚焦浮动窗口。
+## 依赖边界：归属 addons/flow_graph 编辑器入口，仅在编辑器环境激活。
 
 const WorkbenchScene: PackedScene = preload(FlowGraphContracts.SCENE_WORKBENCH)
 const MermaidWorkbench = preload(FlowGraphContracts.SCRIPT_WORKBENCH)
@@ -14,41 +13,53 @@ const MermaidFloatingHost = preload(FlowGraphContracts.SCRIPT_FLOATING_HOST)
 const MermaidEditorDebugger = preload(FlowGraphContracts.SCRIPT_EDITOR_DEBUGGER)
 const MermaidResourceBridge = preload(FlowGraphContracts.SCRIPT_RESOURCE_BRIDGE)
 
+## 游戏运行窗口内嵌模式编辑器配置键。
 const SETTING_GAME_EMBED_MODE: String = FlowGraphContracts.SETTING_GAME_EMBED_MODE
+## 底部面板页签标题。
+const _DOCK_TITLE: String = "FlowGraph"
+## 底部面板默认最小高度基准值。
+const _DOCK_MIN_HEIGHT: float = 280.0
 
 #region 私有字段
 
+var _bottom_dock_host: Control = null
+var _bottom_dock_btn: Button = null
 var _workbench: MermaidWorkbench = null
 var _floating_host: MermaidFloatingHost = null
 var _debugger: MermaidEditorDebugger = null
-var _prev_embed_mode: int = 0
-var _had_embed_setting: bool = false
 
 #endregion
 
 
-#region EditorPlugin 主视口与资源接管生命周期
+#region EditorPlugin 底部面板与资源接管生命周期
 
 func _enter_tree() -> void:
 	_debugger = MermaidEditorDebugger.new()
 	add_debugger_plugin(_debugger)
 
+	var ed_scale: float = EditorInterface.get_editor_scale() if Engine.is_editor_hint() else 1.0
+	_bottom_dock_host = Control.new()
+	_bottom_dock_host.name = "FlowGraphBottomDock"
+	_bottom_dock_host.clip_contents = true
+	_bottom_dock_host.custom_minimum_size = Vector2(0.0, roundf(_DOCK_MIN_HEIGHT * ed_scale))
+	_bottom_dock_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bottom_dock_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
 	_workbench = WorkbenchScene.instantiate() as MermaidWorkbench
-	var main_screen: Control = EditorInterface.get_editor_main_screen()
 	var base_ctrl: Control = EditorInterface.get_base_control()
 
 	_floating_host = MermaidFloatingHost.new()
-	_floating_host.setup(main_screen, base_ctrl, _workbench)
+	_floating_host.setup(_bottom_dock_host, base_ctrl, _workbench)
 
 	_workbench.bind_debugger(_debugger)
 	_workbench.standalone_window_toggled.connect(_apply_standalone_game_window_mode)
+	_bottom_dock_btn = add_control_to_bottom_panel(_bottom_dock_host, _DOCK_TITLE)
 
 	var ed_settings: EditorSettings = EditorInterface.get_editor_settings()
 	if ed_settings != null and not ed_settings.settings_changed.is_connected(_on_editor_settings_changed):
 		ed_settings.settings_changed.connect(_on_editor_settings_changed)
 
-	_cache_and_enable_standalone_window()
-	call_deferred(&"_sync_main_screen_button_icon")
+	_sync_standalone_window_state()
 
 
 func _exit_tree() -> void:
@@ -56,38 +67,36 @@ func _exit_tree() -> void:
 	if ed_settings != null and ed_settings.settings_changed.is_connected(_on_editor_settings_changed):
 		ed_settings.settings_changed.disconnect(_on_editor_settings_changed)
 
-	_restore_embed_mode_if_needed()
-
 	if _floating_host != null:
 		_floating_host.dispose()
 		_floating_host = null
+
+	if _bottom_dock_host != null:
+		remove_control_from_bottom_panel(_bottom_dock_host)
+		_bottom_dock_host.queue_free()
+		_bottom_dock_host = null
+		_bottom_dock_btn = null
+		_workbench = null
+	elif _workbench != null:
+		_workbench.queue_free()
+		_workbench = null
 
 	if _debugger != null:
 		remove_debugger_plugin(_debugger)
 		_debugger = null
 
-	if _workbench != null:
-		_workbench.queue_free()
-		_workbench = null
-
 
 func _has_main_screen() -> bool:
-	return true
+	return false
 
 
 func _get_plugin_name() -> String:
-	return "FlowGraph"
-
-
-func _get_plugin_icon() -> Texture2D:
-	return FlowGraphIcons.create_main_screen_icon()
+	return _DOCK_TITLE
 
 
 func _make_visible(visible: bool) -> void:
-	if _floating_host != null:
-		_floating_host.on_main_screen_visibility_changed(visible)
-	elif _workbench != null:
-		_workbench.visible = visible
+	if visible:
+		_reveal_workbench()
 
 
 func _handles(object: Object) -> bool:
@@ -99,22 +108,29 @@ func _edit(object: Object) -> void:
 		return
 	if MermaidResourceBridge.is_supported_resource(object):
 		_workbench.open_resource(object as Resource)
+		_reveal_workbench()
+
+
+## 展开底部 FlowGraph 面板，若已提取为独立浮动窗口则直接聚焦该窗口。
+func _reveal_workbench() -> void:
+	if _floating_host != null and _floating_host.is_floating():
+		_floating_host.focus_floating_window()
+	elif _bottom_dock_host != null:
+		make_bottom_panel_item_visible(_bottom_dock_host)
 
 #endregion
 
 
-#region 独立游戏窗口策略（防内嵌遮挡）
+#region 游戏运行窗口状态同步
 
-func _cache_and_enable_standalone_window() -> void:
+func _sync_standalone_window_state() -> void:
+	if _workbench == null:
+		return
 	var ed_settings: EditorSettings = EditorInterface.get_editor_settings()
 	if ed_settings == null or not ed_settings.has_setting(SETTING_GAME_EMBED_MODE):
 		return
-	_had_embed_setting = true
-	_prev_embed_mode = int(ed_settings.get_setting(SETTING_GAME_EMBED_MODE))
-	if _prev_embed_mode != -1:
-		ed_settings.set_setting(SETTING_GAME_EMBED_MODE, -1)
-	if _workbench != null:
-		_workbench.set_standalone_check_state(true)
+	var is_standalone: bool = int(ed_settings.get_setting(SETTING_GAME_EMBED_MODE)) == -1
+	_workbench.set_standalone_check_state(is_standalone)
 
 
 func _apply_standalone_game_window_mode(standalone_enabled: bool) -> void:
@@ -124,19 +140,10 @@ func _apply_standalone_game_window_mode(standalone_enabled: bool) -> void:
 	ed_settings.set_setting(SETTING_GAME_EMBED_MODE, -1 if standalone_enabled else 1)
 
 
-func _restore_embed_mode_if_needed() -> void:
-	if not _had_embed_setting:
-		return
-	var ed_settings: EditorSettings = EditorInterface.get_editor_settings()
-	if ed_settings != null and ed_settings.has_setting(SETTING_GAME_EMBED_MODE):
-		ed_settings.set_setting(SETTING_GAME_EMBED_MODE, _prev_embed_mode)
-
-
 func _on_editor_settings_changed() -> void:
-	_sync_main_screen_button_icon()
-
-
-func _sync_main_screen_button_icon() -> void:
-	FlowGraphIcons.sync_editor_main_screen_button(_get_plugin_name())
+	_sync_standalone_window_state()
+	if _bottom_dock_host != null and Engine.is_editor_hint():
+		var ed_scale: float = EditorInterface.get_editor_scale()
+		_bottom_dock_host.custom_minimum_size = Vector2(0.0, roundf(_DOCK_MIN_HEIGHT * ed_scale))
 
 #endregion

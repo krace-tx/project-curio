@@ -62,7 +62,7 @@ func _on_overlay_open(_ctx: SceneTransitionContext, _params: BaseParams = null) 
 	pass
 
 
-## 子类重写：更新进度条比例（[code]0.0 ~ 1.0[/code]）、当前阶段枚举（[SceneLoadPhase]）及可选子步骤提示键。
+## 子类重写钩子，更新归一化加载进度、当前加载阶段枚举及可选子步骤提示键。
 func _on_overlay_progress(_ratio: float, _phase: int, _hint_key: StringName = &"") -> void:
 	pass
 

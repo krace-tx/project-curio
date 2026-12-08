@@ -1,17 +1,34 @@
 class_name ShaderSystem
-extends BaseShaderSystem
+extends Node
 
-## 着色器作用域调度、并发合并加载与分帧 GPU PSO 预热系统实现。[br]
+## 着色器作用域生命周期管理、并发合并加载与分帧 GPU 管线预热公开门面服务。
 ##
-## [b]核心流程：[/b][br]
-## 1. 维护作用域注册表与引用计数 Pin 租约，通过 `_inflight` 合并并发预热请求；[br]
-## 2. 委托 [ShaderWarmer] 执行分帧 PSO 烘烤，在释放作用域或 `dispose()` 时统一解钉并回收静态缓存。
+## 定位：归属 framework/media/shader，统一管理启动、模块与场景三级着色器预热作用域与跨作用域引用计数钉住租约。
+## 核心流程：register_scope 零 I/O 登记配置 -> acquire_scope 并发合并预载资产并委托 ShaderWarmer 分帧烘烤 -> release_scope 归零解钉。
+## 依赖边界：仅依赖 ShaderScopeRegistry、ShaderWarmer、ShaderWarmupConfig、ShaderWarmupReport、BaseAssetSystem、BaseFrameworkLogger、CancellationToken 与 Result。
 
-
-#region 模块依赖清单
+#region Module Dependency Manifest
+## 模块唯一标识。
 const MODULE_ID: StringName = &"shader"
+## 硬依赖子系统列表。
 const REQUIRED_MODULES: Array[StringName] = [&"asset"]
+## 可选依赖子系统列表。
 const OPTIONAL_MODULES: Array[StringName] = [&"logger"]
+#endregion
+
+#region Scope Constants & Helpers
+## 全局启动期公共常驻作用域标识。
+const SCOPE_BOOT: StringName = &"boot"
+
+
+## 构造业务模块级着色器作用域标识。
+static func module_scope_id(module_id: StringName) -> StringName:
+	return StringName("module:%s" % String(module_id))
+
+
+## 构造单场景级临时着色器作用域标识。
+static func scene_scope_id(scene_path: String) -> StringName:
+	return StringName("scene:%s" % scene_path)
 #endregion
 
 
@@ -247,7 +264,7 @@ func rewarm_active_scopes(
 
 #region 诊断查询接口
 ## 获取全部已注册作用域的运行期只读快照。
-func get_scope_snapshots() -> Array[ShaderScopeSnapshot]:
+func get_scope_snapshots() -> Array[Dictionary]:
 	return _registry.get_snapshots()
 
 

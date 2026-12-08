@@ -4,25 +4,26 @@
 
 ```text
 src/app/boot/
-├── boot_scene.tscn / boot_scene.gd        # 主场景入口与故障重试兜底
-├── boot_pipeline.gd                       # 单飞幂等冷启编排器
-├── types/
-│   ├── boot_config.gd                     # 跨环境共享冷启配置
-│   ├── app_env_config.gd                  # 分档位运维环境配置与多域名解析
-│   ├── boot_context.gd                    # 步骤间共享上下文
-│   ├── boot_state.gd                      # 阶段、当前步、耗时与末次错误快照
-│   └── base_boot_step.gd                  # 可插拔步骤抽象契约
-├── steps/
-│   ├── framework_boot_step.gd             # 1. 内核装配与原生扩展校验
-│   ├── env_boot_step.gd                   # 2. 环境档案下发与 Shield 钩子注册
-│   ├── patch_mount_boot_step.gd           # 3. 看门狗计数与本地补丁预挂载
-│   └── shader_warmup_boot_step.gd         # 4. 公共常驻着色器分帧预热
-└── configs/
-	├── boot_config.tres
-	├── env_local.tres
-	├── env_dev.tres
-	├── env_staging.tres
-	└── env_prod.tres
+|-- boot_scene.tscn / boot_scene.gd
+|-- boot_pipeline.gd
+|-- types/
+|   |-- boot_config.gd
+|   |-- app_env_config.gd
+|   |-- boot_context.gd
+|   |-- boot_state.gd
+|   `-- base_boot_step.gd
+|-- steps/
+|   |-- framework_boot_step.gd
+|   |-- env_boot_step.gd
+|   |-- patch_mount_boot_step.gd
+|   `-- shader_warmup_boot_step.gd
+`-- configs/
+    |-- boot_config.tres
+    |-- env_registry.tres
+    |-- env_local.tres
+    |-- env_dev.tres
+    |-- env_staging.tres
+    `-- env_prod.tres
 ```
 
 ---
@@ -31,10 +32,10 @@ src/app/boot/
 
 | 顺序 | 步骤 | 核心动作 | 失败行为 |
 | :--- | :--- | :--- | :--- |
-| 1 | [`FrameworkBootStep`](steps/framework_boot_step.gd) | `App.bootstrap()`，按 `verify_native_ext` 执行 `NativeExtGuard.verify_binary_integrity()` | 熔断 |
-| 2 | [`EnvBootStep`](steps/env_boot_step.gd) | 按 `App.env.get_tier()` 加载 `configs/env_*.tres`，下发 `logger / net / auth / storage / patch` 及 `ShieldRuntime` 钩子 | 熔断 |
+| 1 | [`FrameworkBootStep`](steps/framework_boot_step.gd) | `App.bootstrap()`，按 `verify_native_ext` 执行原生扩展摘要核验 | 熔断 |
+| 2 | [`EnvBootStep`](steps/env_boot_step.gd) | 读取 `App.env.get_preset()` 当前激活预设，下发 `logger / net / auth / storage / patch` 及 `ShieldRuntime` 钩子 | 熔断 |
 | 3 | [`PatchMountBootStep`](steps/patch_mount_boot_step.gd) | `patch_enabled` 为真时执行 `record_boot_attempt()` 与 `mount_active_packs_on_boot()` | 熔断 |
-| 4 | [`ShaderWarmupBootStep`](steps/shader_warmup_boot_step.gd) | `boot_shader_config` 非空时激活 `BaseShaderSystem.SCOPE_BOOT` | 告警降级 |
+| 4 | [`ShaderWarmupBootStep`](steps/shader_warmup_boot_step.gd) | `boot_shader_config` 非空时激活 `ShaderSystem.SCOPE_BOOT` | 告警降级 |
 | 5+ | 自定义 `BaseBootStep` | 按 `register_step()` 注册顺序执行 | 由 `is_critical()` 决定 |
 
 关键步失败后 [`BootState`](types/boot_state.gd) 进入 `FAILED` 并停驻在当前 `step_index`，调用 `retry_async()` 从失败步断点续跑，不重跑已通过步骤；全部就绪后释放临时步骤链。
@@ -46,7 +47,8 @@ src/app/boot/
 | 资产 | 作用域 | 负责项 | 不负责项 |
 | :--- | :--- | :--- | :--- |
 | [`configs/boot_config.tres`](configs/boot_config.tres) | 全环境共享 | `entry_scene_path`、`entry_transition`、`verify_native_ext`、`boot_shader_config` | 运维域名、玩家设置、业务表 |
-| [`configs/env_local.tres`](configs/env_local.tres) 等 4 份 | 按 `LOCAL / DEV / STAGING / PROD` 切换 | `min_log_level`、`api_base_url`、`service_endpoints`、`remote_auth_enabled`、`save_encryption_*`、`patch_*` | 明文加密口令、首屏路径 |
+| [`configs/env_registry.tres`](configs/env_registry.tres) | 环境预设注册与快捷切换 | 登记全部 `env_*.tres` 预设，检查器下拉切换 `active_id`、`release_id` 与快捷预览槽 `active_preset` | 具体端点字段 |
+| [`configs/env_local.tres`](configs/env_local.tres) 等预设 | 单环境策略载体 | `env_id`、`is_production`、`min_log_level`、`api_base_url`、`service_endpoints`、`remote_auth_enabled`、`save_encryption_*`、`patch_*` | 明文加密口令、首屏路径 |
 
 - **多地址路由**：`api_base_url` 为默认主地址，`service_endpoints` 按服务名映射独立主机如 `&"auth"`、`&"cdn"`、`&"ws"`；配置了 `&"auth"` 时自动将完整鉴权地址下发至 `App.auth`。
 - **存档加密口令**：`.tres` 仅存开关与策略，发布构建须提前经 `set_save_passphrase_provider()` 注入密钥回调，缺失时发布态熔断。

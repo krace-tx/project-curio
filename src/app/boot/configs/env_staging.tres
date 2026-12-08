@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_env_cfg")
+env_id = &"staging"
+is_production = false
 min_log_level = 1
 api_base_url = ""
 service_endpoints = Dictionary[StringName, String]({})

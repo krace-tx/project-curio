@@ -149,22 +149,22 @@ func get_active_scope_ids() -> Array[StringName]:
 	return active
 
 
-## 为全部已注册作用域生成只读诊断快照列表。
-func get_snapshots() -> Array[ShaderScopeSnapshot]:
-	var result: Array[ShaderScopeSnapshot] = []
+## 为全部已注册作用域生成只读诊断快照字典列表。
+func get_snapshots() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for key: Variant in _scopes.keys():
 		var entry: _ScopeEntry = _scopes[key] as _ScopeEntry
 		if entry == null or entry.config == null:
 			continue
-		var snap := ShaderScopeSnapshot.new()
-		snap.scope_id = entry.scope_id
-		snap.lease_count = entry.lease_count
-		snap.is_active = entry.lease_count > 0
-		snap.path_count = entry.config.shader_paths.size()
-		snap.pinned_count = entry.pinned_paths.size()
-		snap.pin_in_asset_cache = entry.config.pin_in_asset_cache
-		snap.frame_budget_ms = entry.config.frame_budget_ms
-		result.append(snap)
+		result.append({
+			"scope_id": entry.scope_id,
+			"lease_count": entry.lease_count,
+			"is_active": entry.lease_count > 0,
+			"path_count": entry.config.shader_paths.size(),
+			"pinned_count": entry.pinned_paths.size(),
+			"pin_in_asset_cache": entry.config.pin_in_asset_cache,
+			"frame_budget_ms": entry.config.frame_budget_ms,
+		})
 	return result
 
 

@@ -355,93 +355,22 @@ static func read_encrypted(filepath: String, password: String) -> Result:
 	return Result.ok(buffer)
 
 
-## 将容器序列化为 JSON，可选先经 ZstdCodec 压缩后以 FWKE 加密落盘。[br]
-## [param filepath] 目标文件路径。[br]
-## [param data] 待序列化容器。[br]
-## [param password] 非空加密口令。[br]
-## [param compress] 加密前是否执行 ZSTD 帧压缩。[br]
-## [param atomic] 是否启用原子落盘。
-static func write_encrypted_json(
-	filepath: String,
-	data: Variant,
-	password: String,
-	compress: bool = true,
-	atomic: bool = true
-) -> Result:
-	if not (data is Dictionary or data is Array):
-		return Result.err_ex(
-			ERR_PARSE_ERROR,
-			"Write encrypted JSON failed: root data must be Dictionary or Array.",
-			{"path": filepath, "actual_type": type_string(typeof(data))},
-			false,
-			null,
-			FrameworkError.CATEGORY_PARAM
-		)
-
-	var json_str: String = JSON.stringify(data)
-	if json_str.is_empty():
-		return Result.err_ex(
-			ERR_PARSE_ERROR,
-			"Write encrypted JSON failed: JSON.stringify returned empty string.",
-			{"path": filepath},
-			false,
-			null,
-			FrameworkError.CATEGORY_VALIDATION
-		)
-
-	var payload_bytes: PackedByteArray = json_str.to_utf8_buffer()
-	if compress:
-		var comp_res: Result = ZstdCodec.compress_bytes(payload_bytes)
-		if comp_res.is_err():
-			return comp_res
-		payload_bytes = comp_res.value as PackedByteArray
-
-	return write_encrypted(filepath, payload_bytes, password, atomic)
-
-
-## 从加密文件解密并按需解压 FWKZ 帧，最终反序列化为容器。[br]
-## [param filepath] 源文件路径。[br]
-## [param password] 非空解密口令。
-static func read_encrypted_json(filepath: String, password: String) -> Result:
-	var dec_res: Result = read_encrypted(filepath, password)
-	if dec_res.is_err():
-		return dec_res
-
-	var raw_bytes: PackedByteArray = dec_res.value as PackedByteArray
-	if ZstdCodec.is_compressed_frame(raw_bytes):
-		var decomp_res: Result = ZstdCodec.decompress_bytes(raw_bytes)
-		if decomp_res.is_err():
-			return decomp_res
-		raw_bytes = decomp_res.value as PackedByteArray
-
-	return _parse_json_container(filepath, raw_bytes.get_string_from_utf8(), "Read encrypted JSON failed")
-
 #endregion
 
 
-#region Public API - File Lifecycle Delegation & Hashing
+#region Public API - Hashing & Legacy Patch Entry Shims
 
-## 安全删除指定文件，底层委托 [method SandboxFS.remove_entry]。[br]
-## [param filepath] 待删除文件路径。
+## 安全删除指定文件，仅供尚未迁移的热更子系统过渡调用，新代码请直调 SandboxFS.remove_entry。
 static func remove_file(filepath: String) -> Result:
 	return SandboxFS.remove_entry(filepath)
 
 
-## 复制文件并支持跨卷流式降级，底层委托 [method SandboxFS.copy_entry]。[br]
-## [param src_path] 源文件路径。[br]
-## [param dst_path] 目标文件路径。
-static func copy_file(src_path: String, dst_path: String) -> Result:
-	return SandboxFS.copy_entry(src_path, dst_path)
-
-
-## 安全重命名或移动文件并支持跨平台回滚保护，底层委托 [method SandboxFS.rename_entry]。[br]
-## [param src_path] 源文件路径。[br]
-## [param dst_path] 目标文件路径。
+## 安全重命名文件，仅供尚未迁移的热更子系统过渡调用，新代码请直调 SandboxFS.rename_entry。
 static func rename_file(src_path: String, dst_path: String) -> Result:
 	return SandboxFS.rename_entry(src_path, dst_path)
 
 
-## 计算指定文件的 32 位小写十六进制 MD5 摘要。[br]
+## 计算指定文件的 32 位小写十六进制 MD5 摘要。
 ## [param filepath] 目标文件路径。
 static func md5(filepath: String) -> Result:
 	var guard: Result = SandboxFS.validate_read_path(filepath)
@@ -493,59 +422,14 @@ static func verify_md5(filepath: String, expected_md5: String) -> Result:
 	return Result.ok(actual_md5)
 
 
-## 流式预读文件头部指定字节数以预热操作系统文件页缓存。[br]
-## [param filepath] 目标文件路径。[br]
-## [param max_bytes] 最大预读字节数，默认 512 KB。
-static func warm_file_head(filepath: String, max_bytes: int = 524288) -> Result:
-	var guard: Result = SandboxFS.validate_read_path(filepath)
-	if guard.is_err():
-		return guard
-
-	var file: FileAccess = FileAccess.open(filepath, FileAccess.READ)
-	if file == null:
-		return SandboxFS.err_from_godot(ERR_OPEN_FAILED, "Warm file head failed: cannot open '%s'." % filepath, FileAccess.get_open_error(), {"path": filepath})
-
-	var target_bytes: int = mini(int(file.get_length()), maxi(0, max_bytes))
-	var remaining: int = target_bytes
-	var read_total: int = 0
-
-	while remaining > 0:
-		var step: int = mini(remaining, CHUNK_SIZE)
-		var chunk: PackedByteArray = file.get_buffer(step)
-		if chunk.is_empty():
-			break
-		read_total += chunk.size()
-		remaining -= chunk.size()
-		if chunk.size() < step:
-			break
-
-	var io_err: Error = file.get_error()
-	file.close()
-
-	if io_err != OK and io_err != ERR_FILE_EOF:
-		return SandboxFS.err_from_godot(ERR_IO_ERROR, "Warm file head failed: I/O error while reading '%s'." % filepath, io_err, {"path": filepath})
-
-	return Result.ok(read_total)
-
-
-## 判断指定路径文件是否存在，委托 [method SandboxFS.file_exists]。
+## 判断指定路径文件是否存在，仅供尚未迁移的热更子系统过渡调用，新代码请直调 SandboxFS.file_exists。
 static func file_exists(filepath: String) -> bool:
 	return SandboxFS.file_exists(filepath)
 
 
-## 判断文件或已编译资源是否存在，委托 [method SandboxFS.resource_or_file_exists]。
-static func resource_or_file_exists(filepath: String) -> bool:
-	return SandboxFS.resource_or_file_exists(filepath)
-
-
-## 获取文件字节大小，委托 [method SandboxFS.get_file_size]。
+## 获取文件字节大小，仅供尚未迁移的热更子系统过渡调用，新代码请直调 SandboxFS.get_file_size。
 static func get_file_size(filepath: String) -> int:
 	return SandboxFS.get_file_size(filepath)
-
-
-## 获取文件修改时间戳，委托 [method SandboxFS.get_modified_time]。
-static func get_modified_time(filepath: String) -> int:
-	return SandboxFS.get_modified_time(filepath)
 
 #endregion
 

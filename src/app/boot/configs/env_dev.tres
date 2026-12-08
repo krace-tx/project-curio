@@ -4,5 +4,7 @@
 
 [resource]
 script = ExtResource("1_env_cfg")
+env_id = &"dev"
+is_production = false
 save_allow_plaintext_fallback = true
 patch_manifest_urls = PackedStringArray()

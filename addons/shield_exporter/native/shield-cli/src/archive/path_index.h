@@ -17,6 +17,7 @@ namespace shield::cli {
 /// 待封包单个虚拟路径条目及其物理文件路径与权限分类标记
 struct StagedAsset {
 	std::string virtual_path;
+	std::string owner_source_path;
 	std::filesystem::path disk_path;
 	uint64_t path_hash = 0;
 	uint32_t asset_flags = vfs::SHIELD_ASSET_GENERIC;

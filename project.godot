@@ -20,6 +20,7 @@ boot_splash/bg_color=Color(0.992125, 0.959447, 0.892338, 1)
 config/icon="res://icon.png"
 config/macos_native_icon="res://icon.icns"
 config/windows_native_icon="res://icon.ico"
+env/registry_path="res://src/app/boot/configs/env_registry.tres"
 
 [autoload]
 
@@ -41,12 +42,13 @@ window/handheld/orientation=4
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/build_isolation/plugin.cfg", "res://addons/ffmpeg/plugin.cfg", "res://addons/flow_graph/plugin.cfg", "res://addons/godot_cpp_ext/plugin.cfg", "res://addons/godot_env_sync/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/godotsteam/plugin.cfg", "res://addons/locate_in_filesystem/plugin.cfg", "res://addons/perf_stat/plugin.cfg", "res://addons/shield_exporter/plugin.cfg", "res://addons/steam_publisher/plugin.cfg", "res://addons/video_player_android/plugin.cfg", "res://addons/video_player_ios/plugin.cfg")
+enabled=PackedStringArray("res://addons/addressables/plugin.cfg", "res://addons/build_isolation/plugin.cfg", "res://addons/ffmpeg/plugin.cfg", "res://addons/flow_graph/plugin.cfg", "res://addons/godot_cpp_ext/plugin.cfg", "res://addons/godot_env_sync/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/godotsteam/plugin.cfg", "res://addons/locate_in_filesystem/plugin.cfg", "res://addons/perf_stat/plugin.cfg", "res://addons/shield_exporter/plugin.cfg", "res://addons/steam_publisher/plugin.cfg", "res://addons/video_player_android/plugin.cfg", "res://addons/video_player_ios/plugin.cfg")
 
 [file_customization]
 
 folder_colors={
 "res://addons/": "gray",
+"res://addressables/": "purple",
 "res://android/": "gray",
 "res://build/": "gray",
 "res://docs/": "blue",

@@ -1,6 +1,6 @@
 # FlowGraph (`addons/flow_graph`)
 
-Godot 4 **零外部依赖、开箱即用**的算法图运行时与可视化工作台插件：**内置纯内存有限/层次状态机（FSM / HFSM）+ 显式树根（`Root`）与 16 种标准节点的享元行为树（Flyweight BT，含 `BTUtilitySelector` 效用 AI 混合决策）+ 轻量黑板布尔表达式与效用响应曲线引擎 + 通用算法图运行期调试桥接器（`runtime/`）**，搭配顶部主视口（Main Screen）**`FlowGraph`** 零语法可视化直编画布、五卡片原位检视器、64 步 Undo/Redo、静态拓扑 Linter、60 帧时间轴倒带回放、实时黑板热改、保存热重载与子图面包屑下钻工作台（`editor/`）。
+Godot 4 **零外部依赖、开箱即用**的算法图运行时与可视化工作台插件：**内置纯内存有限/层次状态机（FSM / HFSM）+ 显式树根（`Root`）与 16 种标准节点的享元行为树（Flyweight BT，含 `BTUtilitySelector` 效用 AI 混合决策）+ 轻量黑板布尔表达式与效用响应曲线引擎 + 通用算法图运行期调试桥接器（`runtime/`）**，搭配底部停靠面板（Bottom Dock）**`FlowGraph`** 零语法可视化直编画布、五卡片原位检视器、64 步 Undo/Redo、静态拓扑 Linter、60 帧时间轴倒带回放、实时黑板热改、保存热重载与子图面包屑下钻工作台（`editor/`）。
 
 > **零外部依赖与低认知负担契约**：
 > 1. 整个 `addons/flow_graph/` 不引用任何宿主项目业务或框架脚本（统一使用自包含 `FlowGraphResult`），整包拷贝至任何空白 Godot 4 工程即可直接运行；
@@ -13,7 +13,7 @@ Godot 4 **零外部依赖、开箱即用**的算法图运行时与可视化工�
 ```text
 addons/flow_graph/
 ├── plugin.cfg                                       # 插件元数据 (name="FlowGraph")
-├── plugin.gd                                        # [主视口门面] 挂载顶部 FlowGraph 标签、_handles/_edit 蓝图接管与 Debugger 装配
+├── plugin.gd                                        # [底部面板门面] 挂载底部 FlowGraph 停靠栏、_handles/_edit 蓝图接管与 Debugger 装配
 ├── README.md                                        # 本文档
 │
 ├── runtime/                                         # [运行期内核层] 零编辑器依赖、零外部框架依赖，随正式包导出

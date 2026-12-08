@@ -1,12 +1,11 @@
 @tool
 extends RefCounted
 
-## Mermaid 工作台独立浮动窗口宿主管理（Standalone Floating Window Host）。[br]
+## FlowGraph 工作台独立浮动窗口与底部面板无损切换宿主。
 ##
-## 实现与 Godot 原生 `Game` / `Script` 视口一致的「提取为独立系统窗口 <-> 嵌回编辑器主视口」无损热重挂载：[br]
-## 1. 提取后工作台直接重挂载（`reparent`）至独立原生 `Window`（`transient = false`，支持任务栏独立图标、Alt-Tab、跨副屏最大化与可选置顶），运行态遥测脉冲与草稿状态 100% 零丢失；[br]
-## 2. 浮动期间切换编辑器主视口至 `Game` / `3D` / `Script` 时，独立窗口保持常亮实时刷新，主视口内展示轻量引导占位页；[br]
-## 3. 点击独立窗口右上角系统关闭按钮（`close_requested`）自动无缝嵌回编辑器主视口。
+## 定位：支持将底部面板中的工作台一键提取为独立原生系统窗口，或无损嵌回底部停靠容器。
+## 核心流程：setup 挂载工作台与占位页 -> set_floating 在独立 Window 与底部宿主间执行 reparent -> 保持运行态遥测与编辑草稿不丢失。
+## 依赖边界：归属 addons/flow_graph/editor/ui/workbench，仅负责宿主容器切换。
 
 const MermaidWorkbench = preload(FlowGraphContracts.SCRIPT_WORKBENCH)
 const MermaidThemeService = preload(FlowGraphContracts.SCRIPT_THEME_SERVICE)
@@ -17,11 +16,9 @@ var _workbench: MermaidWorkbench = null
 var _floating_window: Window = null
 var _placeholder: PanelContainer = null
 var _ph_title_lbl: Label = null
-var _ph_sub_lbl: Label = null
 var _ph_focus_btn: Button = null
 var _ph_dock_btn: Button = null
 
-var _main_tab_visible: bool = false
 var _always_on_top: bool = false
 var _has_saved_rect: bool = false
 var _saved_pos: Vector2i = Vector2i.ZERO
@@ -30,6 +27,7 @@ var _saved_size: Vector2i = Vector2i(1360, 820)
 
 #region 初始化与销毁生命周期
 
+## 绑定底部停靠容器、顶层窗口拥有者与工作台实例。
 func setup(dock_parent: Control, window_owner: Node, workbench: MermaidWorkbench) -> void:
 	_dock_parent = dock_parent
 	_window_owner = window_owner
@@ -38,7 +36,7 @@ func setup(dock_parent: Control, window_owner: Node, workbench: MermaidWorkbench
 	if _dock_parent != null and _workbench != null:
 		_dock_parent.add_child(_workbench)
 		_apply_full_rect_layout(_workbench)
-		_workbench.visible = false
+		_workbench.visible = true
 
 		_placeholder = _build_docked_placeholder()
 		_placeholder.visible = false
@@ -50,6 +48,7 @@ func setup(dock_parent: Control, window_owner: Node, workbench: MermaidWorkbench
 	FlowEditorI18n.subscribe(self, func(_loc: StringName) -> void: apply_locale())
 
 
+## 释放浮动窗口与占位节点引用，必要时先将工作台嵌回底部宿主。
 func dispose() -> void:
 	FlowEditorI18n.unsubscribe(self)
 	if is_floating():
@@ -58,7 +57,6 @@ func dispose() -> void:
 		_placeholder.queue_free()
 		_placeholder = null
 	_ph_title_lbl = null
-	_ph_sub_lbl = null
 	_ph_focus_btn = null
 	_ph_dock_btn = null
 	_workbench = null
@@ -66,13 +64,12 @@ func dispose() -> void:
 	_window_owner = null
 
 
+## 按当前编辑器语言刷新浮动窗口标题与占位页按钮文案。
 func apply_locale() -> void:
 	if is_floating():
 		_floating_window.title = FlowEditorI18n.t(&"float.win_title")
 	if _ph_title_lbl != null:
 		_ph_title_lbl.text = FlowEditorI18n.t(&"float.card_title")
-	if _ph_sub_lbl != null:
-		_ph_sub_lbl.text = FlowEditorI18n.t(&"float.card_sub")
 	if _ph_focus_btn != null:
 		_ph_focus_btn.text = FlowEditorI18n.t(&"float.btn_focus")
 	if _ph_dock_btn != null:
@@ -83,24 +80,12 @@ func apply_locale() -> void:
 
 #region 公开浮动控制与可见性协调
 
+## 返回当前工作台是否处于独立浮动窗口状态。
 func is_floating() -> bool:
 	return _floating_window != null and is_instance_valid(_floating_window)
 
 
-func on_main_screen_visibility_changed(visible: bool) -> void:
-	_main_tab_visible = visible
-	if is_floating():
-		if _placeholder != null:
-			_placeholder.visible = visible
-		if _workbench != null:
-			_workbench.visible = true
-	else:
-		if _placeholder != null:
-			_placeholder.visible = false
-		if _workbench != null:
-			_workbench.visible = visible
-
-
+## 切换工作台在独立浮动窗口与底部停靠栏之间的挂载形态。
 func set_floating(enable: bool) -> void:
 	if _workbench == null or _dock_parent == null or _window_owner == null:
 		return
@@ -112,15 +97,17 @@ func set_floating(enable: bool) -> void:
 	if enable:
 		_pop_out_to_window()
 	else:
-		_dock_back_to_main_screen()
+		_dock_back_to_bottom_panel()
 
 
+## 设置独立浮动窗口是否保持系统级置顶。
 func set_floating_always_on_top(enabled: bool) -> void:
 	_always_on_top = enabled
 	if is_floating():
 		_floating_window.always_on_top = enabled
 
 
+## 唤醒并聚焦当前已打开的独立浮动窗口。
 func focus_floating_window() -> void:
 	if not is_floating():
 		return
@@ -173,10 +160,10 @@ func _pop_out_to_window() -> void:
 	_workbench.set_floating_ui_state(true, _always_on_top)
 
 	if _placeholder != null:
-		_placeholder.visible = _main_tab_visible
+		_placeholder.visible = true
 
 
-func _dock_back_to_main_screen() -> void:
+func _dock_back_to_bottom_panel() -> void:
 	if is_floating():
 		if _floating_window.mode == Window.MODE_WINDOWED:
 			_saved_pos = _floating_window.position
@@ -185,7 +172,7 @@ func _dock_back_to_main_screen() -> void:
 
 	_workbench.reparent(_dock_parent, false)
 	_apply_full_rect_layout(_workbench)
-	_workbench.visible = _main_tab_visible
+	_workbench.visible = true
 	_workbench.set_floating_ui_state(false, _always_on_top)
 
 	if _placeholder != null:
@@ -201,7 +188,11 @@ func _on_floating_window_close_requested() -> void:
 
 
 static func _apply_full_rect_layout(ctrl: Control) -> void:
-	ctrl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ctrl.offset_left = 0.0
+	ctrl.offset_top = 0.0
+	ctrl.offset_right = 0.0
+	ctrl.offset_bottom = 0.0
 	ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
@@ -232,36 +223,24 @@ func _build_docked_placeholder() -> PanelContainer:
 	sb_card.border_color = MermaidThemeService.tokens().dark3
 	sb_card.set_border_width_all(maxi(1, roundi(1.0 * s)))
 	sb_card.set_corner_radius_all(roundi(8.0 * s))
-	sb_card.content_margin_left = roundf(28.0 * s)
-	sb_card.content_margin_right = roundf(28.0 * s)
-	sb_card.content_margin_top = roundf(24.0 * s)
-	sb_card.content_margin_bottom = roundf(24.0 * s)
+	sb_card.content_margin_left = roundf(24.0 * s)
+	sb_card.content_margin_right = roundf(24.0 * s)
+	sb_card.content_margin_top = roundf(18.0 * s)
+	sb_card.content_margin_bottom = roundf(18.0 * s)
 	card.add_theme_stylebox_override("panel", sb_card)
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", roundi(10.0 * s))
+	vbox.add_theme_constant_override("separation", roundi(12.0 * s))
 	card.add_child(vbox)
 
 	var title_lbl := Label.new()
 	title_lbl.text = FlowEditorI18n.t(&"float.card_title")
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", roundi(float(base_fs) * 1.12))
+	title_lbl.add_theme_font_size_override("font_size", base_fs)
 	title_lbl.add_theme_color_override("font_color", MermaidThemeService.tokens().font_strong)
 	vbox.add_child(title_lbl)
 	_ph_title_lbl = title_lbl
-
-	var sub_lbl := Label.new()
-	sub_lbl.text = FlowEditorI18n.t(&"float.card_sub")
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", base_fs)
-	sub_lbl.add_theme_color_override("font_color", MermaidThemeService.tokens().font_dim)
-	vbox.add_child(sub_lbl)
-	_ph_sub_lbl = sub_lbl
-
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0.0, roundf(4.0 * s))
-	vbox.add_child(spacer)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -270,7 +249,7 @@ func _build_docked_placeholder() -> PanelContainer:
 
 	var focus_btn := Button.new()
 	focus_btn.text = FlowEditorI18n.t(&"float.btn_focus")
-	focus_btn.custom_minimum_size = Vector2(roundf(132.0 * s), roundf(32.0 * s))
+	focus_btn.custom_minimum_size = Vector2(roundf(96.0 * s), roundf(30.0 * s))
 	focus_btn.add_theme_font_size_override("font_size", base_fs)
 	focus_btn.pressed.connect(focus_floating_window)
 	btn_row.add_child(focus_btn)
@@ -278,7 +257,7 @@ func _build_docked_placeholder() -> PanelContainer:
 
 	var dock_btn := Button.new()
 	dock_btn.text = FlowEditorI18n.t(&"float.btn_dock")
-	dock_btn.custom_minimum_size = Vector2(roundf(148.0 * s), roundf(32.0 * s))
+	dock_btn.custom_minimum_size = Vector2(roundf(96.0 * s), roundf(30.0 * s))
 	dock_btn.add_theme_font_size_override("font_size", base_fs)
 	dock_btn.pressed.connect(func() -> void: set_floating(false))
 	btn_row.add_child(dock_btn)

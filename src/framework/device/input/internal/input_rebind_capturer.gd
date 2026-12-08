@@ -44,7 +44,7 @@ func get_target_device() -> int:
 ## 启动一次交互式按键录制
 func start_capture(action: StringName, device_type: int, timeout_sec: float = 5.0) -> Result:
 	if is_capturing():
-		return Result.err_code(InputError.REBIND_BUSY, "Another key rebind session is already active.")
+		return Result.err_code(BaseInputSystem.ERR_REBIND_BUSY, "Another key rebind session is already active.")
 	_state = State.LISTENING
 	_target_action = action
 	_target_device = device_type
@@ -58,7 +58,7 @@ func start_capture(action: StringName, device_type: int, timeout_sec: float = 5.
 func cancel_capture() -> void:
 	if not is_capturing():
 		return
-	_finish(Result.err_code(InputError.REBIND_CANCELED, "Key rebinding was canceled."))
+	_finish(Result.err_code(BaseInputSystem.ERR_REBIND_CANCELED, "Key rebinding was canceled."))
 
 
 ## 帧驱动更新（处理录制超时倒计时）
@@ -67,7 +67,7 @@ func tick(delta: float) -> void:
 		return
 	_remaining_sec -= delta
 	if _remaining_sec <= 0.0:
-		_finish(Result.err_code(InputError.REBIND_TIMEOUT, "Key rebinding timed out."))
+		_finish(Result.err_code(BaseInputSystem.ERR_REBIND_TIMEOUT, "Key rebinding timed out."))
 
 
 ## 拦截并处理录制期间的原始 [InputEvent]。返回 true 表示事件已被录制器消费。
@@ -86,12 +86,12 @@ func handle_input_event(event: InputEvent, joy_brand: int = InputDeviceType.JoyB
 		var k := event as InputEventKey
 		var code := InputChord.get_canonical_keycode(k)
 		if code == KEY_ESCAPE and k.pressed:
-			_finish(Result.err_code(InputError.REBIND_CANCELED, "Canceled by Escape key."))
+			_finish(Result.err_code(BaseInputSystem.ERR_REBIND_CANCELED, "Canceled by Escape key."))
 			return true
 	if event is InputEventJoypadButton:
 		var jb := event as InputEventJoypadButton
 		if jb.button_index == JOY_BUTTON_BACK and jb.pressed:
-			_finish(Result.err_code(InputError.REBIND_CANCELED, "Canceled by Joypad Back button."))
+			_finish(Result.err_code(BaseInputSystem.ERR_REBIND_CANCELED, "Canceled by Joypad Back button."))
 			return true
 
 	# 2. 过滤非目标设备轨道的输入（例如正在改键盘键位时忽略手柄误碰，反之亦然）

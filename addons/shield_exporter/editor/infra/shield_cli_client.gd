@@ -93,6 +93,14 @@ func run_slice(session: ShieldExportSession, out_dir_abs: String) -> ShieldStepR
 		args.append_array(["--cdn-mirror", session.cdn_mirror])
 	if not session.only_modules.is_empty():
 		args.append_array(["--only-modules", session.only_modules])
+	if not session.slice_plan_rel.is_empty():
+		var plan_abs: String = session.slice_plan_rel if session.slice_plan_rel.is_absolute_path() else root.path_join(session.slice_plan_rel)
+		if FileAccess.file_exists(plan_abs):
+			args.append_array(["--slice-plan", plan_abs])
+	if not session.pin_map_rel.is_empty():
+		var pin_abs: String = session.pin_map_rel if session.pin_map_rel.is_absolute_path() else root.path_join(session.pin_map_rel)
+		if FileAccess.file_exists(pin_abs):
+			args.append_array(["--pin-map", pin_abs])
 	return _execute_cli(args, "Shield slice")
 
 

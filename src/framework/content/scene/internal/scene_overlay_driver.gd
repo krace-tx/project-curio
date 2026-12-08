@@ -27,7 +27,7 @@ class OverlaySession extends RefCounted:
 	var _start_msec: int = 0
 	var _shown_msec: int = 0
 	var _last_ratio: float = 0.0
-	var _last_phase: int = SceneLoadPhase.SCENE_LOAD
+	var _last_phase: int = SceneNavOptions.LoadPhase.SCENE_LOAD
 	var _last_hint: StringName = &""
 	var _tree_ref: SceneTree = null
 
@@ -78,15 +78,15 @@ class OverlaySession extends RefCounted:
 			await _layer.get_tree().process_frame
 
 		if _shown and is_instance_valid(_overlay):
-			_overlay.update_progress(1.0, SceneLoadPhase.READY, _last_hint)
-			_emit_external_progress(1.0, SceneLoadPhase.READY, _last_hint)
+			_overlay.update_progress(1.0, SceneNavOptions.LoadPhase.READY, _last_hint)
+			_emit_external_progress(1.0, SceneNavOptions.LoadPhase.READY, _last_hint)
 			await _wait_min_dwell()
 			if on_before_fade_out.is_valid():
 				on_before_fade_out.call()
 			if is_instance_valid(_overlay):
 				await _overlay.close_overlay()
 		else:
-			_emit_external_progress(1.0, SceneLoadPhase.READY, _last_hint)
+			_emit_external_progress(1.0, SceneNavOptions.LoadPhase.READY, _last_hint)
 
 		_destroy_overlay_node()
 

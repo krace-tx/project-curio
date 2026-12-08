@@ -166,7 +166,7 @@ func _assemble_modules_async() -> Result:
 	var storage := StorageSystem.new(logger, net)
 	var locale := LocalizationSystem.new()
 	var shader := ShaderSystem.new(asset, logger)
-	var scene := SceneRouter.new(asset, logger, shader)
+	var scene := SceneRouter.new(asset, logger)
 	var display := DisplaySystem.new(logger)
 	var cursor := CursorSystem.new(display, input, logger)
 	var audio := AudioSystem.new(asset, logger)

@@ -21,6 +21,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace shield::vfs {
@@ -33,12 +34,20 @@ class ShieldVfsRegistry {
 		ShieldAssetRecord record{};
 	};
 
+	struct MountedSlot {
+		std::string pack_id;
+		std::string source_path;
+		std::unique_ptr<ShieldArchiveContainer> container;
+		bool is_base = false;
+	};
+
 	crypto::BuildPolymorphicMaterial build_material{};
 	uint8_t verify_pubkey[32] = {};
 	uint64_t highest_patch_sequence = 0;
+	std::unordered_map<std::string, uint64_t> pack_highest_sequences;
 	bool base_mounted = false;
 
-	std::vector<std::unique_ptr<ShieldArchiveContainer>> mounted_archives;
+	std::vector<MountedSlot> mounted_slots;
 	std::vector<std::array<uint8_t, 32>> mounted_merkle_roots;
 	std::vector<uint64_t> base_protected_code_hashes;
 	std::vector<BoundEntry> active_routes;
@@ -96,38 +105,86 @@ class ShieldVfsRegistry {
 		}
 	}
 
-	void commit_mounted_container(std::unique_ptr<ShieldArchiveContainer> p_container, bool p_is_base_pack) {
+	void remove_mounted_merkle_root(const uint8_t p_root[32]) {
+		for (auto it = mounted_merkle_roots.begin(); it != mounted_merkle_roots.end(); ++it) {
+			if (memcmp(it->data(), p_root, 32u) == 0) {
+				mounted_merkle_roots.erase(it);
+				return;
+			}
+		}
+	}
+
+	void apply_container_routes(const ShieldArchiveContainer *p_container, bool p_is_base_pack) {
 		uint32_t perms = p_container->get_header().permission_flags;
 		const auto &recs = p_container->get_records();
-
 		if (p_is_base_pack) {
 			active_routes.clear();
 			active_routes.reserve(recs.size());
 			base_protected_code_hashes.clear();
-			mounted_merkle_roots.clear();
 			for (const ShieldAssetRecord &rec : recs) {
 				if ((rec.asset_flags & SHIELD_ASSET_PROTECTED_CODE) != 0) {
 					base_protected_code_hashes.push_back(rec.path_hash);
 				}
-				active_routes.push_back(BoundEntry{ rec.path_hash, p_container.get(), rec });
+				active_routes.push_back(BoundEntry{ rec.path_hash, p_container, rec });
 			}
 			base_mounted = true;
-		} else {
-			for (const ShieldAssetRecord &rec : recs) {
-				bool hits_base_code = is_base_protected_code(rec.path_hash);
-				if (!ShieldPatchGuard::is_override_permitted(rec, hits_base_code, perms)) {
-					continue;
-				}
-				upsert_route(rec.path_hash, p_container.get(), rec);
+			return;
+		}
+		for (const ShieldAssetRecord &rec : recs) {
+			bool hits_base_code = is_base_protected_code(rec.path_hash);
+			if (!ShieldPatchGuard::is_override_permitted(rec, hits_base_code, perms)) {
+				continue;
 			}
-			if (p_container->get_header().patch_sequence > highest_patch_sequence) {
-				highest_patch_sequence = p_container->get_header().patch_sequence;
+			upsert_route(rec.path_hash, p_container, rec);
+		}
+	}
+
+	void rebuild_routes_from_mounted() {
+		active_routes.clear();
+		base_protected_code_hashes.clear();
+		base_mounted = false;
+		for (const MountedSlot &slot : mounted_slots) {
+			if (slot.container) {
+				apply_container_routes(slot.container.get(), slot.is_base);
 			}
 		}
+	}
+
+	void commit_mounted_container(
+			std::unique_ptr<ShieldArchiveContainer> p_container,
+			bool p_is_base_pack,
+			const std::string &p_pack_id = "",
+			const std::string &p_source_path = "") {
+		if (p_is_base_pack) {
+			mounted_slots.clear();
+			mounted_merkle_roots.clear();
+		} else if (!p_pack_id.empty()) {
+			for (auto it = mounted_slots.begin(); it != mounted_slots.end(); ++it) {
+				if (!it->is_base && it->pack_id == p_pack_id && it->container) {
+					remove_mounted_merkle_root(it->container->get_header().merkle_root);
+					mounted_slots.erase(it);
+					rebuild_routes_from_mounted();
+					break;
+				}
+			}
+		}
+
+		apply_container_routes(p_container.get(), p_is_base_pack);
+		if (!p_is_base_pack) {
+			uint64_t seq = p_container->get_header().patch_sequence;
+			if (p_pack_id.empty()) {
+				if (seq > highest_patch_sequence) {
+					highest_patch_sequence = seq;
+				}
+			} else if (seq > pack_highest_sequences[p_pack_id]) {
+				pack_highest_sequences[p_pack_id] = seq;
+			}
+		}
+
 		std::array<uint8_t, 32> root_copy{};
 		memcpy(root_copy.data(), p_container->get_header().merkle_root, 32u);
 		mounted_merkle_roots.push_back(root_copy);
-		mounted_archives.push_back(std::move(p_container));
+		mounted_slots.push_back(MountedSlot{ p_pack_id, p_source_path, std::move(p_container), p_is_base_pack });
 	}
 
 public:
@@ -218,8 +275,69 @@ public:
 		if (!p_is_base_pack && has_mounted_merkle_root(container->get_header().merkle_root)) {
 			return ShieldMountStatus::ERR_ROLLBACK_SEQUENCE;
 		}
-		commit_mounted_container(std::move(container), p_is_base_pack);
+		commit_mounted_container(std::move(container), p_is_base_pack, "", p_path);
 		return ShieldMountStatus::OK;
+	}
+
+	/// 按独立分包标识校验并挂载归档，维护单包级单调防回滚水位以允许跨发版复用未变更资源包
+	ShieldMountStatus mount_pack_archive(
+			const std::string &p_pack_id,
+			const std::string &p_path,
+			bool p_poison_mode = false,
+			uint64_t p_explicit_offset = 0) {
+		if (p_pack_id.empty()) {
+			return mount_archive(p_path, false, p_poison_mode, p_explicit_offset);
+		}
+		uint64_t min_seq = 0u;
+		bool allow_equal = false;
+		auto it = pack_highest_sequences.find(p_pack_id);
+		if (it != pack_highest_sequences.end()) {
+			min_seq = it->second;
+			allow_equal = true;
+		}
+		auto container = std::make_unique<ShieldArchiveContainer>();
+		container->set_runtime_integrity_enabled(runtime_integrity_enabled);
+		ShieldMountStatus status = container->open_and_verify(
+				p_path,
+				build_material,
+				verify_pubkey,
+				false,
+				min_seq,
+				p_poison_mode,
+				p_explicit_offset,
+				allow_equal);
+		if (status != ShieldMountStatus::OK) {
+			return status;
+		}
+		if (has_mounted_merkle_root(container->get_header().merkle_root)) {
+			return ShieldMountStatus::ERR_ROLLBACK_SEQUENCE;
+		}
+		commit_mounted_container(std::move(container), false, p_pack_id, p_path);
+		return ShieldMountStatus::OK;
+	}
+
+	/// 运行期卸载纯资源分包并重建虚拟路由表；底包与含可执行脚本权限的分包禁止在当前进程热解挂
+	bool unmount_archive(const std::string &p_id_or_path) {
+		if (p_id_or_path.empty()) {
+			return false;
+		}
+		for (auto it = mounted_slots.begin(); it != mounted_slots.end(); ++it) {
+			if (it->is_base || !it->container) {
+				continue;
+			}
+			if (it->pack_id != p_id_or_path && it->source_path != p_id_or_path) {
+				continue;
+			}
+			uint32_t perms = it->container->get_header().permission_flags;
+			if ((perms & (SHIELD_PERM_BASE_ARCHIVE | SHIELD_PERM_ALLOW_SCRIPTS)) != 0u) {
+				return false;
+			}
+			remove_mounted_merkle_root(it->container->get_header().merkle_root);
+			mounted_slots.erase(it);
+			rebuild_routes_from_mounted();
+			return true;
+		}
+		return false;
 	}
 
 	/// 使用内置验签公钥校验外部热更清单等分离字节流的 64 字节 Ed25519 签名

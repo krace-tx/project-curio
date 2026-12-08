@@ -1,7 +1,0 @@
-{
-  "id": "framework",
-  "stage": "boot",
-  "ship_in_base": true,
-  "restart_required": true,
-  "dependencies": []
-}

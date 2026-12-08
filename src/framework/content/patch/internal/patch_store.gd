@@ -69,20 +69,23 @@ func load_last_good_manifest() -> PatchManifest:
 	return _load_manifest_pair(_FILE_LAST_GOOD_MANIFEST, _FILE_LAST_GOOD_SIG)
 
 
-## 读取首包内置基线清单；优先使用配置中的内存覆写文本。
+## 读取首包内置基线清单；优先使用配置中的内存覆写文本，其次探测配置路径与内置基线路径。
 func load_base_manifest(config: PatchConfig) -> PatchManifest:
 	if config == null:
 		return null
 	if not config.base_manifest_json_override.is_empty():
 		var override_res: Result = PatchManifest.from_bytes(config.base_manifest_json_override.to_utf8_buffer())
 		return override_res.value as PatchManifest if override_res.is_ok() else null
-	if config.base_manifest_path.is_empty() or not FileIO.file_exists(config.base_manifest_path):
-		return null
-	var read_res: Result = FileIO.read_bytes(config.base_manifest_path)
-	if read_res.is_err():
-		return null
-	var parse_res: Result = PatchManifest.from_bytes(read_res.value as PackedByteArray)
-	return parse_res.value as PatchManifest if parse_res.is_ok() else null
+	for candidate: String in [config.base_manifest_path, "res://.shield/baseline_manifest.json"]:
+		if candidate.is_empty() or not FileIO.file_exists(candidate):
+			continue
+		var read_res: Result = FileIO.read_bytes(candidate)
+		if read_res.is_err():
+			continue
+		var parse_res: Result = PatchManifest.from_bytes(read_res.value as PackedByteArray)
+		if parse_res.is_ok():
+			return parse_res.value as PatchManifest
+	return null
 
 
 ## 核验本地 packs 目录下分包是否存在且字节大小、SHA-256 与可选签名全部合法。

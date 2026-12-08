@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="AddressableSettings" format=3 uid="uid://6ewsvnxf2sww"]
+
+[ext_resource type="Script" uid="uid://dcknpf7dcwril" path="res://addons/addressables/schema/addressable_settings.gd" id="1_0mn4q"]
+
+[resource]
+script = ExtResource("1_0mn4q")

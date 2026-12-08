@@ -41,17 +41,19 @@ SINGLE_MODULES: Set[str] = {"core", "lobby"}
 class WorkspaceContext:
     """Single-pass in-memory workspace snapshot and index."""
 
-    SCAN_DIRS: Tuple[str, ...] = ("src", "addons", "docs")
-    TEXT_EXTS: Set[str] = {".gd", ".md", ".tscn", ".tres", ".cfg"}
+    SCAN_DIRS: Tuple[str, ...] = ("src", "addons", "addressables", "docs")
+    TEXT_EXTS: Set[str] = {".gd", ".md", ".tscn", ".tres", ".cfg", ".json"}
 
     def __init__(self, root: Path, script_dir: Path) -> None:
         self.root = root
         self.script_dir = script_dir
         self.files: Tuple[SourceFile, ...] = self._load_files()
         self.global_classes: Dict[str, str] = self._extract_global_classes()
+        self._slice_groups: Tuple[dict, ...] = self._load_slice_plan_groups()
         self.pack_defs: Tuple[Tuple[str, Path, str], ...] = self._discover_packs()
         self.boot_packs: Set[str] = self._discover_boot_packs()
         self.pack_deps: Dict[str, Tuple[str, ...]] = self._discover_pack_deps()
+        self._pack_exact_files: Dict[str, str] = self._discover_pack_exact_files()
         self._pack_prefixes: Tuple[Tuple[str, str], ...] = tuple(
             sorted(
                 ((rel_dir + "/", pack_id) for pack_id, _, rel_dir in self.pack_defs),
@@ -194,60 +196,81 @@ class WorkspaceContext:
             if any(sf.rel_path.startswith(p) for p in prefixes):
                 yield sf
 
-    def _discover_packs(self) -> Tuple[Tuple[str, Path, str], ...]:
-        """Discover all opt-in pack.json declarations under active src/ trees."""
-        src_root = self.root / "src"
-        if not src_root.is_dir():
+    def _load_slice_plan_groups(self) -> Tuple[dict, ...]:
+        """Load compiled Addressables group definitions from addressables/slice_plan.json."""
+        plan_fp = self.root / "addressables" / "slice_plan.json"
+        if not plan_fp.is_file():
             return ()
+        try:
+            data = json.loads(plan_fp.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return ()
+        groups = data.get("groups", []) if isinstance(data, dict) else []
+        if not isinstance(groups, list):
+            return ()
+        return tuple(g for g in groups if isinstance(g, dict) and isinstance(g.get("id"), str) and g["id"].strip())
+
+    def _discover_packs(self) -> Tuple[Tuple[str, Path, str], ...]:
+        """Discover all group prefix mappings from addressables/slice_plan.json."""
         found: List[Tuple[str, Path, str]] = []
-        for pack_fp in self.iter_active_files(src_root):
-            if pack_fp.name != "pack.json":
+        for grp in self._slice_groups:
+            gid = grp["id"].strip()
+            prefixes = grp.get("prefixes", [])
+            if not isinstance(prefixes, list):
                 continue
-            pack_dir = pack_fp.parent
-            pack_id = pack_dir.name
-            try:
-                data = json.loads(pack_fp.read_text(encoding="utf-8"))
-                if isinstance(data, dict) and isinstance(data.get("id"), str) and data["id"].strip():
-                    pack_id = data["id"].strip()
-            except (OSError, json.JSONDecodeError):
-                pass
-            rel_dir = pack_dir.relative_to(self.root).as_posix()
-            found.append((pack_id, pack_dir, rel_dir))
+            for raw_pref in prefixes:
+                if not isinstance(raw_pref, str):
+                    continue
+                rel = raw_pref.strip()
+                if rel.startswith("res://"):
+                    rel = rel[len("res://") :]
+                rel = rel.strip("/")
+                if rel:
+                    found.append((gid, self.root / rel, rel))
         found.sort(key=lambda item: item[2])
         return tuple(found)
 
-    def _discover_boot_packs(self) -> Set[str]:
-        """Collect pack IDs shipped in the boot foundation (always includes 'base')."""
-        boot: Set[str] = {"base"}
-        for pack_id, pack_dir, _ in self.pack_defs:
-            pack_fp = pack_dir / "pack.json"
-            try:
-                data = json.loads(pack_fp.read_text(encoding="utf-8"))
-                if not isinstance(data, dict):
+    def _discover_pack_exact_files(self) -> Dict[str, str]:
+        """Map exact single-file claims in addressables/slice_plan.json to owning group ID."""
+        exact: Dict[str, str] = {}
+        for grp in self._slice_groups:
+            gid = grp["id"].strip()
+            files = grp.get("files", [])
+            if not isinstance(files, list):
+                continue
+            for raw_fp in files:
+                if not isinstance(raw_fp, str):
                     continue
-                stage = data.get("stage", "on_demand")
-                is_boot = stage == "boot"
-                ship_in_base = data.get("ship_in_base", is_boot)
-                if is_boot and ship_in_base:
-                    boot.add(pack_id)
-            except (OSError, json.JSONDecodeError):
-                pass
+                rel = raw_fp.strip()
+                if rel.startswith("res://"):
+                    rel = rel[len("res://") :]
+                rel = rel.lstrip("/")
+                if rel:
+                    exact[rel] = gid
+        return exact
+
+    def _discover_boot_packs(self) -> Set[str]:
+        """Collect group IDs shipped in the boot foundation (always includes 'base')."""
+        boot: Set[str] = {"base"}
+        for grp in self._slice_groups:
+            gid = grp["id"].strip()
+            stage = grp.get("stage", "on_demand")
+            is_boot = stage == "boot"
+            ship_in_base = bool(grp.get("ship_in_base", is_boot))
+            if is_boot and ship_in_base:
+                boot.add(gid)
         return boot
 
     def _discover_pack_deps(self) -> Dict[str, Tuple[str, ...]]:
-        """Map each declared pack_id to its direct pack dependencies from pack.json."""
+        """Map each declared group ID to its direct dependencies from addressables/slice_plan.json."""
         deps_map: Dict[str, Tuple[str, ...]] = {}
-        for pack_id, pack_dir, _ in self.pack_defs:
-            pack_fp = pack_dir / "pack.json"
+        for grp in self._slice_groups:
+            gid = grp["id"].strip()
+            raw_deps = grp.get("dependencies", [])
             deps: List[str] = []
-            try:
-                data = json.loads(pack_fp.read_text(encoding="utf-8"))
-                raw_deps = data.get("dependencies", []) if isinstance(data, dict) else []
-                if isinstance(raw_deps, list):
-                    deps = [item.strip() for item in raw_deps if isinstance(item, str) and item.strip()]
-            except (OSError, json.JSONDecodeError):
-                pass
-            deps_map[pack_id] = tuple(deps)
+            if isinstance(raw_deps, list):
+                deps = [item.strip() for item in raw_deps if isinstance(item, str) and item.strip()]
+            deps_map[gid] = tuple(deps)
         return deps_map
 
     def is_pack_reachable(self, src_pack: str, tgt_pack: str) -> bool:
@@ -267,10 +290,12 @@ class WorkspaceContext:
         return False
 
     def resolve_pack_owner(self, rel_path: str) -> str:
-        """Resolve owning .spck pack ID via longest pack.json directory prefix; defaults to 'base'."""
+        """Resolve owning .spck group ID via exact file or longest prefix in slice_plan.json; defaults to 'base'."""
         norm = rel_path.lstrip("/")
         if norm.startswith(("app/", "assets/", "features/", "framework/", "test/")):
             norm = "src/" + norm
+        if norm in self._pack_exact_files:
+            return self._pack_exact_files[norm]
         for prefix, pack_id in self._pack_prefixes:
             if norm.startswith(prefix) or norm + "/" == prefix:
                 return pack_id
@@ -278,27 +303,18 @@ class WorkspaceContext:
 
     @staticmethod
     def is_module_dir(directory: Path) -> bool:
-        """A directory is a business module if it declares pack.json or standard module subdirs."""
-        if (directory / "pack.json").is_file():
-            return True
+        """A directory is a business module if it contains standard module subdirs."""
         for sub in MODULE_STRUCT_DIRS:
             if (directory / sub).is_dir():
                 return True
         return False
 
     def _build_module_entry(self, mod_dir: Path, fallback_id: str) -> Tuple[str, Path, str]:
-        """Resolve module id from pack.json when present and build normalized module descriptor."""
-        mod_id = fallback_id
-        pack_fp = mod_dir / "pack.json"
-        if pack_fp.is_file():
-            try:
-                data = json.loads(pack_fp.read_text(encoding="utf-8"))
-                raw_id = data.get("id") if isinstance(data, dict) else None
-                if isinstance(raw_id, str) and raw_id.strip():
-                    mod_id = raw_id.strip()
-            except (OSError, json.JSONDecodeError):
-                pass
-        return mod_id, mod_dir, mod_dir.relative_to(self.root).as_posix()
+        """Build normalized module descriptor using owning Addressables group ID when mapped."""
+        rel = mod_dir.relative_to(self.root).as_posix()
+        mapped = self.resolve_pack_owner(rel)
+        mod_id = mapped if mapped != "base" else fallback_id
+        return mod_id, mod_dir, rel
 
     @staticmethod
     def _list_visible_subdirs(parent: Path) -> List[Path]:
@@ -352,7 +368,7 @@ class WorkspaceContext:
         re_extends = re.compile(r"^extends\s+([A-Za-z_][A-Za-z0-9_]*)")
 
         entries: List[Tuple[str, str, str, str, str]] = []
-        for sf in self.iter_files(prefixes=("src/", "addons/"), exts=(".gd",)):
+        for sf in self.iter_files(prefixes=("src/", "addons/", "addressables/"), exts=(".gd",)):
             cls_name = ""
             base_name = "RefCounted"
             is_tool = False

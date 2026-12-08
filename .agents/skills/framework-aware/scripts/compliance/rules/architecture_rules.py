@@ -22,8 +22,24 @@ FRAMEWORK_DOMAIN_MODULES: Dict[str, Set[str]] = {
     "systems": {"clock", "locale"},
 }
 FRAMEWORK_CAPABILITY_MODULES: Set[str] = {"platform/io"}
-FRAMEWORK_EXTRA_PUBLIC_ROOT_FILES: Dict[str, Set[str]] = {
-    "content/asset": {"image_codec.gd", "image_codec.gd.uid"},
+FRAMEWORK_MODULE_ROOT_SCRIPTS: Dict[str, Set[str]] = {
+    "platform/env": {"runtime_environment.gd"},
+    "platform/logger": set(),
+    "platform/network": {"base_network_client.gd"},
+    "platform/storage": {"base_storage_system.gd"},
+    "platform/auth": {"auth_system.gd"},
+    "content/asset": {"base_asset_system.gd"},
+    "content/patch": {"base_patch_system.gd"},
+    "content/scene": {"scene_router.gd", "base_scene.gd", "base_scene_loading_overlay.gd"},
+    "media/audio": {"audio_system.gd"},
+    "media/video": {"video_player.gd"},
+    "media/shader": {"shader_system.gd"},
+    "device/display": {"display_system.gd"},
+    "device/input": {"base_input_system.gd"},
+    "device/cursor": {"cursor_system.gd"},
+    "device/haptic": {"haptic_feedback.gd"},
+    "systems/clock": {"clock_system.gd"},
+    "systems/locale": {"localization_system.gd"},
 }
 APP_SUBDIRS: Set[str] = {"boot", "settings", "account", "session", "ui"}
 MODULE_DOMAIN_FOLDERS = ("core", "lobby", "meta", "gameplay", "content")
@@ -162,19 +178,11 @@ def _validate_module_dir(
         res.errors.append(Violation(location=rel_dir, message="Module directory name must be lowercase snake_case"))
         return
 
-    pack_fp = mod_dir / "pack.json"
-    if domain in PACKED_DOMAINS:
-        if not pack_fp.is_file():
-            res.errors.append(
-                Violation(location=rel_dir, message=f"On-demand domain '{domain}/' module must declare pack.json")
-            )
-        else:
-            _validate_pack_manifest(mod_dir, domain, dir_name, rel_dir, re_snake, seen_pack_ids, res)
-    elif pack_fp.is_file():
+    if (mod_dir / "pack.json").is_file():
         res.errors.append(
             Violation(
                 location=f"{rel_dir}/pack.json",
-                message=f"Base-shipped module under '{domain}/' must not declare pack.json (belongs to base.spck)",
+                message="Legacy pack.json is retired; configure groups in res://addressables/groups/",
             )
         )
 
@@ -185,7 +193,6 @@ def _validate_module_dir(
         if child.is_file():
             is_allowed_root = (
                 child.name == allowed_doc
-                or (domain in PACKED_DOMAINS and child.name == "pack.json")
                 or child.name.endswith((".gd", ".gd.uid", ".tscn"))
             )
             if not is_allowed_root:
@@ -300,7 +307,7 @@ def _validate_app_dir(app_root: Path, res: RuleResult) -> None:
 
 def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
     """Validate 6-domain + runtime orthogonal topology inside src/framework."""
-    allowed_root_files = {"_doc_framework.md", "_doc_module_standard.md", "pack.json"}
+    allowed_root_files = {"_doc_framework.md", "_doc_module_standard.md"}
     for child in sorted(fw_root.iterdir()):
         if child.name.startswith("."):
             continue
@@ -407,7 +414,6 @@ def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
                         )
                 continue
 
-            extra_root_files = FRAMEWORK_EXTRA_PUBLIC_ROOT_FILES.get(dom_mod_key, set())
             for sub in sorted(child.iterdir()):
                 if sub.name.startswith("."):
                     continue
@@ -427,16 +433,14 @@ def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
                             )
                         )
                 else:
-                    is_allowed = (
-                        sub.name == allowed_doc
-                        or (sub.name.startswith("base_") and sub.name.endswith((".gd", ".gd.uid")))
-                        or sub.name in extra_root_files
-                    )
+                    allowed_scripts = FRAMEWORK_MODULE_ROOT_SCRIPTS.get(dom_mod_key, set())
+                    base_gd = sub.name[:-4] if sub.name.endswith(".gd.uid") else sub.name
+                    is_allowed = sub.name == allowed_doc or base_gd in allowed_scripts
                     if not is_allowed:
                         res.errors.append(
                             Violation(
                                 location=f"src/framework/{dom_mod_key}/{sub.name}",
-                                message=f"Subsystem '{dom_mod_key}' root may only hold '{allowed_doc}' and 'base_*.gd' facades",
+                                message=f"Subsystem '{dom_mod_key}' root may only hold '{allowed_doc}' and approved facade scripts {sorted(allowed_scripts)}",
                             )
                         )
 
@@ -447,8 +451,6 @@ def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
             "_doc_runtime.md",
             "framework_runtime.gd",
             "framework_runtime.gd.uid",
-            "native_ext_guard.gd",
-            "native_ext_guard.gd.uid",
         }
         for child in sorted(runtime_root.iterdir()):
             if child.name.startswith("."):
@@ -685,23 +687,23 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
 def check_module_dependency_manifests(ctx: WorkspaceContext) -> RuleResult:
     """R09: Verify all 17 core subsystems declare MODULE_ID, REQUIRED_MODULES, and OPTIONAL_MODULES."""
     server_impls = (
-        "platform/env/internal/runtime_environment.gd",
+        "platform/env/runtime_environment.gd",
         "platform/logger/internal/framework_logger.gd",
-        "systems/clock/internal/clock_system.gd",
+        "systems/clock/clock_system.gd",
         "content/asset/internal/asset_system.gd",
         "device/input/internal/input_system.gd",
-        "device/haptic/internal/haptic_feedback.gd",
+        "device/haptic/haptic_feedback.gd",
         "platform/network/internal/network_client.gd",
         "content/patch/internal/patch_system.gd",
-        "platform/auth/internal/auth_system.gd",
+        "platform/auth/auth_system.gd",
         "platform/storage/internal/storage_system.gd",
-        "systems/locale/internal/localization_system.gd",
-        "media/shader/internal/shader_system.gd",
-        "content/scene/internal/scene_router.gd",
-        "device/display/internal/display_system.gd",
-        "device/cursor/internal/cursor_system.gd",
-        "media/audio/internal/audio_system.gd",
-        "media/video/internal/video_player.gd",
+        "systems/locale/localization_system.gd",
+        "media/shader/shader_system.gd",
+        "content/scene/scene_router.gd",
+        "device/display/display_system.gd",
+        "device/cursor/cursor_system.gd",
+        "media/audio/audio_system.gd",
+        "media/video/video_player.gd",
     )
     total = len(server_impls)
     res = RuleResult(

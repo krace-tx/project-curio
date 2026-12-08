@@ -106,7 +106,9 @@ func apply_dpi_scale(nav_bar: WorkbenchNavScrubberBar = null) -> bool:
 
 	var inst_sel: OptionButton = _wb.get_node_or_null("%InstanceSelect") as OptionButton
 	if inst_sel != null:
-		inst_sel.custom_minimum_size = Vector2(roundf(296.0 * s), btn_h)
+		inst_sel.clip_text = true
+		inst_sel.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		inst_sel.custom_minimum_size = Vector2(roundf(200.0 * s), btn_h)
 		inst_sel.add_theme_font_size_override("font_size", base_fs)
 		inst_sel.add_theme_constant_override("icon_max_width", ico_px)
 		_scale_styles(inst_sel, [&"normal", &"hover", &"pressed"], 10.0 * s, 4.0 * s, 4.0 * s)
@@ -180,7 +182,6 @@ func apply_dpi_scale(nav_bar: WorkbenchNavScrubberBar = null) -> bool:
 				tab_b.expand_icon = true
 			tab_b.add_theme_constant_override("icon_max_width", ico_px)
 			_scale_styles(tab_b, [&"normal", &"hover", &"pressed"], 8.0 * s, 4.0 * s, 4.0 * s)
-	FlowGraphIcons.sync_editor_main_screen_button()
 
 	_scale_styles(_wb.get_node_or_null("%ModeChip") as Control, [&"panel"], 8.0 * s, 3.0 * s, 4.0 * s)
 	var m_lbl: Label = _wb.get_node_or_null("%ModeBadgeLabel") as Label

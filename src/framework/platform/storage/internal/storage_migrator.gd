@@ -1,26 +1,27 @@
 class_name StorageMigrator
 extends RefCounted
 
-## 存档格式版本演进与迁移链执行器（Storage Schema Migrator）。[br]
+## 存档结构版本演进与迁移链执行器。
 ##
-## 作为 [StorageSystem] 的内部子系统，负责：[br]
-## 1. 维护每个 `key_id` 的有向版本迁移步骤（`from_version -> to_version`）；[br]
-## 2. 写入时为启用了 `schema_version >= 1` 的 Dictionary 自动注入 `_schema_version` 元数据；[br]
-## 3. 读取旧版本存档时，自动按版本链顺序逐步迁移至最新 `item.schema_version`，并校验迁移结果完整性；[br]
-## 4. 阻止低版本客户端强行读取高版本存档（返回 `Storage.VersionTooNew`），防止降级覆盖坏档。
+## 定位：归属 framework/platform/storage/internal，维护按 key_id 隔离的有向版本迁移步骤并拦截高版本存档降级破坏。
+## 核心流程：stamp_version 注入版本号 -> migrate_if_needed 沿注册迁移链逐步升级旧字典并校验输出合法性。
+## 依赖边界：仅依赖 BaseStorageSystem、StorageItem、FrameworkError 与 Result。
 
+#region Constants
+## 存档字典内嵌结构版本号字段名。
 const VERSION_FIELD: String = "_schema_version"
+## 单次迁移允许的最大步数上限。
 const MAX_MIGRATION_STEPS: int = 32
+#endregion
 
-## { StringName(key_id): Array[Dictionary{from: int, to: int, fn: Callable}] }
+#region State
+## 各存储键对应的有序迁移步骤数组字典。
 var _chains: Dictionary = {}
+#endregion
 
 
-## 注册单步版本迁移函数。[br]
-## [param key_id] 目标存储项唯一标识。[br]
-## [param from_version] 起始版本号（>= 0）。[br]
-## [param to_version] 目标版本号（必须 > from_version）。[br]
-## [param migrate_fn] 迁移回调 `func(old_dict: Dictionary) -> Variant`，可返回迁移后的 `Dictionary` 或 `Result`。
+#region Public API
+## 注册单步版本迁移函数。
 func register_migration(
 	key_id: StringName,
 	from_version: int,
@@ -28,19 +29,19 @@ func register_migration(
 	migrate_fn: Callable
 ) -> Result:
 	if key_id.is_empty():
-		return Result.err_code(StorageError.INVALID_MIGRATION, "key_id cannot be empty.")
+		return Result.err_code(BaseStorageSystem.ERR_INVALID_MIGRATION, "key_id cannot be empty.")
 	if from_version < 0 or to_version <= from_version:
 		return Result.err_code(
-			StorageError.INVALID_MIGRATION,
+			BaseStorageSystem.ERR_INVALID_MIGRATION,
 			"Invalid migration version range: %d -> %d for '%s'." % [from_version, to_version, String(key_id)]
 		)
 	if not migrate_fn.is_valid() or migrate_fn.is_null():
-		return Result.err_code(StorageError.INVALID_MIGRATION, "Migration callable is invalid for '%s'." % String(key_id))
+		return Result.err_code(BaseStorageSystem.ERR_INVALID_MIGRATION, "Migration callable is invalid for '%s'." % String(key_id))
 
 	if not _chains.has(key_id):
 		_chains[key_id] = []
 	var steps: Array = _chains[key_id]
-	for i in range(steps.size()):
+	for i: int in range(steps.size()):
 		var existing: Dictionary = steps[i]
 		if int(existing["from"]) == from_version:
 			steps[i] = {"from": from_version, "to": to_version, "fn": migrate_fn}
@@ -51,7 +52,7 @@ func register_migration(
 	return Result.ok()
 
 
-## 写入前标记版本号：当 `item.schema_version > 0` 且载荷为 `Dictionary` 时，返回带 `_schema_version` 的浅拷贝。
+## 写入前为启用版本控制的字典注入当前版本号。
 func stamp_version(item: StorageItem, data: Variant) -> Variant:
 	if item == null or item.schema_version <= 0 or not (data is Dictionary):
 		return data
@@ -60,7 +61,7 @@ func stamp_version(item: StorageItem, data: Variant) -> Variant:
 	return dict
 
 
-## 读取后检查并按版本链执行必要存档迁移，返回升级后的数据载荷与迁移元信息。
+## 读取后检查并按版本链执行必要存档迁移。
 func migrate_if_needed(item: StorageItem, raw_data: Variant) -> Result:
 	if item == null or item.schema_version <= 0 or not (raw_data is Dictionary):
 		return Result.ok({"data": raw_data, "migrated": false, "from_version": 0, "to_version": 0})
@@ -76,7 +77,7 @@ func migrate_if_needed(item: StorageItem, raw_data: Variant) -> Result:
 
 	if saved_ver > target_ver:
 		return Result.err_ex(
-			StorageError.VERSION_TOO_NEW,
+			BaseStorageSystem.ERR_VERSION_TOO_NEW,
 			"Save data version %d is newer than supported schema_version %d for '%s'." % [saved_ver, target_ver, String(item.key_id)],
 			{"key_id": String(item.key_id), "saved_version": saved_ver, "supported_version": target_ver},
 			false, null, FrameworkError.CATEGORY_MIGRATION
@@ -85,7 +86,13 @@ func migrate_if_needed(item: StorageItem, raw_data: Variant) -> Result:
 	return _run_migration_chain(item, current_dict, saved_ver, target_ver)
 
 
-## 沿注册迁移链逐步将旧版本字典升级至目标版本。
+## 清空已注册的全部迁移链。
+func clear() -> void:
+	_chains.clear()
+#endregion
+
+
+#region Internal Helpers
 func _run_migration_chain(item: StorageItem, start_dict: Dictionary, saved_ver: int, target_ver: int) -> Result:
 	var current_dict := start_dict
 	var cur_ver := saved_ver
@@ -96,7 +103,7 @@ func _run_migration_chain(item: StorageItem, start_dict: Dictionary, saved_ver: 
 		step_count += 1
 		if step_count > MAX_MIGRATION_STEPS:
 			return Result.err_ex(
-				StorageError.MIGRATION_LOOP,
+				BaseStorageSystem.ERR_MIGRATION_LOOP,
 				"Exceeded max migration steps %d for '%s'." % [MAX_MIGRATION_STEPS, String(item.key_id)],
 				{"key_id": String(item.key_id), "from_version": saved_ver, "target_version": target_ver},
 				false, null, FrameworkError.CATEGORY_MIGRATION
@@ -105,7 +112,7 @@ func _run_migration_chain(item: StorageItem, start_dict: Dictionary, saved_ver: 
 		var matched_step := _find_migration_step(steps, cur_ver)
 		if matched_step.is_empty():
 			return Result.err_ex(
-				StorageError.MIGRATION_MISSING,
+				BaseStorageSystem.ERR_MIGRATION_MISSING,
 				"Missing migration step from v%d to v%d for '%s'." % [cur_ver, target_ver, String(item.key_id)],
 				{"key_id": String(item.key_id), "current_version": cur_ver, "target_version": target_ver},
 				false, null, FrameworkError.CATEGORY_MIGRATION
@@ -127,7 +134,6 @@ func _run_migration_chain(item: StorageItem, start_dict: Dictionary, saved_ver: 
 	})
 
 
-## 在迁移链中查找起始版本匹配的单个迁移步骤。
 static func _find_migration_step(steps: Array, cur_ver: int) -> Dictionary:
 	for step: Dictionary in steps:
 		if int(step["from"]) == cur_ver:
@@ -135,7 +141,6 @@ static func _find_migration_step(steps: Array, cur_ver: int) -> Dictionary:
 	return {}
 
 
-## 执行单步迁移回调并校验输出字典合法性。
 static func _execute_migration_step(item: StorageItem, current_dict: Dictionary, step: Dictionary, cur_ver: int) -> Result:
 	var fn: Callable = step["fn"]
 	var next_ver := int(step["to"])
@@ -145,7 +150,7 @@ static func _execute_migration_step(item: StorageItem, current_dict: Dictionary,
 		var step_res := step_out as Result
 		if step_res.is_err():
 			return Result.err_ex(
-				StorageError.MIGRATION_FAILED,
+				BaseStorageSystem.ERR_MIGRATION_FAILED,
 				"Migration v%d -> v%d failed for '%s': %s" % [cur_ver, next_ver, String(item.key_id), step_res.error_message()],
 				{"key_id": String(item.key_id), "from": cur_ver, "to": next_ver},
 				false, step_res.error, FrameworkError.CATEGORY_MIGRATION
@@ -154,14 +159,11 @@ static func _execute_migration_step(item: StorageItem, current_dict: Dictionary,
 
 	if not (step_out is Dictionary):
 		return Result.err_ex(
-			StorageError.MIGRATION_INVALID_OUTPUT,
+			BaseStorageSystem.ERR_MIGRATION_INVALID_OUTPUT,
 			"Migration v%d -> v%d for '%s' did not return a Dictionary." % [cur_ver, next_ver, String(item.key_id)],
 			{"key_id": String(item.key_id), "from": cur_ver, "to": next_ver},
 			false, null, FrameworkError.CATEGORY_MIGRATION
 		)
 
 	return Result.ok((step_out as Dictionary).duplicate(true))
-
-
-func clear() -> void:
-	_chains.clear()
+#endregion

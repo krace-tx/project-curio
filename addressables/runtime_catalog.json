@@ -1,0 +1,153 @@
+{
+	"entries": {
+		"arena/shaders/shd_arena_crystal_glow": {
+			"group": "assets_arena",
+			"labels": [
+				"arena"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/arena/shaders/shd_arena_crystal_glow.gdshader",
+			"uid": "uid://bugxduh7nfsgf"
+		},
+		"arena/shaders/shd_arena_slash_wave": {
+			"group": "assets_arena",
+			"labels": [
+				"arena"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/arena/shaders/shd_arena_slash_wave.gdshader",
+			"uid": "uid://e7x3qx7ndibc"
+		},
+		"arena/shaders/shd_arena_starry_water": {
+			"group": "assets_arena",
+			"labels": [
+				"arena"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/arena/shaders/shd_arena_starry_water.gdshader",
+			"uid": "uid://cysk2n5hcme0y"
+		},
+		"arena/shaders/shd_arena_telegraph_ring": {
+			"group": "assets_arena",
+			"labels": [
+				"arena"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/arena/shaders/shd_arena_telegraph_ring.gdshader",
+			"uid": "uid://cvpa0hqmuw8s0"
+		},
+		"arena/shaders/shd_arena_wet_stone": {
+			"group": "assets_arena",
+			"labels": [
+				"arena"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/arena/shaders/shd_arena_wet_stone.gdshader",
+			"uid": "uid://d2w02m6lfr5ap"
+		},
+		"content/wuwa_roster/defs/def_wuwa_roster_night": {
+			"group": "content_wuwa_roster",
+			"labels": [
+				"content",
+				"wuwa_roster"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/content/wuwa_roster/defs/def_wuwa_roster_night.tres",
+			"uid": ""
+		},
+		"content/wuwa_roster/defs/def_wuwa_roster_sunset": {
+			"group": "content_wuwa_roster",
+			"labels": [
+				"content",
+				"wuwa_roster"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/content/wuwa_roster/defs/def_wuwa_roster_sunset.tres",
+			"uid": ""
+		},
+		"content/wuwa_roster/tables/tbl_wuwa_fighters": {
+			"group": "content_wuwa_roster",
+			"labels": [
+				"content",
+				"wuwa_roster"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/content/wuwa_roster/tables/tbl_wuwa_fighters.json",
+			"uid": ""
+		},
+		"gameplay/boss_pvp/hud/boss_pvp_hud": {
+			"group": "gameplay_boss_pvp",
+			"labels": [
+				"gameplay",
+				"boss_pvp"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/hud/boss_pvp_hud.tscn",
+			"uid": ""
+		},
+		"gameplay/boss_pvp/hud/boss_pvp_result_card": {
+			"group": "gameplay_boss_pvp",
+			"labels": [
+				"gameplay",
+				"boss_pvp"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/hud/boss_pvp_result_card.tscn",
+			"uid": ""
+		},
+		"gameplay/boss_pvp/hud/boss_pvp_skill_slot": {
+			"group": "gameplay_boss_pvp",
+			"labels": [
+				"gameplay",
+				"boss_pvp"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/hud/boss_pvp_skill_slot.tscn",
+			"uid": ""
+		},
+		"gameplay/boss_pvp/stage/boss_pvp_stage": {
+			"group": "gameplay_boss_pvp",
+			"labels": [
+				"gameplay",
+				"boss_pvp"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/stage/boss_pvp_stage.tscn",
+			"uid": ""
+		}
+	},
+	"groups": {
+		"assets_arena": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/assets/arena/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"content_wuwa_roster": {
+			"allow_scripts": true,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/content/wuwa_roster/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"framework": {
+			"allow_scripts": true,
+			"deps": [],
+			"prefixes": [
+				"res://src/framework/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		"gameplay_boss_pvp": {
+			"allow_scripts": true,
+			"deps": [
+				"assets_arena",
+				"content_wuwa_roster"
+			],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		}
+	},
+	"schema_version": 1
+}

@@ -254,6 +254,8 @@ int cmd_slice(const std::vector<std::string> &args) {
 		else if (args[i] == "--policy" && i + 1 < args.size()) opts.policy_file_path = args[++i];
 		else if (args[i] == "--lexicons" && i + 1 < args.size()) opts.lexicon_dir = args[++i];
 		else if (args[i] == "--map-out" && i + 1 < args.size()) opts.map_output_path = args[++i];
+		else if (args[i] == "--pin-map" && i + 1 < args.size()) opts.pin_map_path = args[++i];
+		else if (args[i] == "--slice-plan" && i + 1 < args.size()) opts.slice_plan_path = args[++i];
 		else if (args[i] == "--platform" && i + 1 < args.size()) opts.platform = args[++i];
 		else if (args[i] == "--release-seq" && i + 1 < args.size()) opts.release_seq = std::stoull(args[++i]);
 		else if (args[i] == "--build-id" && i + 1 < args.size()) opts.build_id_override = args[++i];

@@ -1,11 +1,12 @@
+@tool
 class_name AppEnvConfig
-extends Resource
+extends EnvPreset
 
-## 运维部署环境档案配置资源。
+## 运维部署环境预设配置资源。
 ##
-## 定位：承载随 LOCAL、DEV、STAGING、PROD 四档位变化的日志、多域名网络端点、鉴权、存档加密与热更策略。
-## 核心流程：由 EnvBootStep 按 App.env.get_tier() 加载并下发至各框架门面，供协议层按命名域解析目标主机。
-## 依赖边界：归属 src/app/boot/types，仅依赖 LogLevel 与 PatchConfig，严禁硬编码明文加密口令或业务路径。
+## 定位：继承 EnvPreset，承载各环境预设下的日志级别、多域名网络端点、鉴权、存档加密与热更策略。
+## 核心流程：登记于 EnvRegistry 快捷切换资源中，由 EnvBootStep 读取当前激活预设并下发至各框架门面。
+## 依赖边界：归属 src/app/boot/types，仅依赖 EnvPreset、LogLevel 与 PatchConfig，严禁硬编码明文加密口令或业务路径。
 
 #region Constants
 ## 默认主 API 网关服务标识。

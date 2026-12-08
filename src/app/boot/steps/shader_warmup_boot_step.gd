@@ -3,7 +3,7 @@ extends BaseBootStep
 
 ## 启动期公共常驻着色器分帧预热步骤。
 ##
-## 定位：依据 BootConfig.boot_shader_config 注册并激活 BaseShaderSystem.SCOPE_BOOT 作用域，消除首屏着色器卡顿。
+## 定位：依据 BootConfig.boot_shader_config 注册并激活 ShaderSystem.SCOPE_BOOT 作用域，消除首屏着色器卡顿。
 ## 核心流程：校验有效预热路径 -> register_scope -> acquire_scope 分帧烘烤，无配置时零开销短路。
 ## 依赖边界：归属 src/app/boot/steps，声明为非关键步骤，预热失败仅告警降级不阻断进场。
 
@@ -31,8 +31,8 @@ func execute_async(ctx: BootContext) -> Result:
 	var shader_cfg: ShaderWarmupConfig = ctx.boot_config.boot_shader_config
 	if shader_cfg.get_valid_paths().is_empty():
 		return Result.ok()
-	var reg_res: Result = App.shader.register_scope(BaseShaderSystem.SCOPE_BOOT, shader_cfg)
+	var reg_res: Result = App.shader.register_scope(ShaderSystem.SCOPE_BOOT, shader_cfg)
 	if reg_res.is_err():
 		return reg_res
-	return await App.shader.acquire_scope(BaseShaderSystem.SCOPE_BOOT, Callable(), ctx.cancel_token)
+	return await App.shader.acquire_scope(ShaderSystem.SCOPE_BOOT, Callable(), ctx.cancel_token)
 #endregion

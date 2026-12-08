@@ -1,9 +1,11 @@
 @tool
 extends VBoxContainer
 
-## Mermaid Godot 顶部主视口大画布工作台薄协调器（Workbench Thin Coordinator）。[br]
+## FlowGraph 底部停靠栏可视化工作台协调器。
 ##
-## 编排顶栏控件、资源直编（打开/保存/热重载 `.tres`）、源码双向同步与子图面包屑；职责委派至 [`WorkbenchMutationController`](workbench_mutation_controller.gd)、[`WorkbenchDebugSessionController`](workbench_debug_session_controller.gd)、[`WorkbenchNavScrubberBar`](workbench_nav_scrubber_bar.gd)、[`WorkbenchDpiScaler`](workbench_dpi_scaler.gd) 与 [`WorkbenchChromeController`](workbench_chrome_controller.gd)。
+## 定位：编排顶栏控件、图蓝图资源直编、源码双向同步、子图面包屑与实时调试会话。
+## 核心流程：委派编辑动作至 WorkbenchMutationController -> 委派调试会话至 WorkbenchDebugSessionController -> 同步画布与检视面板。
+## 依赖边界：归属 addons/flow_graph/editor/ui/workbench，由底部面板宿主或独立浮动窗口承载。
 
 const MermaidGraphModel = preload(FlowGraphContracts.SCRIPT_GRAPH_MODEL)
 const MermaidSessionStore = preload(FlowGraphContracts.SCRIPT_SESSION_STORE)
@@ -224,7 +226,6 @@ func _notification(what: int) -> void:
 			_refresh_inspector_panel(_graph_canvas.get_selected_node_id() if _graph_canvas != null else "")
 			_refresh_zoom_label()
 	elif (what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN) and is_node_ready():
-		FlowGraphIcons.sync_editor_main_screen_button()
 		_chrome.queue_external_check(false)
 
 func apply_ui_scale_override(scale_val: float) -> void:

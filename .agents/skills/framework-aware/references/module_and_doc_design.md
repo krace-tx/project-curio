@@ -26,9 +26,9 @@ src/framework/<domain>/<module>/
 | :--- | :--- | :--- |
 | [`core/result/`](../../../../src/framework/core/result/_doc_result.md) | 错误值与结果单子 | `Result`、`FrameworkError` |
 | [`core/logging/`](../../../../src/framework/core/logging/_doc_logging.md) | 日志抽象契约、分级与降级输出 | `BaseFrameworkLogger`、`LogLevel`、`RawLog` |
-| [`core/lifecycle/`](../../../../src/framework/core/lifecycle/_doc_lifecycle.md) | 节点树生命周期、协程作用域、预热租约与失焦裁决 | `TaskScope`、`NodeTree`、`BaseScopeWarmer`、`FocusPausePolicy` |
+| [`core/lifecycle/`](../../../../src/framework/core/lifecycle/_doc_lifecycle.md) | 节点树生命周期、协程作用域与失焦裁决 | `TaskScope`、`NodeTree`、`FocusPausePolicy` |
 | [`core/async/`](../../../../src/framework/core/async/_doc_async.md) | 协作式取消令牌与单定时器冷却调度 | `CancellationToken`、`CooldownScheduler` |
-| [`core/codec/`](../../../../src/framework/core/codec/_doc_codec.md) | 内存参数契约、反射模具与 ZSTD 字节帧压缩 | `BaseParams`、`ResourceCodec`、`ScriptSchemaRegistry`、`VariantCodec`、`ZstdCodec` |
+| [`core/codec/`](../../../../src/framework/core/codec/_doc_codec.md) | 内存参数契约、反射模具、图像字节流与 ZSTD 帧压缩 | `BaseParams`、`ResourceCodec`、`ScriptSchemaRegistry`、`VariantCodec`、`ImageCodec`、`ZstdCodec` |
 | [`core/memory/`](../../../../src/framework/core/memory/_doc_memory.md) | 字节预算缓存容器与常数级内存体积估算 | `BudgetCache`、`MemoryMeter` |
 | [`core/crypto/`](../../../../src/framework/core/crypto/_doc_crypto.md) | 纯内存摘要签名、认证加密信封与随机 UUID | `CryptoDigest`、`CryptoCipher`、`Uuid` |
 | [`core/math/`](../../../../src/framework/core/math/_doc_math.md) | 零开方空间几何、双向网格拓扑与跨画布投影 | `SpatialMath` |

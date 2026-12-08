@@ -35,6 +35,12 @@ const OPT_CDN_MIRROR: String = "shield/cdn_mirror"
 ## 定向分包切片模块白名单配置键名，逗号分隔模块 ID，留空时切出全部分包。
 const OPT_ONLY_MODULES: String = "shield/only_modules"
 
+## 寻址插件编译产出的分包切片计划文件相对路径配置键名。
+const OPT_SLICE_PLAN_FILE: String = "shield/slice_plan_file"
+
+## 历史版本符号映射锚定文件相对路径配置键名。
+const OPT_PIN_MAP_FILE: String = "shield/pin_map_file"
+
 ## 默认离线主密钥相对路径。
 const DEFAULT_KEY_REL: String = "build/master.skey"
 
@@ -47,6 +53,9 @@ const DEFAULT_MAP_REL: String = "build/shield.map"
 ## 默认分包切片输出目录相对路径。
 const DEFAULT_SLICE_DIR_REL: String = "build/patch_release"
 
+## 默认分包切片计划相对路径。
+const DEFAULT_SLICE_PLAN_REL: String = "addressables/slice_plan.json"
+
 ## 全部导出配置项的悬浮说明文案表，供导出面板检查器渲染中文提示。
 const OPTION_DESCRIPTIONS: Dictionary = {
 	OPT_ENABLE: "启用 Shield 加密与签名替换流水线；关闭后仅执行引擎原始导出。",
@@ -58,6 +67,8 @@ const OPTION_DESCRIPTIONS: Dictionary = {
 	OPT_SLICE_OUTPUT_DIR: "分包切片与签名清单产物输出目录，可直接托管至 CDN 或本地测试服。",
 	OPT_CDN_MIRROR: "写入 manifest.json 的可选主镜像基础地址，留空时由客户端清单地址兜底。",
 	OPT_ONLY_MODULES: "逗号分隔的定向切片模块白名单，留空时切出全部模块分包。",
+	OPT_SLICE_PLAN_FILE: "寻址分包插件生成的切片计划 JSON 路径，存在时优先驱动分包切片。",
+	OPT_PIN_MAP_FILE: "首包归档的历史 shield.map 路径，热更时用于锚定已发布符号名防漂移。",
 }
 
 #endregion
@@ -141,6 +152,20 @@ static func build_option_list() -> Array[Dictionary]:
 		{
 			"option": {
 				"name": OPT_ONLY_MODULES,
+				"type": TYPE_STRING,
+			},
+			"default_value": "",
+		},
+		{
+			"option": {
+				"name": OPT_SLICE_PLAN_FILE,
+				"type": TYPE_STRING,
+			},
+			"default_value": DEFAULT_SLICE_PLAN_REL,
+		},
+		{
+			"option": {
+				"name": OPT_PIN_MAP_FILE,
 				"type": TYPE_STRING,
 			},
 			"default_value": "",

@@ -1,19 +1,16 @@
 class_name SceneRouter
-extends BaseSceneRouter
+extends Node
 
-## 顶层场景路由与 6 阶段转场调度门面实现 (Scene Router Facade)。[br]
+## 顶层场景路由与多阶段无黑幕切场公开门面服务。
 ##
-## [b]核心职责与设计哲学：[/b][br]
-## 1. [b]极简门面与强兼容 API[/b]：对外统一暴露 [method replace] / [method push] / [method pop] / [method bind] / [method preload_scene]；[br]
-## 2. [b]无死锁重入安全队列（Reentrant-Safe Signal Queue）[/b]：基于信号票据实现零轮询串行消费，支持在生命周期钩子内安全发起嵌套重定向；[br]
-## 3. [b]可取消尾帧窗口托管（Stage 6 Post-Nav Scope）[/b]：转场结束后异步驱动新场景 [method BaseScene._on_settled] 与增量内存修剪；
-##    一旦新导航请求入队立即取消上一轮尾帧任务，绝不与下一轮转场动画争抢主线程；[br]
-## 4. [b]显式依赖注入[/b]：底层资产加载与日志均通过构造注入解耦，零隐式全局依赖。
+## 定位：归属 framework/content/scene，对外统一提供 replace、push、pop、bind 与 preload_scene 场景栈导航与过渡调度。
+## 核心流程：信号票据队列串行化重入请求 -> 委托 ScenePipeline 执行按序预载或截屏先卸后载 -> 转场落定后驱动尾帧修剪作用域。
+## 依赖边界：仅依赖 BaseScene、BaseSceneLoadingOverlay、SceneNavOptions、SceneTransitionType、SceneTransitionContext、ScenePipeline、SceneStack、SceneTransition、SceneAssetCoordinator、SceneOverlayDriver、BaseAssetSystem、BaseFrameworkLogger、TaskScope 与 Result。
 
 #region Module Dependency Manifest
 const MODULE_ID: StringName = &"scene"
 const REQUIRED_MODULES: Array[StringName] = [&"asset"]
-const OPTIONAL_MODULES: Array[StringName] = [&"shader", &"logger"]
+const OPTIONAL_MODULES: Array[StringName] = [&"logger"]
 #endregion
 
 #region Inner Ticket Type
@@ -53,7 +50,6 @@ class _NavTicket extends RefCounted:
 
 #region Private State
 var _asset_system: BaseAssetSystem
-var _scope_warmer: BaseScopeWarmer
 var _logger: BaseFrameworkLogger
 
 var _assets: SceneAssetCoordinator
@@ -72,13 +68,11 @@ var _pending: Array[_NavTicket] = []
 #region Lifecycle
 func _init(
 	asset_system: BaseAssetSystem = null,
-	logger: BaseFrameworkLogger = null,
-	scope_warmer: BaseScopeWarmer = null
+	logger: BaseFrameworkLogger = null
 ) -> void:
 	_asset_system = asset_system
-	_scope_warmer = scope_warmer
 	_logger = logger
-	_assets = SceneAssetCoordinator.new(_asset_system, _scope_warmer)
+	_assets = SceneAssetCoordinator.new(_asset_system)
 	_transition = SceneTransition.new(self)
 	_overlay_driver = SceneOverlayDriver.new(self, _assets)
 	_stack = SceneStack.new(self)

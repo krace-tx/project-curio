@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnvRegistry" format=3]
+
+[ext_resource type="Script" path="res://src/framework/platform/env/types/env_registry.gd" id="1_reg"]
+[ext_resource type="Script" path="res://src/framework/platform/env/types/env_preset.gd" id="2_preset"]
+[ext_resource type="Resource" path="res://src/app/boot/configs/env_local.tres" id="3_local"]
+[ext_resource type="Resource" path="res://src/app/boot/configs/env_dev.tres" id="4_dev"]
+[ext_resource type="Resource" path="res://src/app/boot/configs/env_staging.tres" id="5_staging"]
+[ext_resource type="Resource" path="res://src/app/boot/configs/env_prod.tres" id="6_prod"]
+
+[resource]
+script = ExtResource("1_reg")
+active_id = &"local"
+release_id = &"prod"
+presets = Array[ExtResource("2_preset")]([ExtResource("3_local"), ExtResource("4_dev"), ExtResource("5_staging"), ExtResource("6_prod")])

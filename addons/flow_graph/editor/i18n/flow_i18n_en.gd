@@ -55,7 +55,7 @@ const TABLE: Dictionary = {
 	&"dock.export_empty_err": "Canvas is empty; create nodes or enter source before exporting",
 
 	# Window menu & floating host
-	&"window.dock_back": "Dock to Main Screen",
+	&"window.dock_back": "Dock to Bottom Panel",
 	&"window.pop_out": "Float in Standalone Window",
 	&"window.float_topmost": "Floating Window Always on Top",
 	&"window.standalone_game": "Standalone Game Window",
@@ -66,8 +66,8 @@ const TABLE: Dictionary = {
 	&"float.win_title": "FlowGraph — Workbench",
 	&"float.card_title": "Workbench is open in a floating window",
 	&"float.card_sub": "Move the floating window to a secondary monitor for side-by-side live debugging",
-	&"float.btn_focus": "Focus Window",
-	&"float.btn_dock": "Dock to Main Screen",
+	&"float.btn_focus": "Focus",
+	&"float.btn_dock": "Dock Back",
 
 	# Breadcrumb & 60-frame scrubber bar
 	&"nav.back": "← Back",

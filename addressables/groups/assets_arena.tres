@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AddressableGroup" format=3 uid="uid://vno3qlnu0rqt"]
+
+[ext_resource type="Script" uid="uid://drtgb0reenf03" path="res://addons/addressables/schema/addressable_entry.gd" id="1_fh270"]
+[ext_resource type="Script" uid="uid://dxdk803kdwohd" path="res://addons/addressables/schema/addressable_group.gd" id="2_gqw5j"]
+
+[sub_resource type="Resource" id="Resource_fh270"]
+script = ExtResource("1_fh270")
+address_key = "arena"
+target_path = "res://src/test/wuwa_boss_pvp/assets/arena/"
+is_folder = true
+labels = PackedStringArray()
+
+[resource]
+script = ExtResource("2_gqw5j")
+group_id = "assets_arena"
+dependencies = PackedStringArray()
+default_labels = PackedStringArray("arena")
+entries = Array[ExtResource("1_fh270")]([SubResource("Resource_fh270")])

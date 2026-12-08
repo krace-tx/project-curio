@@ -1,11 +1,11 @@
 class_name SceneAssetCoordinator
 extends RefCounted
 
-## 场景资产预载、栈级引用计数 Pin 租约与错峰内存修剪执行器（私有实现）。[br]
+## 场景资产预载、栈级引用计数 Pin 租约与错峰内存修剪执行器。[br]
 ##
 ## [b]核心职责：[/b][br]
 ## 1. [b]栈感知引用计数租约[/b]：多栈层共享同一资源时按引用计数维护 [method BaseAssetSystem.pin]，仅当全部持有栈帧销毁后才 [code]unpin[/code]；[br]
-## 2. [b]四段资产加载桥接[/b]：封装主场景 [PackedScene] 加载、动态资产批量预载与 [BaseScopeWarmer] 作用域预热；[br]
+## 2. [b]资产加载桥接[/b]：封装主场景 [PackedScene] 加载与动态资产批量预载；[br]
 ## 3. [b]错峰内存执行[/b]：严格在净底图遮蔽期或转场彻底落定 1 帧后的可取消空闲窗口执行缓存回收。
 
 #region Error Codes & State
@@ -13,23 +13,17 @@ const ERR_NOT_FOUND: String = "Scene.NotFound"
 const ERR_INVALID_SCENE: String = "Scene.InvalidScene"
 
 var _asset_service: BaseAssetSystem = null
-var _scope_warmer: BaseScopeWarmer = null
-var _pin_ref_counts: Dictionary = {} ## String (path) -> int (count)
+var _pin_ref_counts: Dictionary = {} ## String -> int
 #endregion
 
 
 #region Lifecycle & Configuration
-func _init(asset_service: BaseAssetSystem = null, scope_warmer: BaseScopeWarmer = null) -> void:
+func _init(asset_service: BaseAssetSystem = null) -> void:
 	_asset_service = asset_service
-	_scope_warmer = scope_warmer
 
 
 func set_asset_service(asset_service: BaseAssetSystem) -> void:
 	_asset_service = asset_service
-
-
-func set_scope_warmer(scope_warmer: BaseScopeWarmer) -> void:
-	_scope_warmer = scope_warmer
 
 
 func dispose() -> void:
@@ -102,55 +96,6 @@ func preload_dependencies(paths: Array[String], on_progress: Callable = Callable
 		if on_progress.is_valid():
 			on_progress.call(float(i + 1) / float(total))
 	return Result.ok(loaded_map)
-
-
-## 通过 [BaseScopeWarmer] 激活场景声明的模块作用域与临时预热清单，返回租约字典。
-func acquire_shader_scopes(
-	scene_path: String,
-	scope_ids: Array[StringName],
-	ad_hoc_paths: Array[String],
-	on_progress: Callable = Callable()
-) -> Result:
-	if _scope_warmer == null:
-		if on_progress.is_valid():
-			on_progress.call(1.0)
-		return Result.ok({"scopes": [] as Array[StringName], "temp_scope": &""})
-
-	var target_scopes: Array[StringName] = []
-	for sid: StringName in scope_ids:
-		if not sid.is_empty() and not target_scopes.has(sid):
-			target_scopes.append(sid)
-
-	var temp_scope: StringName = &""
-	if not ad_hoc_paths.is_empty():
-		temp_scope = BaseScopeWarmer.scene_scope_id(scene_path)
-		var reg_res: Result = _scope_warmer.register_paths(temp_scope, ad_hoc_paths)
-		if reg_res.is_err():
-			return reg_res
-		if not target_scopes.has(temp_scope):
-			target_scopes.append(temp_scope)
-
-	if target_scopes.is_empty():
-		if on_progress.is_valid():
-			on_progress.call(1.0)
-		return Result.ok({"scopes": [] as Array[StringName], "temp_scope": &""})
-
-	var acq_res: Result = await _scope_warmer.acquire_scopes(target_scopes, on_progress)
-	if acq_res.is_err():
-		if not temp_scope.is_empty() and not _scope_warmer.is_scope_active(temp_scope):
-			_scope_warmer.unregister_scope(temp_scope)
-		return acq_res
-	return Result.ok({"scopes": target_scopes, "temp_scope": temp_scope})
-
-
-## 释放退栈场景持有的预热作用域租约，并在临时场景作用域无活跃持有者时注销其定义。
-func release_shader_scopes(leased_scopes: Array[StringName], temp_scope: StringName = &"") -> void:
-	if _scope_warmer == null:
-		return
-	if not leased_scopes.is_empty():
-		_scope_warmer.release_scopes(leased_scopes)
-	if not temp_scope.is_empty() and not _scope_warmer.is_scope_active(temp_scope):
-		_scope_warmer.unregister_scope(temp_scope)
 #endregion
 
 
@@ -200,15 +145,15 @@ func get_pin_ref_count(path: String) -> int:
 
 
 #region Tiered Memory Reclamation Execution
-## 在净底图遮蔽且旧场景刚销毁后执行遮蔽期深度清理（仅 [constant SceneMemoryPolicy.PURGE_UNDER_SHIELD] 生效）。
+## 在净底图遮蔽且旧场景刚销毁后执行遮蔽期深度清理。
 func apply_under_shield_policy(policy: int) -> void:
-	if policy == SceneMemoryPolicy.PURGE_UNDER_SHIELD and _asset_service != null:
+	if policy == SceneNavOptions.MemoryPolicy.PURGE_UNDER_SHIELD and _asset_service != null:
 		_asset_service.purge_unpinned()
 
 
-## 在转场动画完全结束、退让 1 帧确保揭幕帧提交 GPU 后，在可取消窗口内执行增量水位修剪。
+## 在转场动画完全结束并退让一帧后，在可取消窗口内执行增量水位修剪。
 func apply_post_transition_policy(host_node: Node, policy: int, token: CancellationToken) -> void:
-	if policy != SceneMemoryPolicy.TRIM_AFTER_TRANSITION or _asset_service == null:
+	if policy != SceneNavOptions.MemoryPolicy.TRIM_AFTER_TRANSITION or _asset_service == null:
 		return
 	if token != null and token.is_cancelled():
 		return

@@ -193,10 +193,31 @@ public:
 		return Variant();
 	}
 
-	/// 受控挂载外部热更归档，强制执行严格验签、防回滚序列号与代码覆盖白名单检查
+	/// 受控挂载或解挂外部归档，支持 @pack:: 独立分包水位挂载与 @unmount:: 纯资源包运行期解挂
 	static bool mount_patch(const String &p_patch_path) {
 		if (!s_pack_source) {
 			return false;
+		}
+		if (p_patch_path.begins_with("@unmount::")) {
+			String target = p_patch_path.trim_prefix("@unmount::");
+			if (target.begins_with("res://") || target.begins_with("user://")) {
+				target = ProjectSettings::get_singleton()->globalize_path(target);
+			}
+			CharString utf8 = target.utf8();
+			return s_pack_source->get_registry().unmount_archive(utf8.get_data());
+		}
+		if (p_patch_path.begins_with("@pack::")) {
+			String rest = p_patch_path.trim_prefix("@pack::");
+			int sep = rest.find("::");
+			if (sep > 0) {
+				String pack_id = rest.substr(0, sep);
+				String raw_path = rest.substr(sep + 2);
+				String global_path = ProjectSettings::get_singleton()->globalize_path(raw_path);
+				CharString id_utf8 = pack_id.utf8();
+				CharString path_utf8 = global_path.utf8();
+				return s_pack_source->get_registry().mount_pack_archive(
+							   id_utf8.get_data(), path_utf8.get_data(), false) == vfs::ShieldMountStatus::OK;
+			}
 		}
 		String global_path = ProjectSettings::get_singleton()->globalize_path(p_patch_path);
 		CharString utf8 = global_path.utf8();
