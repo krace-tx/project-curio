@@ -1,8 +1,4 @@
-# Skill Wiki · 2D 响应式布局与极简设计系统规范 (UI Layout & Design System)
-
-> 📖 **Wiki 定位**：消除 Godot 4 `Control` 布局常见的锚点失效、`0x0` 塌陷、文字截断与廉价高饱和配色问题，建立优雅克制的现代游戏 UI 视觉标准。
-
----
+# 2D 响应式布局与极简设计系统规范
 
 ## 1. Godot 4 `Control` 布局黄金法则
 

@@ -1,8 +1,4 @@
-# Skill Wiki · 专业 3D 人物建模、分件遮挡剔除与骨骼蒙皮管线 (`character_modeling_and_rigging`)
-
-> 📖 **定位**：定义工业级 3D 角色从 **A-Pose 素体基准 ➔ 解剖/服饰分层建模 ➔ 遮挡面剔除防穿模 ➔ 权重传递与 4 骨骼收敛 ➔ Blender 5.x Slotted Action NLA 动作压栈** 的全流程标准，兼容 DCC 手工精雕与 `bpy` 自动化管线。
-
----
+# 专业 3D 人物建模、分件遮挡剔除与骨骼蒙皮管线
 
 ## 一、 角色空间基准与三层装配式架构
 
@@ -62,7 +58,6 @@
 ```python
 import bpy
 
-
 def transfer_weights_from_body_to_garment(
     body_obj: bpy.types.Object,
     garment_obj: bpy.types.Object,
@@ -87,7 +82,6 @@ def transfer_weights_from_body_to_garment(
     if arm_mod is None:
         arm_mod = garment_obj.modifiers.new(name="Armature", type='ARMATURE')
     arm_mod.object = arm_obj
-
 
 def enforce_game_skin_weight_budget(
     mesh_obj: bpy.types.Object,
@@ -135,7 +129,6 @@ Blender 5.0+ 将动作系统全面升级为 **Slotted Actions（槽位分层动�
 
 ```python
 import bpy
-
 
 def push_action_to_nla_track(
     arm_obj: bpy.types.Object,

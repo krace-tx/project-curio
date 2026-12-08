@@ -182,7 +182,7 @@ def _is_doc_required_public_script(rel_path: str) -> bool:
         or "/types/" in rel_path
         or "/domain/commands/" in rel_path
         or "/domain/queries/" in rel_path
-        or rel_path.startswith("src/shared/")
+        or "/api/" in rel_path
     )
 
 
@@ -303,7 +303,7 @@ def _audit_gd_file(fp: Path, rel_path: str, findings: list[Finding]) -> FileMetr
 
     is_shell = fname.endswith(("_screen.gd", "_stage.gd", "_actor.gd")) or fname == "bootstrap_scene.gd"
     line_limit = 140 if is_shell else 220
-    if rel_path.startswith(("src/shared/", "src/features/", "src/app/")) and fm.effective_lines > line_limit:
+    if rel_path.startswith(("src/features/", "src/app/")) and fm.effective_lines > line_limit:
         findings.append(
             Finding(
                 severity="P0" if is_shell else "P1",

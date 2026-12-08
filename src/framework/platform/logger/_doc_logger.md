@@ -17,7 +17,7 @@ src/framework/platform/logger/
 ## 一、 核心工程设计机制
 
 1. **环境感知阈值与显式依赖注入 (`MODULE_ID = &"logger"`)**：
-   - 声明 `OPTIONAL_MODULES = [&"env"]`，在 `FrameworkRuntime` 启动阶段紧随 `RuntimeEnvironment` 之后构造并注入 `BaseRuntimeEnvironment`。
+   - 声明 `OPTIONAL_MODULES = [&"env"]`，在 `FrameworkRuntime` 启动阶段紧随 `RuntimeEnvironment` 之后构造并注入 `RuntimeEnvironment`。
    - **自动分级策略**：生产环境（`env.is_prod() == true`）自动将 `min_level` 设为 `LogLevel.WARN`，屏蔽高频 `DEBUG / INFO` 日志开销；本地开发与测试环境默认设为 `LogLevel.DEBUG`。
 2. **四级日志体系与双通道调试联动 (`LogLevel`)**：
    - `LogLevel.DEBUG (0)`：亮蓝 `#3B82F6`，开发期高频调试细节；

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""5-layer & pack.json symbol firewall, module class prefix, anti-God-class budget, and living doc gates (R17 ~ R20)."""
+"""3+1 & Addressables slice_plan.json symbol firewall, module class prefix, anti-God-class budget, and living doc gates (R17 ~ R20)."""
 
 from __future__ import annotations
 
@@ -197,7 +197,7 @@ def _is_allowed_framework_ref(src_fw_rel: str, tgt_fw_rel: str) -> Tuple[bool, s
 
 
 def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
-    """R17: Enforce framework 6-domain DAG, 3+1 and pack.json symbol/path firewall, and folder purity."""
+    """R17: Enforce framework 6-domain DAG, 3+1 and Addressables slice_plan.json symbol/path firewall, and folder purity."""
     res = RuleResult(
         rule_id="R17",
         title="Framework 6-Domain & 3+1 Symbol Firewall",
@@ -570,7 +570,7 @@ def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
                     )
 
     kw_matrix = ctx.root / ".agents" / "skills" / "framework-aware" / "references" / "keyword_matrix.md"
-    re_repo_path = re.compile(r"`((?:src|addons|docs|art|\.agents)/[A-Za-z0-9_./\-]+)`")
+    re_repo_path = re.compile(r"`((?:src|addons|addressables|docs|art|\.agents)/[A-Za-z0-9_./\-]+)`")
     checked_matrix_paths = 0
     if kw_matrix.is_file():
         for ln, line in enumerate(kw_matrix.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
@@ -593,7 +593,7 @@ def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
         )
 
     res.pass_summary = (
-        f"Living _doc_*.md & link integrity ({len(required_docs)} docs, {checked_scene_consts} ScenePaths, "
+        f"Living _doc_*.md & link integrity ({len(required_docs)} docs, {checked_scene_consts} Addressables entries, "
         f"{checked_links} links, {checked_matrix_paths} matrix paths verified)"
     )
     return res

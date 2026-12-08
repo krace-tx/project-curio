@@ -43,7 +43,7 @@
 
 ### 使用规则
 
-1. 业务模块通过 `App.display.get_layer(BaseDisplaySystem.Layer.POPUP)` 等枚举挂载，禁止 `CanvasLayer.new()` 后自定数值。
+1. 业务模块通过 `App.display.get_layer(DisplaySystem.Layer.POPUP)` 等枚举挂载，禁止 `CanvasLayer.new()` 后自定数值。
 2. 场景内自建 `CanvasLayer` 只允许使用 `-10` 及以下或 `1 ~ 9`，并以 `Canvas` 或 `Hud` 为后缀命名，如 `ForegroundCanvas`、`BattleHud`。
 3. 新增全局层必须先修改本表与框架枚举，层值之间保留间隔以便插入。
 

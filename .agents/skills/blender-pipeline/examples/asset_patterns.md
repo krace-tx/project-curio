@@ -1,8 +1,4 @@
-# Skill Wiki · Blender 3D 资产工程与角色构建正反范式库 (`asset_patterns`)
-
-> 📖 **定位**：浓缩工业级 Blender 角色与道具生产中最常踩的 **6 大工程反模式（❌ Anti-Pattern）** 与 **标准黄金范式（✅ Golden Pattern）** 对照，编码或排查资产异常时直接查阅。
-
----
+# Blender 3D 资产工程与角色构建正反范式库
 
 ## 范例 1：角色蒙皮层级与被遮挡素体管理
 
@@ -115,7 +111,7 @@ enforce_game_skin_weight_budget(msh_coat, arm_obj, max_influences=4)
 
 ### ❌ 典型反模式
 ```python
-# 错误 1：访问 mat.use_nodes 在 Blender 5.2 LTS 抛 DeprecationWarning（6.0 移除）
+# 错误 1：访问 mat.use_nodes 在 Blender 5.2 LTS 抛 DeprecationWarning
 if not mat.use_nodes:
     mat.use_nodes = True
 

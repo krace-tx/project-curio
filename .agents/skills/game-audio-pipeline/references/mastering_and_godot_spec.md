@@ -31,14 +31,14 @@
 
 ## 三、项目目录与分包落位规范
 
-严格对齐五层垂直切片与 `pack.json` 热更边界：
+严格对齐 `src/assets/` 统一资产池与 `Addressables` 分包热更边界：
 
 ```text
 src/assets/common/audio/                   # 公共层：全局 BGM、开屏标识与通用 UI 音效，文件须以 bgm_common_ / sfx_common_ 开头
 ├── bgm/
 └── sfx/
 
-src/assets/<bundle>/audio/                # 专题/分包层：随对应 pack.json 打入独立 .spck 热更包
+src/assets/<bundle>/audio/                # 专题/分包层：由 res://addressables/groups/ 编排打入独立 .spck 热更包
 ├── bgm/
 └── sfx/
 

@@ -1,43 +1,19 @@
-# Skill Wiki · Godot MCP 场景构建工作流与指令全集 (Godot MCP Workflow)
+# Godot MCP 场景构建工作流与指令集
 
-> 📖 **Wiki 定位**：规范如何通过工程内置的 [`addons/godot_mcp`](../../../../addons/godot_mcp/mcp_server.gd) 插件（`ws://127.0.0.1:9080`）及 [`mcp_scene_cli.py`](../scripts/mcp_scene_cli.py) 稳定、可逆、零损坏地创建和编辑 `.tscn` 场景文件。
+## 1. 连接探测与调用方式
 
----
+- **MCP 工具直调**：已挂载 `GodotMCP` 时直接调用 `create_scene`、`instantiate_scene`、`set_theme_override`、`save_scene` 等工具。
+- **内置 CLI 直连 `ws://127.0.0.1:9080`**：
 
-## 1. 为什么必须走 Godot MCP 编辑 `.tscn`？
-
-Godot 4 的 `.tscn` 格式包含强耦合的头信息与内部状态：
-- `[ext_resource type="PackedScene" uid="uid://..." path="res://..." id="1_xxx"]`
-- `[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xxx"]`
-- 容器子节点特有的 `layout_mode = 2`、根节点锚点 `anchors_preset = 15`、场景唯一名 `unique_name_in_owner = true` 以及 `owner` 归属链。
-
-LLM 直接用文本工具拼改 `.tscn` 极易造成 **ID 引用悬空、锚点与 `layout_mode` 冲突导致编辑器打不开场景、或节点因缺失 `owner` 在保存时蒸发**。  
-通过 **`addons/godot_mcp`** 操作场景树，所有增删改均在引擎内存中经由 `EditorInterface` + `EditorUndoRedoManager` 执行，并最终由引擎 C++ `PackedScene.pack()` + `ResourceSaver.save()` 落盘，**从根源上保证 100% 序列化稳定性且支持编辑器 `Ctrl+Z` 撤销**。
-
----
-
-## 2. 连接探测与双调用方式
-
-### 方式 A：IDE 已挂载 `GodotMCP` 工具时
-直接调用 MCP 工具（如 `create_scene`、`instantiate_scene`、`set_theme_override`、`save_scene`）。
-
-### 方式 B：通过内置零依赖 CLI 直连 `ws://127.0.0.1:9080`
-无论 IDE 是否挂载 stdio MCP，只要 Godot 编辑器处于打开状态，均可使用 [`mcp_scene_cli.py`](../scripts/mcp_scene_cli.py) 直接发送 JSON-RPC 2.0 指令：
-
-```powershell
-# 1. 探测 Godot Editor MCP 在线状态与当前打开的场景
-python .agents/skills/godot-scene-pipeline/scripts/mcp_scene_cli.py status
-
-# 2. 查看当前已注册的全部 RPC 指令契约
-python .agents/skills/godot-scene-pipeline/scripts/mcp_scene_cli.py discover
-
-# 3. 修改 addons/godot_mcp 插件脚本后热重载插件
-python .agents/skills/godot-scene-pipeline/scripts/mcp_scene_cli.py reload-plugin
+```bash
+python3 .agents/skills/godot-scene-pipeline/scripts/mcp_scene_cli.py status
+python3 .agents/skills/godot-scene-pipeline/scripts/mcp_scene_cli.py discover
+python3 .agents/skills/godot-scene-pipeline/scripts/mcp_scene_cli.py reload-plugin
 ```
 
 ---
 
-## 3. 核心场景编排指令速查表
+## 2. 核心场景编排指令速查表
 
 | 领域 | RPC 方法名（MCP Tool 别名） | 关键参数 | 用途说明 |
 | :--- | :--- | :--- | :--- |

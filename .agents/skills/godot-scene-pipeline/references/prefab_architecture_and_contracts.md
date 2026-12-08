@@ -1,8 +1,4 @@
-# Skill Wiki · 声明式预制体分层与脚本解耦契约 (Prefab Architecture & Contracts)
-
-> 📖 **Wiki 定位**：规范 Godot 场景如何拆分为高内聚、可复用的声明式 `.tscn` 预制体单元，以及 `.tscn` 与 GDScript 之间的通信与依赖注入边界。
-
----
+# 声明式预制体分层与脚本解耦契约
 
 ## 1. 根入口 + `views/` 预制体单元封装铁律
 
@@ -22,8 +18,8 @@ src/features/<mod>/ui/
         └── <mod>_<atom>_card.gd
 ```
 
-- **跨模块原语升级**：若某纯视觉/空间原语组件被 **≥ 2 个模块** 共同使用且零业务耦合，上提至 `src/shared/components/ui/` 或 `src/shared/components/world/`。
-- **路由与组件路径规范**：路由级 `BaseScene` / `BaseDialog` 与同名 `.gd` 同目录配对，通过 `BaseScene.resolve_scene_path` 或 `module.json` 的 `entry_scene` 路由；可复用 `.tscn` 组件在自身脚本声明 `const SCENE_PATH: String` 常量管理。
+- **跨模块原语升级**：若某纯视觉组件被 **≥ 2 个模块** 共同使用且零业务耦合，宿主级 UI 原语上提至 `src/app/ui/`，纯玩法基座组件上提至 `src/features/core/`。
+- **路由与组件路径规范**：路由级 `BaseScene` / `BaseDialog` 与同名 `.gd` 同目录配对，通过 `Addressables.resolve_path` 或模块 `api/` 的 `SCENE_PATH` 路由；可复用 `.tscn` 组件在自身脚本声明 `const SCENE_PATH: String` 常量管理。
 
 ---
 

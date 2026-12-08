@@ -4,7 +4,7 @@
 
 | 架构角色 | 文件名后缀 | 类名后缀 / 形态 | 语义约束 |
 | :--- | :--- | :--- | :--- |
-| 框架门面契约 | `base_<mod>_system.gd` | `Base<Mod>System` | 对外唯一抽象门面，零具体实现泄露 |
+| 框架服务门面 | `base_<mod>_*.gd` 或 `<mod>_*.gd` | `Base<Mod>*` / `<Mod>*` | 多方契约使用 `@abstract Base*`，单实现叶节点直出根主类，零 `internal/` 泄露 |
 | 场景主壳 | `*_screen.gd` / `*_stage.gd` | `<Mod>Screen` / `<Mod>Stage` | 薄装配壳，只连接生命周期、流与视图 |
 | 模态弹窗 | `*_dialog.gd` | `<Mod>*Dialog` | 继承 `BaseDialog` |
 | 哑视图 | `*_view.gd` | `<Mod>*View` | 仅做表现与向上发信号 |

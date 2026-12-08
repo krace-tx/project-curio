@@ -33,7 +33,7 @@ flowchart TD
 
 1. **框架层零业务耦合**：`src/framework/` 严禁引用任何 `src/app/`、`src/assets/`、`src/features/` 或 `src/test/` 的脚本、场景或业务资产路径；框架内部遵循 `runtime -> {systems, media, content, device, platform} -> core` 六域单向 DAG。
 2. **宿主与业务五域隔离**：`src/app/` 固定为 `boot / settings / account / session / ui` 五大宿主域，零具体玩法耦合；`src/features/` 二级固定为 `core / lobby / meta / gameplay / content` 五大业务域；跨业务模块仅通过目标模块的 `api/` 目录交互，局内外通过 `app/session/` 开局单与结算单解耦。
-3. **私有实现绝对隔离**：`src/app/`、`src/features/` 与 `src/test/` 只允许面向 `Base*` 门面与 `types/` 编程，严禁引用或实例化框架各子模块 `internal/` 与 `runtime/internal/` 私有类。
+3. **私有实现绝对隔离**：`src/app/`、`src/features/` 与 `src/test/` 只允许面向模块根公开门面与 `types/` 编程，严禁引用或实例化框架各子模块 `internal/` 与 `runtime/internal/` 私有类。
 
 ### 2. Godot 基类选型第一性原理
 
@@ -43,7 +43,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | **`RefCounted`** | 纯逻辑、状态仓、门面 API、规则类与参数契约，离开作用域引用归零即释放 | [`Result`](../src/framework/core/result/result.gd)、[`BaseParams`](../src/framework/core/codec/base_params.gd)、[`TaskScope`](../src/framework/core/lifecycle/task_scope.gd)、`PlayerApi`、`SettingsApi` |
 | **`Node` / `Control` / `Node3D`** | 必须挂载场景树，驱动帧循环、硬件输入或承载渲染与引擎节点 | [`BaseScene`](../src/framework/content/scene/base_scene.gd)、`BaseView`、`BaseDialog`、`BaseTextureButton` |
-| **`Resource`** | 编辑器可视化检视与 `.tres` 磁盘序列化资产 | [`LocaleConfig`](../src/framework/systems/locale/types/locale_config.gd)、`GameEnvConfig`、[`ShaderWarmupConfig`](../src/framework/media/shader/types/shader_warmup_config.gd) |
+| **`Resource`** | 编辑器可视化检视与 `.tres` 磁盘序列化资产 | [`LocaleConfig`](../src/framework/systems/locale/types/locale_config.gd)、[`EnvPreset`](../src/framework/platform/env/types/env_preset.gd)、[`EnvRegistry`](../src/framework/platform/env/types/env_registry.gd)、[`ShaderWarmupConfig`](../src/framework/media/shader/types/shader_warmup_config.gd) |
 | **纯静态内核类** | 无状态纯函数与原语，严禁持有可变静态状态或业务引用 | [`core/result/`](../src/framework/core/result/_doc_result.md)、[`core/crypto/`](../src/framework/core/crypto/_doc_crypto.md)、[`core/codec/`](../src/framework/core/codec/_doc_codec.md)、[`platform/io/`](../src/framework/platform/io/_doc_io.md) |
 
 ---
@@ -82,7 +82,7 @@ flowchart TD
 - **`*State`**：界面与异步流易变活状态，如 `SplashBootState`。
 - **`*Data`**：内嵌于实体或状态的子数据结构，如 `DisplaySettingsData`。
 - **`*Context`**：多步流程工作台，如 `SplashBootContext`。
-- **`*Config`**：静态只读配置，如 `GameEnvConfig`、[`ShaderWarmupConfig`](../src/framework/media/shader/types/shader_warmup_config.gd)。
+- **`*Config` / `*Preset`**：静态只读配置与环境预设，如 [`EnvPreset`](../src/framework/platform/env/types/env_preset.gd)、[`ShaderWarmupConfig`](../src/framework/media/shader/types/shader_warmup_config.gd)。
 - **`*Params`**：跨场景路由或弹窗传参包，如 `SplashEnterParams`、`LoadingTransitionParams`。
 - **`*Api` / `*Events` / `*Rule`**：模块对外无状态门面、事件定义与纯规则计算类。
 
@@ -91,8 +91,8 @@ flowchart TD
 完整资产治理与自由分包结构参见 [`src/assets/_doc_assets.md`](../src/assets/_doc_assets.md)：
 
 - **基础公共资产**：跨模块复用的通用控件贴图、字体、纸张材质与通用 UI 音效集中置于 `src/assets/common/`。
-- **专题与自由分包资产**：各场景、章节或玩法资产置于 `src/assets/<bundle>/<媒介容器>/` 下（可选声明 `pack.json` 实现按需 `.spck` 切片），文件名第 2 段必须与所属资产域目录一致，例如 `src/assets/splash/textures/tex_splash_launch_bg.png`。
-- **分包隔离**：`src/framework/`、`src/app/boot/` 与 `data/` 禁止静态引用 `src/assets/` 媒体资产；声明了 `pack.json` 的分包仅允许引用基础包及声明依赖的可达分包资产。
+- **专题与自由分包资产**：各场景、章节或玩法资产置于 `src/assets/<bundle>/<媒介容器>/` 下，在 [`res://addressables/groups/`](../addressables/_doc_addressables.md) 中集中配置 `.spck` 分包切片，文件名第 2 段必须与所属资产域目录一致，例如 `src/assets/splash/textures/tex_splash_launch_bg.png`。
+- **分包隔离**：`src/framework/`、`src/app/boot/` 与 `data/` 禁止静态引用 `src/assets/` 媒体资产；远端按需分包仅允许引用基础包及 `AddressableGroup.dependencies` 显式声明依赖的可达分包资产。
 
 ### 5. 本地沙盒持久化与缓存规范
 
@@ -190,7 +190,7 @@ func _log_info(msg: String) -> void:
 	if _logger != null:
 		_logger.info("Example", msg)
 	else:
-		FrameworkLogger.print_raw(LogLevel.INFO, "Example", msg)
+		RawLog.write(LogLevel.INFO, "Example", msg)
 #endregion
 ```
 
@@ -256,7 +256,7 @@ func _log_info(msg: String) -> void:
 | :--- | :--- | :--- |
 | **父节点 ➔ 子节点** | **直接调用公开方法或属性** | 持有子节点 `%UniqueName` 或顶层视图引用并直接调用渲染方法 |
 | **子节点 ➔ 父节点** | **发射强类型 `signal`** | 子控件与 `View` 仅向外发射过去分词信号，严禁调用父节点方法或访问存储网络门面 |
-| **跨业务模块** | **目标模块 `api/` 目录 + `EventBus` + `ScenePaths`** | 外部仅允许访问目标模块 `api/` 下的 `*Api`、`*Events`、`*Params`；`api/` 内部仅调度本模块子层，零外部兄弟依赖 |
+| **跨业务模块** | **目标模块 `api/` 目录 + `EventBus` + `Addressables`** | 外部仅允许访问目标模块 `api/` 下的 `*Api`、`*Events`、`*Params`；`api/` 内部仅调度本模块子层，零外部兄弟依赖 |
 
 ### 2. 显式依赖注入与服务定位器
 
@@ -278,7 +278,7 @@ func _log_info(msg: String) -> void:
 ### 场景与通用控件规范
 
 1. **模块入口**：界面入口如 `splash_screen.tscn` + `splash_screen.gd` 与弹窗置于模块根目录；主界面根脚本如 `splash_view.gd` 及预制体置于 `views/`。
-2. **顶层场景根节点**：继承 [`BaseScene`](../src/framework/content/scene/base_scene.gd)，切场统一走 `App.scene.replace` / `push` / `pop` 与 `ScenePaths` 常量。
+2. **顶层场景根节点**：继承 [`BaseScene`](../src/framework/content/scene/base_scene.gd)，切场统一走 `App.scene.replace` / `push` / `pop` 与 `Addressables.resolve_path` 逻辑寻址。
 3. **场景内 UI 根节点**：名称固定 `UI`，按视图边界封装独立渲染逻辑。
 4. **模态弹窗与按钮**：弹窗继承 `BaseDialog` 并经 `DialogManager` 打开；交互按钮使用 `BaseTextureButton`。
 

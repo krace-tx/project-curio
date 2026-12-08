@@ -1,42 +1,30 @@
-# Skill Wiki · 模块架构设计与文档编写蓝图
+# 模块架构设计与文档蓝图
 
-> **Wiki 定位**：新建或重构 `src/framework/` 与业务模块及维护 `_doc_*.md` 时遵循的标准蓝图。
+## 一、Framework 子系统双形态
 
----
+1. **多方契约子系统** `logger / asset / input / net / patch / storage`：根目录放置 `_doc_<mod>.md` 与 `@abstract base_<mod>_*.gd`，实现置于 `internal/`，公开值类型置于 `types/`。
+2. **叶节点服务子系统** `env / clock / haptic / auth / locale / shader / scene / display / cursor / audio / video`：根目录放置 `_doc_<mod>.md` 与具体主门面 `<mod>_*.gd`，私有协作类置于 `internal/`，公开配置置于 `types/`。
+3. **纯静态能力模块** `platform/io`：根目录直接放置 `_doc_io.md`、`sandbox_fs.gd` 与 `file_io.gd`。
 
-## 一、 Framework 分域子系统三段蓝图
+## 二、Core 八子域
 
-`src/framework/<domain>/<module>/` 保持业务无关纯基建结构，内部严禁调用 `App.xxx`：
+| 目录 | 代表类 |
+| :--- | :--- |
+| [`core/result/`](../../../../src/framework/core/result/_doc_result.md) | `Result`、`FrameworkError` |
+| [`core/logging/`](../../../../src/framework/core/logging/_doc_logging.md) | `BaseFrameworkLogger`、`LogLevel`、`RawLog` |
+| [`core/lifecycle/`](../../../../src/framework/core/lifecycle/_doc_lifecycle.md) | `TaskScope`、`NodeTree`、`FocusPausePolicy` |
+| [`core/async/`](../../../../src/framework/core/async/_doc_async.md) | `CancellationToken`、`CooldownScheduler` |
+| [`core/codec/`](../../../../src/framework/core/codec/_doc_codec.md) | `BaseParams`、`ResourceCodec`、`ScriptSchemaRegistry`、`VariantCodec`、`ImageCodec`、`ZstdCodec` |
+| [`core/memory/`](../../../../src/framework/core/memory/_doc_memory.md) | `BudgetCache`、`MemoryMeter` |
+| [`core/crypto/`](../../../../src/framework/core/crypto/_doc_crypto.md) | `CryptoDigest`、`CryptoCipher`、`Uuid` |
+| [`core/math/`](../../../../src/framework/core/math/_doc_math.md) | `SpatialMath` |
 
-```text
-src/framework/<domain>/<module>/
-├── _doc_<module>.md
-├── base_<module>_*.gd
-├── types/
-└── internal/
-```
+## 三、环境预设与寻址分包
 
----
+- **环境预设**：[`EnvPreset`](../../../../src/framework/platform/env/types/env_preset.gd) 挂载至 `@tool` [`EnvRegistry`](../../../../src/framework/platform/env/types/env_registry.gd) 资源 [`env_registry.tres`](../../../../src/app/boot/configs/env_registry.tres)，经 `application/env/registry_path` 绑定并在 Inspector 下拉切换；运行期优先级为 `--env=<id>` ➔ `GAME_ENV` ➔ `env_<id>` Tag ➔ `active_env_id`。
+- **寻址分包**：分组资源存于 [`addressables/groups/`](../../../../addressables/_doc_addressables.md)，启动步 [`env_boot_step.gd`](../../../../src/app/boot/steps/env_boot_step.gd) 经 `Addressables.configure_hooks` 桥接 `App.patch` 与 `App.asset`。
 
-## 二、 Framework Core 八子域划分
+## 四、活体文档与注释
 
-`src/framework/core/` 统一收口零磁盘 I/O、零向上依赖的内核能力，严禁 `utils/`、`types/`、`object/` 杂物袋：
-
-| 目录 | 归属能力 | 代表类 |
-| :--- | :--- | :--- |
-| [`core/result/`](../../../../src/framework/core/result/_doc_result.md) | 错误值与结果单子 | `Result`、`FrameworkError` |
-| [`core/logging/`](../../../../src/framework/core/logging/_doc_logging.md) | 日志抽象契约、分级与降级输出 | `BaseFrameworkLogger`、`LogLevel`、`RawLog` |
-| [`core/lifecycle/`](../../../../src/framework/core/lifecycle/_doc_lifecycle.md) | 节点树生命周期、协程作用域与失焦裁决 | `TaskScope`、`NodeTree`、`FocusPausePolicy` |
-| [`core/async/`](../../../../src/framework/core/async/_doc_async.md) | 协作式取消令牌与单定时器冷却调度 | `CancellationToken`、`CooldownScheduler` |
-| [`core/codec/`](../../../../src/framework/core/codec/_doc_codec.md) | 内存参数契约、反射模具、图像字节流与 ZSTD 帧压缩 | `BaseParams`、`ResourceCodec`、`ScriptSchemaRegistry`、`VariantCodec`、`ImageCodec`、`ZstdCodec` |
-| [`core/memory/`](../../../../src/framework/core/memory/_doc_memory.md) | 字节预算缓存容器与常数级内存体积估算 | `BudgetCache`、`MemoryMeter` |
-| [`core/crypto/`](../../../../src/framework/core/crypto/_doc_crypto.md) | 纯内存摘要签名、认证加密信封与随机 UUID | `CryptoDigest`、`CryptoCipher`、`Uuid` |
-| [`core/math/`](../../../../src/framework/core/math/_doc_math.md) | 零开方空间几何、双向网格拓扑与跨画布投影 | `SpatialMath` |
-
----
-
-## 三、 活体文档与代码注释规范
-
-- `src/framework/` 根部、[`core/`](../../../../src/framework/core/_doc_core.md) 及 8 个子域、[`platform/`](../../../../src/framework/platform/_doc_platform.md)、[`content/`](../../../../src/framework/content/_doc_content.md)、[`media/`](../../../../src/framework/media/_doc_media.md)、[`device/`](../../../../src/framework/device/_doc_device.md)、[`systems/`](../../../../src/framework/systems/_doc_systems.md) 及其全部子模块、[`runtime/`](../../../../src/framework/runtime/_doc_runtime.md) 与 [`autoload/`](../../../../src/framework/runtime/autoload/_doc_autoload.md) 必须维护对应 `_doc_*.md`。
-- 文档内所有 Markdown 相对路径链接必须 100% 指向真实磁盘文件。
-- 复杂模块顶部编写详细结构注释，重要全局常量、参数与核心方法补充职责、参数与返回值 `##` 文档注释。
+- 框架各域、八内核子域、17 子系统及活跃业务模块必配 `_doc_<name>.md`，Markdown 相对路径链接必须全部有效。
+- 复杂模块顶部、全局常量与公开方法编写 `##` 文档注释，注释禁止括号举例赘述。

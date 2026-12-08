@@ -1,8 +1,4 @@
-# Skill Wiki · 分阶段工程组织、集合隔离与场景图架构规范 (`workspace_and_hierarchy_spec`)
-
-> 📖 **定位**：终结「把百万面雕刻、烘焙笼、贴图与骨骼全塞进一个巨型 `.blend`」以及「扁平对象汤 / 蒙皮挂在 Empty 下触发 glTF 报警」两大工程反模式，建立从 **外部素材平台分阶段 DCC 工程** 到 **Blender 集合与父子树** 再到 **Godot 4 `Node3D / Skeleton3D`** 的工业级映射标准。
-
----
+# 分阶段工程组织、集合隔离与场景图架构规范
 
 ## 一、 分阶段磁盘工程管理与 `Link / Override` 协同
 
@@ -139,7 +135,6 @@ ROOT_Venue_<Name>                           # [L0 场地总根] Empty (0, 0, 0)
 import bpy
 from mathutils import Matrix, Vector
 
-
 def ensure_collection(
     name: str,
     parent_col: bpy.types.Collection | None = None,
@@ -153,7 +148,6 @@ def ensure_collection(
     col.hide_render = hide_From_render
     col.hide_viewport = hide_From_render
     return col
-
 
 def create_asset_collection_tree(subject_name: str) -> dict[str, bpy.types.Collection]:
     """初始化标准三层隔离集合树：01_Export_Hierarchy / 02_Work_Helpers / 03_Studio_LookDev。"""
@@ -175,7 +169,6 @@ def create_asset_collection_tree(subject_name: str) -> dict[str, bpy.types.Colle
         "studio": studio_col,
     }
 
-
 def attach_child_keep_world_transform(
     child_obj: bpy.types.Object,
     parent_obj: bpy.types.Object,
@@ -192,7 +185,6 @@ def attach_child_keep_world_transform(
         for c in list(child_obj.users_collection):
             c.objects.unlink(child_obj)
         target_col.objects.link(child_obj)
-
 
 def create_bone_socket(
     socket_name: str,

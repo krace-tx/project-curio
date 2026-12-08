@@ -1,8 +1,4 @@
-# Skill Wiki · 概念先导、硬表面修改器栈与程序化建模规范 (`procedural_and_hardsurface_modeling`)
-
-> 📖 **定位**：定义单体道具、武器护甲与模块化 3D 场地的工业级建模标准——严格执行 **「2D 概念图先导 ➔ `70/20/10` 三级体块拆解 ➔ 非破坏性修改器栈与 BMesh 连续放样 ➔ 摄影棚 LookDev 卡比对」**，彻底终结“火柴盒拼凑感”与“细分缩水脱节”。
-
----
+# 概念先导、硬表面修改器栈与程序化建模规范
 
 ## 一、 概念先导与自底向上四阶生产流
 
@@ -33,7 +29,6 @@ import math
 import bpy
 import bmesh
 from mathutils import Vector
-
 
 def create_lofted_tube(
     name: str,
@@ -96,7 +91,6 @@ def create_lofted_tube(
 ```python
 import bpy
 
-
 def apply_hardsurface_modifier_stack(
     obj: bpy.types.Object,
     use_mirror: bool = False,
@@ -155,7 +149,6 @@ def apply_hardsurface_modifier_stack(
 
 ```python
 import bpy
-
 
 def add_poisson_surface_detail_geonodes(
     target_obj: bpy.types.Object,

@@ -19,4 +19,4 @@
 - **着色渲染**：选定 `Linear` / `ACES` 与平台 `MSAA`，着色器前缀 `shd_<domain>_*`。
 - **通道打包**：ORM 映射为 `R = AO`、`G = Roughness`、`B = Metallic`。
 - **Blender 导出**：`1 Unit = 1.0 m` 应用缩放、`-Y` 对齐 Godot `+Z`、归入 `01_Export_Hierarchy`、骨骼 `ARM_*` 直连父级、开启 `export_tangents=true`。
-- **R14 校验**：公共资产归 `src/assets/common/`，专题/分包资产归 `src/assets/<bundle>/`（可按需挂 `pack.json` 灵活切片），命名匹配 `^(mdl|tex|mat|shd|spn|ani|vfx|aud|ui)_[a-z0-9_]+\.[a-z0-9]+$`。
+- **R14 校验**：公共资产归 `src/assets/common/`，专题分包资产归 `src/assets/<bundle>/` 并由 `res://addressables/groups/` 集中编排切片，命名匹配 `^(mdl|tex|mat|shd|spn|ani|vfx|aud|ui)_[a-z0-9_]+\.[a-z0-9]+$`。

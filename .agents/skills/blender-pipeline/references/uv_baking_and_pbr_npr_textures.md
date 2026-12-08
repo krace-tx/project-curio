@@ -1,8 +1,4 @@
-# Skill Wiki · UV 规划、高低模配对烘焙与 PBR/NPR 贴图管理 (`uv_baking_and_pbr_npr_textures`)
-
-> 📖 **定位**：解决 3D 资产管理中最致命的「材质槽爆炸导致 Draw Call 飙升」、「Blender 程序化节点导出 glTF 丢失」、「镜像 UV 烘焙黑斑」、「法线绿通道反转与色彩空间设错」四大顽疾，覆盖 **标准 glTF 2.0 PBR（ORM 通道打包）** 与 **二次元/风格化角色（NPR 三渲二）** 双管线。
-
----
+# UV 规划、高低模配对烘焙与 PBR/NPR 贴图管理
 
 ## 一、 材质槽收敛预算与 Material ID 工作流
 
@@ -61,7 +57,6 @@
 
 ```python
 import bpy
-
 
 def bind_pbr_orm_textures_to_material(
     mat: bpy.types.Material,

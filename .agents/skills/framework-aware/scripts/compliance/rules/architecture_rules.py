@@ -80,67 +80,6 @@ def check_display_video_ui_decoupling(ctx: WorkspaceContext) -> RuleResult:
     return res
 
 
-def _validate_pack_manifest(
-    mod_dir: Path,
-    domain: str,
-    short_name: str,
-    rel_dir: str,
-    re_snake: re.Pattern,
-    seen_pack_ids: dict,
-    res: RuleResult,
-) -> None:
-    pack_path = mod_dir / "pack.json"
-    if not pack_path.is_file():
-        return
-    rel_pack = f"{rel_dir}/pack.json"
-    try:
-        data = json.loads(pack_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        res.errors.append(Violation(location=rel_pack, message=f"Invalid JSON in pack.json: {exc}"))
-        return
-
-    if not isinstance(data, dict):
-        res.errors.append(Violation(location=rel_pack, message="pack.json must be a JSON object"))
-        return
-
-    canonical_short = re.sub(r"^ch\d+_", "", short_name)
-    pack_id = data.get("id")
-    valid_id = (
-        isinstance(pack_id, str)
-        and pack_id != "base"
-        and bool(re_snake.match(pack_id))
-        and pack_id.startswith(f"{domain}_")
-        and (pack_id == f"{domain}_{short_name}" or pack_id == f"{domain}_{canonical_short}")
-    )
-    if not valid_id:
-        res.errors.append(
-            Violation(
-                location=rel_pack,
-                message=f"'id' must be non-'base' snake_case matching '{domain}_{canonical_short}'",
-            )
-        )
-    elif pack_id in seen_pack_ids:
-        res.errors.append(
-            Violation(
-                location=rel_pack,
-                message=f"Duplicate pack id '{pack_id}' (already at '{seen_pack_ids[pack_id]}')",
-            )
-        )
-    else:
-        seen_pack_ids[pack_id] = rel_dir
-
-    if "stage" in data and data.get("stage") not in {"boot", "on_demand"}:
-        res.errors.append(Violation(location=rel_pack, message="'stage' must be 'boot' or 'on_demand'"))
-    if "ship_in_base" in data and not isinstance(data.get("ship_in_base"), bool):
-        res.errors.append(Violation(location=rel_pack, message="'ship_in_base' must be a boolean"))
-    if "restart_required" in data and not isinstance(data.get("restart_required"), bool):
-        res.errors.append(Violation(location=rel_pack, message="'restart_required' must be a boolean"))
-    if "dependencies" in data:
-        deps = data.get("dependencies")
-        if not isinstance(deps, list) or not all(isinstance(item, str) for item in deps):
-            res.errors.append(Violation(location=rel_pack, message="'dependencies' must be an array of strings"))
-
-
 def _dir_contains_module(directory: Path) -> bool:
     for child in directory.iterdir():
         if not child.is_dir() or child.name.startswith("."):
@@ -479,9 +418,9 @@ def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
                 )
 
 
-def _validate_assets_dir(ctx: WorkspaceContext, assets_root: Path, re_snake: re.Pattern, seen_pack_ids: dict, res: RuleResult) -> None:
-    """Validate src/assets/ root purity, snake_case bundles, zero GDScript files, and flexible pack.json specs."""
-    allowed_root_files = {"_doc_assets.md", "pack.json"}
+def _validate_assets_dir(ctx: WorkspaceContext, assets_root: Path, re_snake: re.Pattern, res: RuleResult) -> None:
+    """Validate src/assets/ root purity, snake_case bundles, zero GDScript files, and zero legacy pack.json files."""
+    allowed_root_files = {"_doc_assets.md"}
     for child in sorted(assets_root.iterdir()):
         if child.name.startswith("."):
             continue
@@ -490,7 +429,7 @@ def _validate_assets_dir(ctx: WorkspaceContext, assets_root: Path, re_snake: re.
                 res.errors.append(
                     Violation(
                         location=f"src/assets/{child.name}",
-                        message="Root of 'src/assets/' may only contain '_doc_assets.md', 'pack.json', and bundle/media dirs",
+                        message="Root of 'src/assets/' may only contain '_doc_assets.md' and bundle/media dirs",
                     )
                 )
             continue
@@ -508,41 +447,6 @@ def _validate_assets_dir(ctx: WorkspaceContext, assets_root: Path, re_snake: re.
             res.errors.append(
                 Violation(location=rel_fp, message="GDScript files are forbidden inside 'src/assets/'")
             )
-            continue
-        if fp.name != "pack.json":
-            continue
-        try:
-            data = json.loads(fp.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            res.errors.append(Violation(location=rel_fp, message=f"Invalid JSON in pack.json: {exc}"))
-            continue
-        if not isinstance(data, dict):
-            res.errors.append(Violation(location=rel_fp, message="pack.json must be a JSON object"))
-            continue
-        pack_id = data.get("id")
-        if not (isinstance(pack_id, str) and pack_id != "base" and bool(re_snake.match(pack_id))):
-            res.errors.append(
-                Violation(location=rel_fp, message="'id' must be a non-'base' lowercase snake_case string")
-            )
-        elif pack_id in seen_pack_ids:
-            res.errors.append(
-                Violation(
-                    location=rel_fp,
-                    message=f"Duplicate pack id '{pack_id}' (already at '{seen_pack_ids[pack_id]}')",
-                )
-            )
-        else:
-            seen_pack_ids[pack_id] = fp.parent.relative_to(ctx.root).as_posix()
-        if "stage" in data and data.get("stage") not in {"boot", "on_demand"}:
-            res.errors.append(Violation(location=rel_fp, message="'stage' must be 'boot' or 'on_demand'"))
-        if "ship_in_base" in data and not isinstance(data.get("ship_in_base"), bool):
-            res.errors.append(Violation(location=rel_fp, message="'ship_in_base' must be a boolean"))
-        if "restart_required" in data and not isinstance(data.get("restart_required"), bool):
-            res.errors.append(Violation(location=rel_fp, message="'restart_required' must be a boolean"))
-        if "dependencies" in data:
-            deps = data.get("dependencies")
-            if not isinstance(deps, list) or not all(isinstance(item, str) for item in deps):
-                res.errors.append(Violation(location=rel_fp, message="'dependencies' must be an array of strings"))
 
 
 def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
@@ -551,7 +455,7 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
         rule_id="R06",
         title="Framework 6-Domain & Template Topology",
         pass_summary="6-domain framework layout and template topology under framework/app/assets/features/test verified",
-        fail_header="Framework 6-domain topology, template directory topology, pack.json, or legacy path violation",
+        fail_header="Framework 6-domain topology, template directory topology, or legacy path violation",
     )
 
     src_root = ctx.root / "src"
@@ -581,11 +485,11 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
                 res.errors.append(Violation(location=f"src/{req}", message=f"Missing required layer '{req}/'"))
 
         for active_fp in ctx.iter_active_files(src_root):
-            if active_fp.name == "mod.json":
+            if active_fp.name in {"mod.json", "pack.json"}:
                 res.errors.append(
                     Violation(
                         location=active_fp.relative_to(ctx.root).as_posix(),
-                        message="Legacy 'mod.json' is forbidden; use pack.json on on-demand packs",
+                        message=f"Legacy '{active_fp.name}' is retired; configure groups in res://addressables/groups/",
                     )
                 )
 
@@ -595,16 +499,6 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
 
     re_snake = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
     seen_pack_ids: dict = {}
-    fw_pack_fp = fw_root / "pack.json"
-    if fw_pack_fp.is_file():
-        try:
-            pdata = json.loads(fw_pack_fp.read_text(encoding="utf-8"))
-            if not isinstance(pdata, dict) or pdata.get("id") != "framework":
-                res.errors.append(Violation(location="src/framework/pack.json", message="'id' must be 'framework'"))
-            else:
-                seen_pack_ids["framework"] = "src/framework"
-        except (OSError, json.JSONDecodeError) as exc:
-            res.errors.append(Violation(location="src/framework/pack.json", message=f"Invalid JSON in pack.json: {exc}"))
 
     app_root = src_root / "app"
     if app_root.is_dir():
@@ -612,7 +506,7 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
 
     assets_root = src_root / "assets"
     if assets_root.is_dir():
-        _validate_assets_dir(ctx, assets_root, re_snake, seen_pack_ids, res)
+        _validate_assets_dir(ctx, assets_root, re_snake, res)
 
     features_root = src_root / "features"
     if features_root.is_dir():

@@ -143,7 +143,7 @@ def _audit_asset_root(
 
 
 def _audit_assets_pool(ctx: WorkspaceContext, assets_root: Path, res: RuleResult) -> int:
-    """Recursively audit unified src/assets/ pool supporting flexible pack.json bundle subtrees."""
+    """Recursively audit unified src/assets/ pool supporting Addressables bundle subtrees."""
     if not assets_root.is_dir():
         return 0
     count = 0

@@ -1,8 +1,4 @@
-# Skill Wiki · 端到端场景构建蓝图样板集 (Scene Blueprint Examples)
-
-> 📖 **使用指南**：新建 `.tscn` 组件或舞台时，推荐按**自底向上（叶组件 ➔ 区域面板 ➔ 顶层舞台）**顺序在 `<scratch_dir>/` 编写蓝图并通过 `mcp_scene_cli.py apply` 执行，由 Godot MCP（或离线 `PackedScene` 构建器）生成原生 `.tscn`。
-
----
+# 端到端场景构建蓝图样板集
 
 ## 样板 1：声明式 UI 叶组件 + 复合舞台组装
 

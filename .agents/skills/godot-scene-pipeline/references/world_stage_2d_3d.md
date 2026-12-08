@@ -1,8 +1,4 @@
-# Skill Wiki · 2D / 3D 游戏世界舞台组装规范 (World Stage Assembly)
-
-> 📖 **Wiki 定位**：规范俯视角/横版 2D 关卡及 3D 世界舞台（Jolt Physics + Forward+）的节点分组、相机灯光、碰撞层与 `.glb` 资产装配标准。
-
----
+# 2D / 3D 游戏世界舞台组装规范
 
 ## 1. 标准世界舞台场景树拓扑
 
@@ -33,7 +29,7 @@
    - Blender 资产遵循 `min_z = 0`（导入 Godot 后对应局部原点位于底部 `y = 0`）；
    - 通过 Godot MCP `node.instantiate_scene` 挂载 `.glb` 或角色组件 `.tscn` 后，地板顶面对齐 `y = 0.0`，立柱/桌椅/角色实例默认 `position.y = 0.0`，严禁出现半截入地或悬空阴影脱节。
 3. **碰撞体与可视网格分离或预制体化**：
-   - 可复用静态道具（如工作台、障碍箱）应先封装为舞台内 `world/<prop>/<prop>.tscn`（或跨舞台零业务原语 `src/shared/components/world/<category>/<prop>.tscn`，根为 `StaticBody3D`，内含 `.glb` 实例与精确匹配包围盒的 `CollisionShape3D`），再在关卡舞台中批量 `instantiate_scene` 摆放。
+   - 可复用静态道具应先封装为舞台内 `world/<prop>/<prop>.tscn` 或通用玩法层 `src/features/core/` 下的独立预制体，根为 `StaticBody3D`，内含 `.glb` 实例与精确匹配包围盒的 `CollisionShape3D`，再在关卡舞台中批量 `instantiate_scene` 摆放。
 
 ---
 

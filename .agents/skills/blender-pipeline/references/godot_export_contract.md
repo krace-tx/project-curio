@@ -1,8 +1,4 @@
-# Skill Wiki · 出库七项体检、glTF/GLB 导出契约与 Godot 4 集成规范 (`godot_export_contract`)
-
-> 📖 **定位**：定义 Blender 资产交付前的 **「七项硬性体检」**、对齐 `R14` 分包源产分离落点、精确的 `export_scene.gltf` 参数契约，以及在 Godot 4 中的换装与挂点装载规范。
-
----
+# 出库七项体检、glTF/GLB 导出契约与 Godot 4 集成规范
 
 ## 一、 导出前「七项硬性体检清单」（Pre-Export Sanity Check）
 
@@ -40,7 +36,7 @@ project-curio/
 ├── src/assets/common/                           # 跨模块共享运行时资产
 │   ├── models/<mdl|skm>_common_<subject>.glb
 │   └── textures/tex_common_<subject>_albedo|normalmap|orm.png
-└── src/assets/<bundle>/                         # 专题/按需分包运行时资产（可选挂 pack.json）
+└── src/assets/<bundle>/                         # 专题/按需分包运行时资产，由 res://addressables/groups/ 编排切片
     ├── models/
     │   └── <mdl|skm>_<mod>_<subject>.glb        # 唯一运行时模型产物
     └── textures/                                # 多资产共享外置贴图落盘此处
@@ -69,7 +65,6 @@ src/test/<domain>/
 
 ```python
 import bpy
-
 
 def export_clean_glb(
     glb_path: str,

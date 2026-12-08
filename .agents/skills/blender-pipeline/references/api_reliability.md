@@ -1,8 +1,4 @@
-# Skill Wiki · Blender 4.2～5.x API 兼容、上下文安全与坐标系契约 (`api_reliability`)
-
-> 📖 **定位**：定义面向 **Blender 4.2 LTS ～ 5.2+ LTS** 的零警告、零上下文崩溃 Python 编写铁律，以及 **Blender ➔ glTF 2.0 ➔ Godot 4** 的确定性空间坐标映射。
-
----
+# Blender 4.2～5.x API 兼容、上下文安全与坐标系契约
 
 ## 一、 Blender 4.2 ～ 5.2+ LTS 破坏性变更兼容矩阵
 
@@ -43,7 +39,6 @@ Blender 4.1 至 5.2 LTS 移除了大量旧版属性并引入了 **Slotted Action
 
 ```python
 import bpy
-
 
 def get_renderable_export_objects(
     prefer_export_col: str = "01_Export_Hierarchy",
