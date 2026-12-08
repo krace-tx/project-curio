@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AddressableGroup" format=3 uid="uid://ccvoh20eyow6y"]
+
+[ext_resource type="Script" uid="uid://drtgb0reenf03" path="res://addons/addressables/schema/addressable_entry.gd" id="1_naqg4"]
+[ext_resource type="Script" uid="uid://dxdk803kdwohd" path="res://addons/addressables/schema/addressable_group.gd" id="2_uapsk"]
+
+[sub_resource type="Resource" id="Resource_v8yuc"]
+script = ExtResource("1_naqg4")
+address_key = "test/wuwa_study"
+target_path = "res://src/test/wuwa_study/"
+is_folder = true
+labels = PackedStringArray()
+
+[resource]
+script = ExtResource("2_uapsk")
+group_id = "test_wuwa_study"
+content_policy = 1
+dependencies = PackedStringArray("test_rendering_lab", "assets_rendering_lab")
+default_labels = PackedStringArray("test", "wuwa_study")
+entries = Array[ExtResource("1_naqg4")]([SubResource("Resource_v8yuc")])

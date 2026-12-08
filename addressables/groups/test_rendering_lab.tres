@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AddressableGroup" format=3 uid="uid://rrwtvsghme5s"]
+
+[ext_resource type="Script" uid="uid://drtgb0reenf03" path="res://addons/addressables/schema/addressable_entry.gd" id="1_os4k0"]
+[ext_resource type="Script" uid="uid://dxdk803kdwohd" path="res://addons/addressables/schema/addressable_group.gd" id="2_3ge3h"]
+
+[sub_resource type="Resource" id="Resource_pmxfn"]
+script = ExtResource("1_os4k0")
+address_key = "test/rendering_lab"
+target_path = "res://src/test/rendering_lab/"
+is_folder = true
+labels = PackedStringArray()
+
+[resource]
+script = ExtResource("2_3ge3h")
+group_id = "test_rendering_lab"
+content_policy = 1
+dependencies = PackedStringArray("assets_rendering_lab")
+default_labels = PackedStringArray("test", "rendering_lab")
+entries = Array[ExtResource("1_os4k0")]([SubResource("Resource_pmxfn")])

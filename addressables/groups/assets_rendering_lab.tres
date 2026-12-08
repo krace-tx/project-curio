@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AddressableGroup" format=3 uid="uid://bjmu45sjl3jws"]
+
+[ext_resource type="Script" uid="uid://drtgb0reenf03" path="res://addons/addressables/schema/addressable_entry.gd" id="1_u1tdl"]
+[ext_resource type="Script" uid="uid://dxdk803kdwohd" path="res://addons/addressables/schema/addressable_group.gd" id="2_gwpuf"]
+
+[sub_resource type="Resource" id="Resource_rnlvd"]
+script = ExtResource("1_u1tdl")
+address_key = "rendering_lab/assets"
+target_path = "res://src/test/rendering_lab/assets/"
+is_folder = true
+labels = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tea5s"]
+script = ExtResource("1_u1tdl")
+address_key = "rendering_lab/shaders"
+target_path = "res://src/test/rendering_lab/shaders/"
+is_folder = true
+labels = PackedStringArray()
+
+[resource]
+script = ExtResource("2_gwpuf")
+group_id = "assets_rendering_lab"
+dependencies = PackedStringArray()
+default_labels = PackedStringArray("test", "rendering_lab")
+entries = Array[ExtResource("1_u1tdl")]([SubResource("Resource_rnlvd"), SubResource("Resource_tea5s")])

@@ -14,6 +14,83 @@
 			"stage": "on_demand"
 		},
 		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_common",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/assets/common/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_rendering_lab",
+			"prefixes": [
+				"res://src/test/rendering_lab/assets/",
+				"res://src/test/rendering_lab/shaders/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_ui",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/assets/ui/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_wuwa_study",
+			"prefixes": [
+				"res://src/test/wuwa_study/env/models/",
+				"res://src/test/wuwa_study/env/shaders/",
+				"res://src/test/wuwa_study/models/",
+				"res://src/test/wuwa_study/shaders/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_yanshi_demo",
+			"prefixes": [
+				"res://src/test/yanshi_demo/resources/",
+				"res://src/test/yanshi_demo/world/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": false,
+			"dependencies": [],
+			"files": [],
+			"id": "assets_yanshi_whitebox",
+			"prefixes": [
+				"res://src/test/yanshi_whitebox/resources/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
 			"allow_scripts": true,
 			"dependencies": [],
 			"files": [],
@@ -24,6 +101,30 @@
 			"restart_required": false,
 			"ship_in_base": false,
 			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [],
+			"files": [],
+			"id": "features_core",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/core/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [],
+			"files": [],
+			"id": "features_lobby",
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/lobby/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
 		},
 		{
 			"allow_scripts": true,
@@ -47,6 +148,64 @@
 			"id": "gameplay_boss_pvp",
 			"prefixes": [
 				"res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [
+				"assets_rendering_lab"
+			],
+			"files": [],
+			"id": "test_rendering_lab",
+			"prefixes": [
+				"res://src/test/rendering_lab/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [
+				"test_rendering_lab",
+				"assets_rendering_lab"
+			],
+			"files": [],
+			"id": "test_wuwa_study",
+			"prefixes": [
+				"res://src/test/wuwa_study/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [
+				"assets_yanshi_demo",
+				"test_yanshi_whitebox"
+			],
+			"files": [],
+			"id": "test_yanshi_demo",
+			"prefixes": [
+				"res://src/test/yanshi_demo/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		{
+			"allow_scripts": true,
+			"dependencies": [
+				"assets_yanshi_whitebox"
+			],
+			"files": [],
+			"id": "test_yanshi_whitebox",
+			"prefixes": [
+				"res://src/test/yanshi_whitebox/"
 			],
 			"restart_required": false,
 			"ship_in_base": false,

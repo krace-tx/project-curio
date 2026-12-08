@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AddressableGroup" format=3 uid="uid://jgs6dwey52lt"]
+
+[ext_resource type="Script" uid="uid://drtgb0reenf03" path="res://addons/addressables/schema/addressable_entry.gd" id="1_655v4"]
+[ext_resource type="Script" uid="uid://dxdk803kdwohd" path="res://addons/addressables/schema/addressable_group.gd" id="2_t6568"]
+
+[sub_resource type="Resource" id="Resource_0xvdh"]
+script = ExtResource("1_655v4")
+address_key = "ui"
+target_path = "res://src/test/wuwa_boss_pvp/assets/ui/"
+is_folder = true
+labels = PackedStringArray()
+
+[resource]
+script = ExtResource("2_t6568")
+group_id = "assets_ui"
+stage = 0
+ship_in_base = true
+restart_required = true
+dependencies = PackedStringArray()
+default_labels = PackedStringArray("ui")
+entries = Array[ExtResource("1_655v4")]([SubResource("Resource_0xvdh")])

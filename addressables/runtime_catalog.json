@@ -40,6 +40,62 @@
 			"path": "res://src/test/wuwa_boss_pvp/assets/arena/shaders/shd_arena_wet_stone.gdshader",
 			"uid": "uid://d2w02m6lfr5ap"
 		},
+		"common/shaders/shd_common_npr_body": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/shaders/shd_common_npr_body.gdshader",
+			"uid": "uid://criqx81n0hapy"
+		},
+		"common/shaders/shd_common_npr_gauze": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/shaders/shd_common_npr_gauze.gdshader",
+			"uid": "uid://c3fj4iidppqd6"
+		},
+		"common/shaders/shd_common_npr_outline": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/shaders/shd_common_npr_outline.gdshader",
+			"uid": "uid://b1542a8ivitv4"
+		},
+		"common/shaders/shd_common_npr_twosided": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/shaders/shd_common_npr_twosided.gdshader",
+			"uid": "uid://cvs3an4dyed1i"
+		},
+		"common/textures/tex_common_ramp_cloth": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/textures/tex_common_ramp_cloth.tres",
+			"uid": "uid://hpioaoavb2fo"
+		},
+		"common/textures/tex_common_ramp_hair": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/textures/tex_common_ramp_hair.tres",
+			"uid": "uid://bgifdhkbet55g"
+		},
+		"common/textures/tex_common_ramp_skin": {
+			"group": "assets_common",
+			"labels": [
+				"common"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/common/textures/tex_common_ramp_skin.tres",
+			"uid": "uid://u4f7f0n5mi1y"
+		},
 		"content/wuwa_roster/defs/def_wuwa_roster_night": {
 			"group": "content_wuwa_roster",
 			"labels": [
@@ -65,6 +121,14 @@
 				"wuwa_roster"
 			],
 			"path": "res://src/test/wuwa_boss_pvp/features/content/wuwa_roster/tables/tbl_wuwa_fighters.json",
+			"uid": ""
+		},
+		"core/actors/core_combatant_actor": {
+			"group": "features_core",
+			"labels": [
+				"core"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/core/actors/core_combatant_actor.tscn",
 			"uid": ""
 		},
 		"gameplay/boss_pvp/hud/boss_pvp_hud": {
@@ -102,6 +166,2917 @@
 			],
 			"path": "res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/stage/boss_pvp_stage.tscn",
 			"uid": ""
+		},
+		"lobby/ui/lobby_mode_card": {
+			"group": "features_lobby",
+			"labels": [
+				"lobby"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/lobby/ui/lobby_mode_card.tscn",
+			"uid": ""
+		},
+		"lobby/ui/lobby_prep_screen": {
+			"group": "features_lobby",
+			"labels": [
+				"lobby"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/features/lobby/ui/lobby_prep_screen.tscn",
+			"uid": ""
+		},
+		"rendering_lab/assets/hdri/aarfontein_dusk_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/hdri/aarfontein_dusk_1k.hdr",
+			"uid": "uid://tkqtmy7vrmfn"
+		},
+		"rendering_lab/assets/hdri/dikhololo_night_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/hdri/dikhololo_night_1k.hdr",
+			"uid": "uid://b8e5a5fcastro"
+		},
+		"rendering_lab/assets/hdri/kloppenheim_06_puresky_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/hdri/kloppenheim_06_puresky_1k.hdr",
+			"uid": "uid://s6dp2gvbtspl"
+		},
+		"rendering_lab/assets/models/avatar_sample_a": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a.glb",
+			"uid": "uid://dwclml573wugh"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_Body_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_Body_00.png",
+			"uid": "uid://dswd1gypguo0d"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeExtra_01": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeExtra_01.png",
+			"uid": "uid://crhyyi087toup"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeHighlight_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeHighlight_00.png",
+			"uid": "uid://btiorjn31wgbv"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeIris_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeIris_00.png",
+			"uid": "uid://b5x642xnc116p"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeWhite_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_EyeWhite_00.png",
+			"uid": "uid://fk1vo7ebgo33"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceBrow_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceBrow_00.png",
+			"uid": "uid://ij8gc6t3rbvt"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceEyelash_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceEyelash_00.png",
+			"uid": "uid://bsksn2awnh5ul"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceEyeline_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceEyeline_00.png",
+			"uid": "uid://bq5345udr25lc"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceMouth_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_FaceMouth_00.png",
+			"uid": "uid://qb5lgfty7wrw"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_00_Face_00": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_00_Face_00.png",
+			"uid": "uid://baob8c1o332xx"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_01": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_01.png",
+			"uid": "uid://b8cgft4g5nb6h"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_02": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_02.png",
+			"uid": "uid://dv8ns2bd7i5su"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_03": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_03.png",
+			"uid": "uid://bx1soc4dj6tgl"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_04": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_000_Hair_00_04.png",
+			"uid": "uid://dfml0nwmethsp"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_001_01_Shoes_01": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_001_01_Shoes_01.png",
+			"uid": "uid://brenbecjh0c2n"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_006_01_Tops_01": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_006_01_Tops_01.png",
+			"uid": "uid://bc1856l1wcf0u"
+		},
+		"rendering_lab/assets/models/avatar_sample_a_F00_008_01_Bottoms_01": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/avatar_sample_a_F00_008_01_Bottoms_01.png",
+			"uid": "uid://cwtl1vj431hut"
+		},
+		"rendering_lab/assets/models/env_courtyard_arch": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/env_courtyard_arch.glb",
+			"uid": "uid://c8xv6qho28k76"
+		},
+		"rendering_lab/assets/models/env_horizon_backdrop": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/env_horizon_backdrop.glb",
+			"uid": "uid://shxwfegbwuxd"
+		},
+		"rendering_lab/assets/models/env_pond_basin": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/env_pond_basin.glb",
+			"uid": "uid://bmsav28b1tjo6"
+		},
+		"rendering_lab/assets/models/env_rocks_cluster": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/env_rocks_cluster.glb",
+			"uid": "uid://bcue720lvl66i"
+		},
+		"rendering_lab/assets/models/env_stone_lantern": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/env_stone_lantern.glb",
+			"uid": "uid://cvv8t1xt2qnie"
+		},
+		"rendering_lab/assets/models/env_stylized_tree": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/models/env_stylized_tree.glb",
+			"uid": "uid://bg8st1086p6yb"
+		},
+		"rendering_lab/assets/textures/pbr/bark_brown_01_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/bark_brown_01_arm_1k.jpg",
+			"uid": "uid://ddxu8bfmpgbn5"
+		},
+		"rendering_lab/assets/textures/pbr/bark_brown_01_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/bark_brown_01_diff_1k.jpg",
+			"uid": "uid://qgokmxisu8s"
+		},
+		"rendering_lab/assets/textures/pbr/bark_brown_01_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/bark_brown_01_nor_gl_1k.jpg",
+			"uid": "uid://bdpebhoot0vna"
+		},
+		"rendering_lab/assets/textures/pbr/beige_wall_001_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/beige_wall_001_arm_1k.jpg",
+			"uid": "uid://c58h8pddr3wgm"
+		},
+		"rendering_lab/assets/textures/pbr/beige_wall_001_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/beige_wall_001_diff_1k.jpg",
+			"uid": "uid://b073hr8scckrj"
+		},
+		"rendering_lab/assets/textures/pbr/beige_wall_001_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/beige_wall_001_nor_gl_1k.jpg",
+			"uid": "uid://beruiod2rvrtl"
+		},
+		"rendering_lab/assets/textures/pbr/boulder_01_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/boulder_01_arm_1k.jpg",
+			"uid": "uid://dypkl4p0ksu0c"
+		},
+		"rendering_lab/assets/textures/pbr/boulder_01_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/boulder_01_diff_1k.jpg",
+			"uid": "uid://yscqf2g2f3be"
+		},
+		"rendering_lab/assets/textures/pbr/boulder_01_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/boulder_01_nor_gl_1k.jpg",
+			"uid": "uid://dm2ta2uhurj80"
+		},
+		"rendering_lab/assets/textures/pbr/clay_roof_tiles_02_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/clay_roof_tiles_02_arm_1k.jpg",
+			"uid": "uid://c1jqad44drj01"
+		},
+		"rendering_lab/assets/textures/pbr/clay_roof_tiles_02_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/clay_roof_tiles_02_diff_1k.jpg",
+			"uid": "uid://b1bgyrm745kbv"
+		},
+		"rendering_lab/assets/textures/pbr/clay_roof_tiles_02_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/clay_roof_tiles_02_nor_gl_1k.jpg",
+			"uid": "uid://wvxo6vvfumko"
+		},
+		"rendering_lab/assets/textures/pbr/cobblestone_floor_001_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/cobblestone_floor_001_arm_1k.jpg",
+			"uid": "uid://ii41fh7kej3k"
+		},
+		"rendering_lab/assets/textures/pbr/cobblestone_floor_001_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/cobblestone_floor_001_diff_1k.jpg",
+			"uid": "uid://iqvjkwodine7"
+		},
+		"rendering_lab/assets/textures/pbr/cobblestone_floor_001_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/cobblestone_floor_001_nor_gl_1k.jpg",
+			"uid": "uid://17p0w55mnbub"
+		},
+		"rendering_lab/assets/textures/pbr/leaf_cluster_alpha": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/leaf_cluster_alpha.png",
+			"uid": "uid://br6uaad125kj4"
+		},
+		"rendering_lab/assets/textures/pbr/sandstone_blocks_05_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/sandstone_blocks_05_arm_1k.jpg",
+			"uid": "uid://dbhue4krfmmi8"
+		},
+		"rendering_lab/assets/textures/pbr/sandstone_blocks_05_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/sandstone_blocks_05_diff_1k.jpg",
+			"uid": "uid://c1m4201n22mea"
+		},
+		"rendering_lab/assets/textures/pbr/sandstone_blocks_05_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/sandstone_blocks_05_nor_gl_1k.jpg",
+			"uid": "uid://ci12o8fdjik1y"
+		},
+		"rendering_lab/assets/textures/pbr/stone_wall_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/stone_wall_arm_1k.jpg",
+			"uid": "uid://1t6wu1rmofgu"
+		},
+		"rendering_lab/assets/textures/pbr/stone_wall_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/stone_wall_diff_1k.jpg",
+			"uid": "uid://dvna3f2mpeeq6"
+		},
+		"rendering_lab/assets/textures/pbr/stone_wall_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/stone_wall_nor_gl_1k.jpg",
+			"uid": "uid://bjg8223r53fi8"
+		},
+		"rendering_lab/assets/textures/pbr/weathered_planks_arm_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/weathered_planks_arm_1k.jpg",
+			"uid": "uid://c5ry0a5sgygqr"
+		},
+		"rendering_lab/assets/textures/pbr/weathered_planks_diff_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/weathered_planks_diff_1k.jpg",
+			"uid": "uid://c3whkhl0i2kwb"
+		},
+		"rendering_lab/assets/textures/pbr/weathered_planks_nor_gl_1k": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/pbr/weathered_planks_nor_gl_1k.jpg",
+			"uid": "uid://c4cri5u5wr4n8"
+		},
+		"rendering_lab/assets/textures/ramps/face_shadow_sdf": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/ramps/face_shadow_sdf.png",
+			"uid": "uid://dgn5k2oubsy64"
+		},
+		"rendering_lab/assets/textures/ramps/ramp_cloth": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/ramps/ramp_cloth.png",
+			"uid": "uid://kiea3hsllm3q"
+		},
+		"rendering_lab/assets/textures/ramps/ramp_hair": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/ramps/ramp_hair.png",
+			"uid": "uid://dl11vbjdb4gjv"
+		},
+		"rendering_lab/assets/textures/ramps/ramp_skin": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/assets/textures/ramps/ramp_skin.png",
+			"uid": "uid://cur004kdd00rx"
+		},
+		"rendering_lab/shaders/character/toon_cloth": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/character/toon_cloth.gdshader",
+			"uid": "uid://b66s1nqy2sf1h"
+		},
+		"rendering_lab/shaders/character/toon_eye": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/character/toon_eye.gdshader",
+			"uid": "uid://bh78uu0gi5djh"
+		},
+		"rendering_lab/shaders/character/toon_hair": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/character/toon_hair.gdshader",
+			"uid": "uid://b4skhnq5qsm3x"
+		},
+		"rendering_lab/shaders/character/toon_metal": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/character/toon_metal.gdshader",
+			"uid": "uid://ddvji7wcujd1c"
+		},
+		"rendering_lab/shaders/character/toon_outline": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/character/toon_outline.gdshader",
+			"uid": "uid://b7sj3o1h0aqy"
+		},
+		"rendering_lab/shaders/character/toon_skin": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/character/toon_skin.gdshader",
+			"uid": "uid://bfwiplry71p2o"
+		},
+		"rendering_lab/shaders/environment/env_foliage": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/environment/env_foliage.gdshader",
+			"uid": "uid://c2i8ktjdbwr7r"
+		},
+		"rendering_lab/shaders/environment/env_ground_blend": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/environment/env_ground_blend.gdshader",
+			"uid": "uid://dv6f8j7lenyc3"
+		},
+		"rendering_lab/shaders/environment/env_stone_weathering": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/environment/env_stone_weathering.gdshader",
+			"uid": "uid://eqriaowtnolc"
+		},
+		"rendering_lab/shaders/environment/env_water": {
+			"group": "assets_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/shaders/environment/env_water.gdshader",
+			"uid": "uid://cw5befhil66dl"
+		},
+		"test/rendering_lab/profiles/lighting_day": {
+			"group": "test_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/profiles/lighting_day.tres",
+			"uid": "uid://du0vkq482outn"
+		},
+		"test/rendering_lab/profiles/lighting_night": {
+			"group": "test_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/profiles/lighting_night.tres",
+			"uid": "uid://kgusn0ukuufi"
+		},
+		"test/rendering_lab/profiles/lighting_sunset": {
+			"group": "test_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/profiles/lighting_sunset.tres",
+			"uid": "uid://cecmqukul5tfw"
+		},
+		"test/rendering_lab/rendering_lab_scene": {
+			"group": "test_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/rendering_lab_scene.tscn",
+			"uid": "uid://i875tepv56nj"
+		},
+		"test/rendering_lab/ui/rendering_lab_hud": {
+			"group": "test_rendering_lab",
+			"labels": [
+				"test",
+				"rendering_lab"
+			],
+			"path": "res://src/test/rendering_lab/ui/rendering_lab_hud.tscn",
+			"uid": ""
+		},
+		"test/wuwa_study/wuwa_study_scene": {
+			"group": "test_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/wuwa_study_scene.tscn",
+			"uid": "uid://b8l03gck5yi3l"
+		},
+		"test/yanshi_demo/bihai_east_demo": {
+			"group": "test_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/bihai_east_demo.tscn",
+			"uid": ""
+		},
+		"test/yanshi_whitebox/bihai_east_whitebox": {
+			"group": "test_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/bihai_east_whitebox.tscn",
+			"uid": "uid://cy8jcts2m2smf"
+		},
+		"test/yanshi_whitebox/world/wb_courtyard_exterior": {
+			"group": "test_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/world/wb_courtyard_exterior.tscn",
+			"uid": ""
+		},
+		"test/yanshi_whitebox/world/wb_diorama_boundary": {
+			"group": "test_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/world/wb_diorama_boundary.tscn",
+			"uid": ""
+		},
+		"test/yanshi_whitebox/world/wb_east_room_props": {
+			"group": "test_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/world/wb_east_room_props.tscn",
+			"uid": ""
+		},
+		"test/yanshi_whitebox/world/wb_east_room_shell": {
+			"group": "test_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/world/wb_east_room_shell.tscn",
+			"uid": ""
+		},
+		"test/yanshi_whitebox/world/wb_mannequin_170": {
+			"group": "test_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/world/wb_mannequin_170.tscn",
+			"uid": ""
+		},
+		"ui/themes/sbx_ui_accent_pill": {
+			"group": "assets_ui",
+			"labels": [
+				"ui"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/ui/themes/sbx_ui_accent_pill.tres",
+			"uid": ""
+		},
+		"ui/themes/sbx_ui_hud_panel": {
+			"group": "assets_ui",
+			"labels": [
+				"ui"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/ui/themes/sbx_ui_hud_panel.tres",
+			"uid": ""
+		},
+		"ui/themes/sbx_ui_slot_card": {
+			"group": "assets_ui",
+			"labels": [
+				"ui"
+			],
+			"path": "res://src/test/wuwa_boss_pvp/assets/ui/themes/sbx_ui_slot_card.tres",
+			"uid": ""
+		},
+		"wuwa_study/env/models/bs_coastline_horizon": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/bs_coastline_horizon.glb",
+			"uid": "uid://b61302dndb1ik"
+		},
+		"wuwa_study/env/models/bs_crystal_cluster": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/bs_crystal_cluster.glb",
+			"uid": "uid://cufqnldp3pxvj"
+		},
+		"wuwa_study/env/models/bs_resonance_pylon": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/bs_resonance_pylon.glb",
+			"uid": "uid://b82egq1jtlep8"
+		},
+		"wuwa_study/env/models/bs_ruined_arch": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/bs_ruined_arch.glb",
+			"uid": "uid://ilpot3m73c6"
+		},
+		"wuwa_study/env/models/bs_sanctuary_plaza": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/bs_sanctuary_plaza.glb",
+			"uid": "uid://dhvru1q60qmrp"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion.glb",
+			"uid": "uid://dlo60mnaju6x4"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T2_Cit_Woo_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T2_Cit_Woo_01A_D.png",
+			"uid": "uid://dmsxcvjo8c1s0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T2_Com_Tre_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T2_Com_Tre_01A_D.png",
+			"uid": "uid://1xh2013n60th"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Bri_01C_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Bri_01C_D.png",
+			"uid": "uid://be0pm5eclbk21"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Con_02A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Con_02A_D.png",
+			"uid": "uid://bgeinddr55xbv"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Con_23A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Con_23A_D.png",
+			"uid": "uid://7ml5pk8pmhva"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_San_03A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_San_03A_D.png",
+			"uid": "uid://dchqrmh60ap3p"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Tre_05B_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Com_Tre_05B_D.png",
+			"uid": "uid://c4mt0p3l6youl"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Wha_Ice_02A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T4_Wha_Ice_02A_D.png",
+			"uid": "uid://dw5geo0kyfcbc"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cam_Doo_01A_D4": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cam_Doo_01A_D4.png",
+			"uid": "uid://qtidy12n4imx"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Bui_01A_D4": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Bui_01A_D4.png",
+			"uid": "uid://dpf6rcg5awskb"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Lig_02A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Lig_02A_D.png",
+			"uid": "uid://y7xatyxvxlwx"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Par_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Par_01A_D.png",
+			"uid": "uid://cpwr37n3t4hpv"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Roc_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Cit_Roc_01A_D.png",
+			"uid": "uid://cyejgruyewbio"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Com_Lig_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Com_Lig_01A_D.png",
+			"uid": "uid://dkbdqghthwclf"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Com_Tre_58A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Com_Tre_58A_D.png",
+			"uid": "uid://dbyvxe14k73rt"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Com_Veg_46A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Com_Veg_46A_D.png",
+			"uid": "uid://cbf4ob6slogr0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_01A_D.png",
+			"uid": "uid://bckfxqcs37ox7"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_02A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_02A_D.png",
+			"uid": "uid://bg50ocs7b4npc"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_04A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_04A_D.png",
+			"uid": "uid://br2q4dibfacw3"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_10A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Box_10A_D.png",
+			"uid": "uid://6ibfux7uvyqx"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_0": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_0.png",
+			"uid": "uid://3p3bbn5tqra0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_1": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_1.png",
+			"uid": "uid://decy5nuc8a3r6"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_10": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_10.png",
+			"uid": "uid://ccb0ablwfd0f3"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_11": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_11.png",
+			"uid": "uid://pudvrouehyea"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_12": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_12.png",
+			"uid": "uid://gjsroexqj0h6"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_13": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_13.png",
+			"uid": "uid://gpcvkhy2nmmn"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_15": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_15.png",
+			"uid": "uid://bp0ldnr4w5ydj"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_16": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_16.png",
+			"uid": "uid://uiry52xsyte2"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_18": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_18.png",
+			"uid": "uid://b25flt6c7nn3y"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_19": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_19.png",
+			"uid": "uid://bs4twqh65vu03"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_2": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_2.png",
+			"uid": "uid://dltlfnblx4ir0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_20": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_20.png",
+			"uid": "uid://c0e3ktlhwejpj"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_3": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_3.png",
+			"uid": "uid://cn4gf10qwxjtv"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_4": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_4.png",
+			"uid": "uid://c5vun0rrdm6cp"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_5": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_5.png",
+			"uid": "uid://cqxxp6hrmhury"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_6": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_6.png",
+			"uid": "uid://bxuavy7n8hpk4"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_7": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_7.png",
+			"uid": "uid://d1bl1od3qkeaw"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_8": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_8.png",
+			"uid": "uid://c24tcwldqrxd5"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_9": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Bui_01A_D_Array_9.png",
+			"uid": "uid://x1n10mn1peqw"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Des_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Des_01A_D.png",
+			"uid": "uid://cjonkf3xcvnr5"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Ele_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Ele_01A_D.png",
+			"uid": "uid://bwwrm0grb74hw"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Gla_01A_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_T_Loo_Gla_01A_D.png",
+			"uid": "uid://di5rx688rt2ih"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_bonsai_coral_albedo": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_bonsai_coral_albedo.png",
+			"uid": "uid://bkgk3biw4h512"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_bonsai_coral_emission": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_bonsai_coral_emission.png",
+			"uid": "uid://bckto01u4a2xy"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_lantern_core_emission": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_lantern_core_emission.png",
+			"uid": "uid://b73yngh3juoer"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_moon_screen_emission": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_moon_screen_emission.png",
+			"uid": "uid://ivhv0x2i4wq1"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t2_cit_woo_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t2_cit_woo_01a_m_std_mask_orm.png",
+			"uid": "uid://cfaand5tl85m6"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t2_cit_woo_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t2_cit_woo_01a_n_normalmap.png",
+			"uid": "uid://bdooa11fp62hf"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t2_com_tre_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t2_com_tre_01a_n_normalmap.png",
+			"uid": "uid://k81ogee0qc7b"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_bri_01c_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_bri_01c_m_std_mask_orm.png",
+			"uid": "uid://cbhawgcurohq4"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_bri_01c_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_bri_01c_n_normalmap.png",
+			"uid": "uid://5ox1ec2dj0iw"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_con_02a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_con_02a_m_std_mask_orm.png",
+			"uid": "uid://bnmkjn0h1ul20"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_con_02a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_con_02a_n_normalmap.png",
+			"uid": "uid://5b4qv4fpw53h"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_con_23a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_con_23a_n_normalmap.png",
+			"uid": "uid://bxvv5orgdjw4a"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_gla_01a_ma_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_gla_01a_ma_std_mask_orm.png",
+			"uid": "uid://qjs4f4lrfywg"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_san_03a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_san_03a_m_std_mask_orm.png",
+			"uid": "uid://napt8kjeipv6"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_san_03a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_san_03a_n_normalmap.png",
+			"uid": "uid://c37y2sag1qtm8"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_tre_05b_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_com_tre_05b_n_normalmap.png",
+			"uid": "uid://den46ywv25e7o"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_loo_mar_01a_ma_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_loo_mar_01a_ma_std_mask_orm.png",
+			"uid": "uid://cgnh2ja6mfm2a"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_loo_mar_01a_nb_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_loo_mar_01a_nb_normalmap.png",
+			"uid": "uid://cv8x6gf5a4n03"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_loo_met_04a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t4_loo_met_04a_m_std_mask_orm.png",
+			"uid": "uid://bw8d2x6b5ndqm"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cam_doo_01a_m4_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cam_doo_01a_m4_std_mask_orm.png",
+			"uid": "uid://fkss77hdux8k"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cam_doo_01a_n4_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cam_doo_01a_n4_normalmap.png",
+			"uid": "uid://bucl5d6y3jw25"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_bui_01a_m4_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_bui_01a_m4_std_mask_orm.png",
+			"uid": "uid://bvmp5nyvgsvyl"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_bui_01a_n4_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_bui_01a_n4_normalmap.png",
+			"uid": "uid://cgcue34bxgobj"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_lig_02a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_lig_02a_m_std_mask_orm.png",
+			"uid": "uid://kndr80wbfo67"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_lig_02a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_lig_02a_n_normalmap.png",
+			"uid": "uid://bw7hxcuuxnjc5"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_par_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_par_01a_m_std_mask_orm.png",
+			"uid": "uid://brhec45j3gev2"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_par_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_par_01a_n_normalmap.png",
+			"uid": "uid://drolxvrf3elo0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_roc_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_roc_01a_m_std_mask_orm.png",
+			"uid": "uid://b74v5t34y6vvj"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_roc_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_cit_roc_01a_n_normalmap.png",
+			"uid": "uid://cx0qvx4lwnbi5"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_com_lig_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_com_lig_01a_m_std_mask_orm.png",
+			"uid": "uid://cbew7xq3lluro"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_com_lig_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_com_lig_01a_n_normalmap.png",
+			"uid": "uid://dnbmv7vqkr865"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_01a_m_std_mask_orm.png",
+			"uid": "uid://thdmgcc0ggyh"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_01a_n_normalmap.png",
+			"uid": "uid://b0ud7df3tfwtr"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_02a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_02a_m_std_mask_orm.png",
+			"uid": "uid://s536t54qvgh8"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_02a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_02a_n_normalmap.png",
+			"uid": "uid://csogymwiqyjil"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_04a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_04a_m_std_mask_orm.png",
+			"uid": "uid://cftagaq0oprc5"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_04a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_04a_n_normalmap.png",
+			"uid": "uid://bftfwgp6osb5v"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_10a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_10a_m_std_mask_orm.png",
+			"uid": "uid://dhjycfawdflco"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_10a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_box_10a_n_normalmap.png",
+			"uid": "uid://vqqifq021kk2"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_0_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_0_std_mask_orm.png",
+			"uid": "uid://dlhg8midnfaon"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_10_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_10_std_mask_orm.png",
+			"uid": "uid://bem3438l8lo03"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_11_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_11_std_mask_orm.png",
+			"uid": "uid://bj5yn7ohh213q"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_12_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_12_std_mask_orm.png",
+			"uid": "uid://7oaxcu48n6is"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_13_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_13_std_mask_orm.png",
+			"uid": "uid://cmsgvjqqsasxv"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_15_gloss_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_15_gloss_mask_orm.png",
+			"uid": "uid://cxpbhowpr07gu"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_16_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_16_std_mask_orm.png",
+			"uid": "uid://bl6f6ujuxk0nu"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_18_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_18_std_mask_orm.png",
+			"uid": "uid://csl30a1mmng48"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_19_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_19_std_mask_orm.png",
+			"uid": "uid://bbrqhiedjgdga"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_1_gloss_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_1_gloss_mask_orm.png",
+			"uid": "uid://dd1ct33r6ucj0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_20_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_20_std_mask_orm.png",
+			"uid": "uid://ckic8sq3lcf1"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_2_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_2_std_mask_orm.png",
+			"uid": "uid://bhgprseq3bcnl"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_3_gloss_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_3_gloss_mask_orm.png",
+			"uid": "uid://d1ci48md06dbo"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_4_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_4_std_mask_orm.png",
+			"uid": "uid://b7skc0toksge8"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_5_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_5_std_mask_orm.png",
+			"uid": "uid://c6lx1q7atxb1a"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_6_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_6_std_mask_orm.png",
+			"uid": "uid://rytxowuco8q7"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_7_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_7_std_mask_orm.png",
+			"uid": "uid://npkiocrfxif0"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_8_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_8_std_mask_orm.png",
+			"uid": "uid://kxo04qeuvg00"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_9_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_m_array_9_std_mask_orm.png",
+			"uid": "uid://qsr5brm1vlsw"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_0_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_0_normalmap.png",
+			"uid": "uid://bxcsfkxy14wjn"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_10_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_10_normalmap.png",
+			"uid": "uid://bbphaxv2kpifo"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_11_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_11_normalmap.png",
+			"uid": "uid://dtpxov62dcw8r"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_12_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_12_normalmap.png",
+			"uid": "uid://dl12w5r1cvb13"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_13_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_13_normalmap.png",
+			"uid": "uid://p3af1lop5er1"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_15_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_15_normalmap.png",
+			"uid": "uid://83dgr6n48ojf"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_16_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_16_normalmap.png",
+			"uid": "uid://bmyiq5celxcor"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_18_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_18_normalmap.png",
+			"uid": "uid://doyf4xihsnxrm"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_19_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_19_normalmap.png",
+			"uid": "uid://cpgtrnvc3207o"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_1_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_1_normalmap.png",
+			"uid": "uid://dhq8b0c6tixu7"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_20_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_20_normalmap.png",
+			"uid": "uid://cc7fgwtdxlxnw"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_2_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_2_normalmap.png",
+			"uid": "uid://beiu2reouoh21"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_3_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_3_normalmap.png",
+			"uid": "uid://buvuvfoy6wi8o"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_4_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_4_normalmap.png",
+			"uid": "uid://bolbfa42oe7ro"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_5_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_5_normalmap.png",
+			"uid": "uid://cjnnc2kb7wgh7"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_6_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_6_normalmap.png",
+			"uid": "uid://2jdpacyjfbmj"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_7_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_7_normalmap.png",
+			"uid": "uid://cqamrowcut47y"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_8_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_8_normalmap.png",
+			"uid": "uid://lar7falplx3x"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_9_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_bui_01a_n_array_9_normalmap.png",
+			"uid": "uid://e0fl4l1tmrth"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_des_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_des_01a_m_std_mask_orm.png",
+			"uid": "uid://daq20kjayckn3"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_des_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_des_01a_n_normalmap.png",
+			"uid": "uid://ceh43xw3673v8"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_ele_01a_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_ele_01a_m_std_mask_orm.png",
+			"uid": "uid://cviafatmww6s5"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_ele_01a_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_loo_ele_01a_n_normalmap.png",
+			"uid": "uid://dj2sobjpd7e3c"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_pro_mus_01b_m_std_mask_orm": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_pro_mus_01b_m_std_mask_orm.png",
+			"uid": "uid://m3vkp1kcla6f"
+		},
+		"wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_pro_mus_01b_n_normalmap": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/models/mdl_wuwa_study_jinzhou_pavilion_tex_jinzhou_t_pro_mus_01b_n_normalmap.png",
+			"uid": "uid://du8qqj80gqlo1"
+		},
+		"wuwa_study/env/shaders/bs_crystal_glow": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/shaders/bs_crystal_glow.gdshader",
+			"uid": "uid://bfsxkdax5al3i"
+		},
+		"wuwa_study/env/shaders/bs_starry_water": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/shaders/bs_starry_water.gdshader",
+			"uid": "uid://ciuus6nsdlcgc"
+		},
+		"wuwa_study/env/shaders/bs_stone_wet": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/env/shaders/bs_stone_wet.gdshader",
+			"uid": "uid://beocryn72hrw8"
+		},
+		"wuwa_study/models/changli": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli.glb",
+			"uid": "uid://wqgnqe67ppj0"
+		},
+		"wuwa_study/models/changli_5xing": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_5xing.png",
+			"uid": "uid://bq5cftfc614t3"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Bangs_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Bangs_D.png",
+			"uid": "uid://y63dtjwvbomg"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Bangs_Hi": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Bangs_Hi.png",
+			"uid": "uid://ccburmkmbv71n"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Cloth_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Cloth_D.png",
+			"uid": "uid://bd2h4u2eai780"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Down_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Down_D.png",
+			"uid": "uid://ckv42c77kdy3g"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Down_Skin": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Down_Skin.png",
+			"uid": "uid://l6ai6rp8fge2"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Eye_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Eye_D.png",
+			"uid": "uid://cmf1ct1qlcqpj"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Face_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Face_D.png",
+			"uid": "uid://dwlu4bk2h2rbw"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Hair_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Hair_D.png",
+			"uid": "uid://sqe0ril6pr6j"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Hair_Hi": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Hair_Hi.png",
+			"uid": "uid://bmu1k5keajdfb"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Up_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Up_D.png",
+			"uid": "uid://ck751kodx18as"
+		},
+		"wuwa_study/models/changli_T_R2T1ChangLiMd10011Up_Skin": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_T_R2T1ChangLiMd10011Up_Skin.png",
+			"uid": "uid://ver4yjrsyvlx"
+		},
+		"wuwa_study/models/changli_bqb": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_bqb.png",
+			"uid": "uid://cicbtol1ugo4x"
+		},
+		"wuwa_study/models/changli_eyehi": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_eyehi.png",
+			"uid": "uid://jxraaiy0m35n"
+		},
+		"wuwa_study/models/changli_face+": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/changli_face+.png",
+			"uid": "uid://dkjhqw4c2dnpp"
+		},
+		"wuwa_study/models/shorekeeper": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper.glb",
+			"uid": "uid://b0a8f6kf1w82x"
+		},
+		"wuwa_study/models/shorekeeper_STAR shouanren": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_STAR shouanren.png",
+			"uid": "uid://cmb384glhkp6t"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Alpha_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Alpha_D.png",
+			"uid": "uid://dqu2du0c6hujo"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Bangs_D 134 108": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Bangs_D 134 108.png",
+			"uid": "uid://oewi0xefpcyt"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Bangs_D2": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Bangs_D2.png",
+			"uid": "uid://c1sgti8nywpoo"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Down_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Down_D.png",
+			"uid": "uid://dafs17joh6t00"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Down_D hexieyong": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Down_D hexieyong.png",
+			"uid": "uid://bifqbe6l0lnvi"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Eye_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Eye_D.png",
+			"uid": "uid://cm621pb4fc2vb"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Face_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Face_D.png",
+			"uid": "uid://cjlg81j6gg8li"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Hair_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Hair_D.png",
+			"uid": "uid://bb5n2l80ostfx"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Up": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Up.png",
+			"uid": "uid://ctdx6e06q1ia"
+		},
+		"wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Upal2": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_T_R2T1ShouanrenMd10011Upal2.png",
+			"uid": "uid://cic0ajfqjbdyt"
+		},
+		"wuwa_study/models/shorekeeper_cheek_00": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_cheek_00.png",
+			"uid": "uid://qsge4fywnaaa"
+		},
+		"wuwa_study/models/shorekeeper_heartby1010浣": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_heartby1010浣.png",
+			"uid": "uid://bjemumhobwg34"
+		},
+		"wuwa_study/models/shorekeeper_hi li": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_hi li.png",
+			"uid": "uid://bxwp0sbmbx66f"
+		},
+		"wuwa_study/models/shorekeeper_starby1010浣": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_starby1010浣.png",
+			"uid": "uid://rqanbqoppuar"
+		},
+		"wuwa_study/models/shorekeeper_yan": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_yan.png",
+			"uid": "uid://cqquxq651pd52"
+		},
+		"wuwa_study/models/shorekeeper_高光 公用": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/shorekeeper_高光 公用.png",
+			"uid": "uid://4puaahahk1ec"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Bangs_HM": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Bangs_HM.png",
+			"uid": "uid://d2meppsie733q"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Bangs_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Bangs_N.png",
+			"uid": "uid://bpjv7iwjhuwcc"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Cloth_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Cloth_N.png",
+			"uid": "uid://c28hgmwbfux2e"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Down_ID": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Down_ID.png",
+			"uid": "uid://bfh2jrdkyt0pf"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Down_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Down_N.png",
+			"uid": "uid://c6fetlbovlddu"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Eye_HET": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Eye_HET.png",
+			"uid": "uid://dwmr6al2ec0ig"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Face_HET": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Face_HET.png",
+			"uid": "uid://cad5pdwapxgio"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Face_ID": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Face_ID.png",
+			"uid": "uid://wxv4j18ky57r"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Hair_HM": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Hair_HM.png",
+			"uid": "uid://cg53ah6tewdpk"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Hair_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Hair_N.png",
+			"uid": "uid://d0ekmju274xj2"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Up_ID": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Up_ID.png",
+			"uid": "uid://b6al6co4bw5rr"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Up_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011Up_N.png",
+			"uid": "uid://cstu30lrvn2ye"
+		},
+		"wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011_Skin": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/changli/T_R2T1ChangLiMd10011_Skin.png",
+			"uid": "uid://df7dl62yhauwt"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Ahpla_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Ahpla_N.png",
+			"uid": "uid://bl7n6x20t77lx"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Bangs_HM": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Bangs_HM.png",
+			"uid": "uid://d3tr8xg13ugnp"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Bangs_LD": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Bangs_LD.png",
+			"uid": "uid://bd4wch1py4uvu"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Body_LD": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Body_LD.png",
+			"uid": "uid://blouchf2u0o5f"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Down_ID": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Down_ID.png",
+			"uid": "uid://dl8ttufibvst5"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Down_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Down_N.png",
+			"uid": "uid://cxr2uu8evm0kk"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Eye_HET": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Eye_HET.png",
+			"uid": "uid://cd7b4hkp11s87"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Face_HET": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Face_HET.png",
+			"uid": "uid://ch3rivivf1yat"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Face_ID": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Face_ID.png",
+			"uid": "uid://bnbbt2rmgovxt"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Hair_HM": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Hair_HM.png",
+			"uid": "uid://bq6x6x5dj16tx"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Hair_LD": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Hair_LD.png",
+			"uid": "uid://2v3j7ltexffl"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up02_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up02_D.png",
+			"uid": "uid://dvd8ubioypilm"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_ID": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_ID.png",
+			"uid": "uid://cmhfnq1xpke7"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_LD": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_LD.png",
+			"uid": "uid://c2gr1stnixhah"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_LD2": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_LD2.png",
+			"uid": "uid://1mlvexbmmw4r"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_N": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011Up_N.png",
+			"uid": "uid://bvyd1kdylunnx"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011_Skin": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_R2T1ShouanrenMd10011_Skin.png",
+			"uid": "uid://c8etuwhvfcaex"
+		},
+		"wuwa_study/models/textures/shorekeeper/T_StarrySkyNoise_D": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/models/textures/shorekeeper/T_StarrySkyNoise_D.png",
+			"uid": "uid://dpgr0573vffhe"
+		},
+		"wuwa_study/shaders/wuwa_character": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/shaders/wuwa_character.gdshader",
+			"uid": "uid://bkgv488g638qn"
+		},
+		"wuwa_study/shaders/wuwa_character_2sided": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/shaders/wuwa_character_2sided.gdshader",
+			"uid": "uid://do06ydlu21hqj"
+		},
+		"wuwa_study/shaders/wuwa_gauze": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/shaders/wuwa_gauze.gdshader",
+			"uid": "uid://i556sf0myfs5"
+		},
+		"wuwa_study/shaders/wuwa_outline": {
+			"group": "assets_wuwa_study",
+			"labels": [
+				"test",
+				"wuwa_study"
+			],
+			"path": "res://src/test/wuwa_study/shaders/wuwa_outline.gdshader",
+			"uid": "uid://dayn6qx1qi73x"
+		},
+		"yanshi_demo/resources/env_demo_day": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/env_demo_day.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/env_demo_midnight": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/env_demo_midnight.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_bg_card": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_bg_card.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_distant_ridge": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_distant_ridge.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_lake": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_lake.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_plaza_stone": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_plaza_stone.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_rail_stone": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_rail_stone.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_roof_fill": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_roof_fill.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_wall_fill": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_wall_fill.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mat_demo_wood_fill": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mat_demo_wood_fill.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/mesh_bg_panorama": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/mesh_bg_panorama.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_bed": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_bed.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_cabinet": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_cabinet.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_dresser": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_dresser.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_table": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_table.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_veranda_rail": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_veranda_rail.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_wall_10m": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_wall_10m.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_col_wall_7m": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_col_wall_7m.tres",
+			"uid": ""
+		},
+		"yanshi_demo/resources/shp_interact_2m": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/resources/shp_interact_2m.tres",
+			"uid": ""
+		},
+		"yanshi_demo/world/demo_courtyard_exterior": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/world/demo_courtyard_exterior.tscn",
+			"uid": ""
+		},
+		"yanshi_demo/world/demo_diorama_enclosure": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/world/demo_diorama_enclosure.tscn",
+			"uid": ""
+		},
+		"yanshi_demo/world/demo_east_room_props": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/world/demo_east_room_props.tscn",
+			"uid": ""
+		},
+		"yanshi_demo/world/demo_east_room_shell": {
+			"group": "assets_yanshi_demo",
+			"labels": [
+				"test",
+				"yanshi_demo"
+			],
+			"path": "res://src/test/yanshi_demo/world/demo_east_room_shell.tscn",
+			"uid": ""
+		},
+		"yanshi_whitebox/resources/env_wb_day": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/env_wb_day.tres",
+			"uid": "uid://cbuys1067y36q"
+		},
+		"yanshi_whitebox/resources/env_wb_midnight": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/env_wb_midnight.tres",
+			"uid": "uid://g08odhm0opi8"
+		},
+		"yanshi_whitebox/resources/mat_wb_bluestone": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_bluestone.tres",
+			"uid": "uid://c2gq2d8rk14h7"
+		},
+		"yanshi_whitebox/resources/mat_wb_candle": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_candle.tres",
+			"uid": "uid://bhgaupy22dy1d"
+		},
+		"yanshi_whitebox/resources/mat_wb_distant": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_distant.tres",
+			"uid": ""
+		},
+		"yanshi_whitebox/resources/mat_wb_ghost": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_ghost.tres",
+			"uid": "uid://drkmll2wwlfd8"
+		},
+		"yanshi_whitebox/resources/mat_wb_lake": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_lake.tres",
+			"uid": "uid://dfnnjvq8cdokl"
+		},
+		"yanshi_whitebox/resources/mat_wb_mannequin": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_mannequin.tres",
+			"uid": "uid://ci1ogp0r6uwfv"
+		},
+		"yanshi_whitebox/resources/mat_wb_railing": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_railing.tres",
+			"uid": "uid://b0osertf4hrqh"
+		},
+		"yanshi_whitebox/resources/mat_wb_roof_tile": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_roof_tile.tres",
+			"uid": ""
+		},
+		"yanshi_whitebox/resources/mat_wb_wall": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_wall.tres",
+			"uid": "uid://36orjwdrknww"
+		},
+		"yanshi_whitebox/resources/mat_wb_window": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_window.tres",
+			"uid": "uid://5dwfho4joyli"
+		},
+		"yanshi_whitebox/resources/mat_wb_wood": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/mat_wb_wood.tres",
+			"uid": "uid://cnomfotoy4kp2"
+		},
+		"yanshi_whitebox/resources/shape_mannequin_capsule": {
+			"group": "assets_yanshi_whitebox",
+			"labels": [
+				"test",
+				"yanshi_whitebox"
+			],
+			"path": "res://src/test/yanshi_whitebox/resources/shape_mannequin_capsule.tres",
+			"uid": "uid://da1gcyhrvoj1t"
 		}
 	},
 	"groups": {
@@ -110,6 +3085,71 @@
 			"deps": [],
 			"prefixes": [
 				"res://src/test/wuwa_boss_pvp/assets/arena/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"assets_common": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/assets/common/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		"assets_rendering_lab": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/rendering_lab/assets/",
+				"res://src/test/rendering_lab/shaders/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"assets_ui": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/assets/ui/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		"assets_wuwa_study": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_study/env/models/",
+				"res://src/test/wuwa_study/env/shaders/",
+				"res://src/test/wuwa_study/models/",
+				"res://src/test/wuwa_study/shaders/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		"assets_yanshi_demo": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/yanshi_demo/resources/",
+				"res://src/test/yanshi_demo/world/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"assets_yanshi_whitebox": {
+			"allow_scripts": false,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/yanshi_whitebox/resources/"
 			],
 			"restart_required": false,
 			"ship_in_base": false,
@@ -124,6 +3164,26 @@
 			"restart_required": false,
 			"ship_in_base": false,
 			"stage": "on_demand"
+		},
+		"features_core": {
+			"allow_scripts": true,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/core/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
+		},
+		"features_lobby": {
+			"allow_scripts": true,
+			"deps": [],
+			"prefixes": [
+				"res://src/test/wuwa_boss_pvp/features/lobby/"
+			],
+			"restart_required": true,
+			"ship_in_base": true,
+			"stage": "boot"
 		},
 		"framework": {
 			"allow_scripts": true,
@@ -143,6 +3203,56 @@
 			],
 			"prefixes": [
 				"res://src/test/wuwa_boss_pvp/features/gameplay/boss_pvp/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"test_rendering_lab": {
+			"allow_scripts": true,
+			"deps": [
+				"assets_rendering_lab"
+			],
+			"prefixes": [
+				"res://src/test/rendering_lab/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"test_wuwa_study": {
+			"allow_scripts": true,
+			"deps": [
+				"test_rendering_lab",
+				"assets_rendering_lab"
+			],
+			"prefixes": [
+				"res://src/test/wuwa_study/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"test_yanshi_demo": {
+			"allow_scripts": true,
+			"deps": [
+				"assets_yanshi_demo",
+				"test_yanshi_whitebox"
+			],
+			"prefixes": [
+				"res://src/test/yanshi_demo/"
+			],
+			"restart_required": false,
+			"ship_in_base": false,
+			"stage": "on_demand"
+		},
+		"test_yanshi_whitebox": {
+			"allow_scripts": true,
+			"deps": [
+				"assets_yanshi_whitebox"
+			],
+			"prefixes": [
+				"res://src/test/yanshi_whitebox/"
 			],
 			"restart_required": false,
 			"ship_in_base": false,

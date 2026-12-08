@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AddressableGroup" format=3 uid="uid://cduts0tus2j3q"]
+
+[ext_resource type="Script" uid="uid://drtgb0reenf03" path="res://addons/addressables/schema/addressable_entry.gd" id="1_x0vqc"]
+[ext_resource type="Script" uid="uid://dxdk803kdwohd" path="res://addons/addressables/schema/addressable_group.gd" id="2_02rcv"]
+
+[sub_resource type="Resource" id="Resource_6nd3e"]
+script = ExtResource("1_x0vqc")
+address_key = "yanshi_demo/resources"
+target_path = "res://src/test/yanshi_demo/resources/"
+is_folder = true
+labels = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_86g50"]
+script = ExtResource("1_x0vqc")
+address_key = "yanshi_demo/world"
+target_path = "res://src/test/yanshi_demo/world/"
+is_folder = true
+labels = PackedStringArray()
+
+[resource]
+script = ExtResource("2_02rcv")
+group_id = "assets_yanshi_demo"
+dependencies = PackedStringArray()
+default_labels = PackedStringArray("test", "yanshi_demo")
+entries = Array[ExtResource("1_x0vqc")]([SubResource("Resource_6nd3e"), SubResource("Resource_86g50")])
