@@ -17,7 +17,7 @@ const MODULES: Array[Dictionary] = [
 	{"id": &"haptic",  "required": [],          "optional": [&"input"]},
 	{"id": &"net",     "required": [],          "optional": [&"logger"]},
 	{"id": &"patch",   "required": [&"net"],    "optional": [&"logger"]},
-	{"id": &"auth",    "required": [],          "optional": [&"logger", &"clock", &"net"]},
+	{"id": &"auth",    "required": [],          "optional": [&"logger", &"net"]},
 	{"id": &"storage", "required": [],          "optional": [&"logger", &"net"]},
 	{"id": &"locale",  "required": [],          "optional": []},
 	{"id": &"shader",  "required": [&"asset"],  "optional": [&"logger"]},

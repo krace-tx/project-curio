@@ -93,4 +93,4 @@ docs/design/ui/
 
 - 代码目录、类型后缀与 GDScript 排版遵循 [godot_coding_standards.md](../../godot_coding_standards.md)。
 - 本规范补充 UI 层的图层命名、节点后缀、组件模板与页面骨架，二者冲突时以本规范的 UI 命名为准，并同步回写编码规范。
-- 场景根基类见 [base_scene.gd](../../../src/framework/servers/scene/base_scene.gd) 与 [base_scene_loading_overlay.gd](../../../src/framework/servers/scene/base_scene_loading_overlay.gd)。
+- 场景根基类见 [base_scene.gd](../../../src/framework/content/scene/base_scene.gd) 与 [base_scene_loading_overlay.gd](../../../src/framework/content/scene/base_scene_loading_overlay.gd)。

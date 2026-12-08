@@ -17,7 +17,7 @@ flowchart TD
 	Features["业务与分包特性层 res://src/features/"]
 	Assets["纯媒体自由分包仓库 res://src/assets/"]
 	Runtime["Framework 运行时组合根 res://src/framework/runtime/"]
-	Servers["Framework 17 大常驻服务 res://src/framework/servers/"]
+	Domains["Framework 五大能力分域 platform / content / media / device / systems"]
 	Core["Framework 零依赖内核 res://src/framework/core/"]
 	AddonsEngine["Addons 与 Godot 4.7 引擎底层"]
 
@@ -26,14 +26,14 @@ flowchart TD
 	AppHost --> Runtime
 	Features --> Runtime
 	Assets --> Runtime
-	Runtime --> Servers
-	Servers --> Core
+	Runtime --> Domains
+	Domains --> Core
 	Core --> AddonsEngine
 ```
 
-1. **框架层零业务耦合**：`src/framework/` 严禁引用任何 `src/app/`、`src/assets/`、`src/features/` 或 `src/test/` 的脚本、场景或业务资产路径；框架内部遵循 `runtime -> servers -> core` 单向 DAG。
+1. **框架层零业务耦合**：`src/framework/` 严禁引用任何 `src/app/`、`src/assets/`、`src/features/` 或 `src/test/` 的脚本、场景或业务资产路径；框架内部遵循 `runtime -> {systems, media, content, device, platform} -> core` 六域单向 DAG。
 2. **宿主与业务五域隔离**：`src/app/` 固定为 `boot / settings / account / session / ui` 五大宿主域，零具体玩法耦合；`src/features/` 二级固定为 `core / lobby / meta / gameplay / content` 五大业务域；跨业务模块仅通过目标模块的 `api/` 目录交互，局内外通过 `app/session/` 开局单与结算单解耦。
-3. **私有实现绝对隔离**：`src/app/`、`src/features/` 与 `src/test/` 只允许面向 `Base*` 门面与 `types/` 编程，严禁引用或实例化 `servers/*/internal/` 与 `runtime/internal/` 私有类。
+3. **私有实现绝对隔离**：`src/app/`、`src/features/` 与 `src/test/` 只允许面向 `Base*` 门面与 `types/` 编程，严禁引用或实例化框架各子模块 `internal/` 与 `runtime/internal/` 私有类。
 
 ### 2. Godot 基类选型第一性原理
 
@@ -41,10 +41,10 @@ flowchart TD
 
 | 基类类型 | 选型准则与内存调度特征 | 工程典型代表 |
 | :--- | :--- | :--- |
-| **`RefCounted`** | 纯逻辑、状态仓、门面 API、规则类与参数契约，离开作用域引用归零即释放 | [`Result`](../src/framework/core/types/result.gd)、[`BaseParams`](../src/framework/core/codec/base_params.gd)、[`TaskScope`](../src/framework/core/async/task_scope.gd)、`PlayerApi`、`SettingsApi` |
-| **`Node` / `Control` / `Node3D`** | 必须挂载场景树，驱动帧循环、硬件输入或承载渲染与引擎节点 | [`BaseScene`](../src/framework/servers/scene/base_scene.gd)、`BaseView`、`BaseDialog`、`BaseTextureButton` |
-| **`Resource`** | 编辑器可视化检视与 `.tres` 磁盘序列化资产 | [`LocaleConfig`](../src/framework/servers/locale/types/locale_config.gd)、`GameEnvConfig`、[`ShaderWarmupConfig`](../src/framework/servers/shader/types/shader_warmup_config.gd) |
-| **纯静态内核类** | 无状态纯函数与原语，严禁持有可变静态状态或业务引用 | [`core/types/`](../src/framework/core/types/_doc_types.md)、[`core/io/`](../src/framework/core/io/_doc_io.md)、[`core/codec/`](../src/framework/core/codec/_doc_codec.md)、[`core/object/`](../src/framework/core/object/_doc_object.md) |
+| **`RefCounted`** | 纯逻辑、状态仓、门面 API、规则类与参数契约，离开作用域引用归零即释放 | [`Result`](../src/framework/core/result/result.gd)、[`BaseParams`](../src/framework/core/codec/base_params.gd)、[`TaskScope`](../src/framework/core/lifecycle/task_scope.gd)、`PlayerApi`、`SettingsApi` |
+| **`Node` / `Control` / `Node3D`** | 必须挂载场景树，驱动帧循环、硬件输入或承载渲染与引擎节点 | [`BaseScene`](../src/framework/content/scene/base_scene.gd)、`BaseView`、`BaseDialog`、`BaseTextureButton` |
+| **`Resource`** | 编辑器可视化检视与 `.tres` 磁盘序列化资产 | [`LocaleConfig`](../src/framework/systems/locale/types/locale_config.gd)、`GameEnvConfig`、[`ShaderWarmupConfig`](../src/framework/media/shader/types/shader_warmup_config.gd) |
+| **纯静态内核类** | 无状态纯函数与原语，严禁持有可变静态状态或业务引用 | [`core/result/`](../src/framework/core/result/_doc_result.md)、[`core/crypto/`](../src/framework/core/crypto/_doc_crypto.md)、[`core/codec/`](../src/framework/core/codec/_doc_codec.md)、[`platform/io/`](../src/framework/platform/io/_doc_io.md) |
 
 ---
 
@@ -55,9 +55,9 @@ flowchart TD
 | 目录层级 | 语义定位 | 命名规则 | 标准正例 |
 | :--- | :--- | :--- | :--- |
 | **顶层源码域** | 架构核心层 | 单数或容器复数 | `src/framework/`、`src/app/`、`src/assets/`、`src/features/`、`src/test/` |
-| **框架三层结构** | 引擎分层域 | Godot 引擎风格 | `framework/core/`、`framework/servers/`、`framework/runtime/` |
-| **核心内核子域** | L0 技术能力域 | 5 个纯能力域 | `core/types/`、`core/async/`、`core/codec/`、`core/io/`、`core/object/` |
-| **框架服务目录** | L1 常驻服务域 | 单数 | `servers/asset/`、`servers/audio/`、`servers/logger/`、`servers/network/` |
+| **框架六域与组合根** | 正交技术分层域 | 六大领域加组合根 | `framework/core/`、`framework/platform/`、`framework/content/`、`framework/media/`、`framework/device/`、`framework/systems/`、`framework/runtime/` |
+| **核心内核子域** | L0 纯原语能力域 | 8 个单一职责子域 | `core/result/`、`core/logging/`、`core/lifecycle/`、`core/async/`、`core/codec/`、`core/memory/`、`core/crypto/`、`core/math/` |
+| **框架能力子系统** | 分域常驻服务域 | 单数 | `content/asset/`、`media/audio/`、`platform/logger/`、`platform/network/` |
 | **游戏宿主二级域** | L1 跨玩法宿主域 | 5 个标准域 | `app/boot/`、`app/settings/`、`app/account/`、`app/session/`、`app/ui/` |
 | **游戏业务二级域** | L2 玩法与内容域 | 5 个标准域 | `features/core/`、`features/lobby/`、`features/meta/`、`features/gameplay/`、`features/content/` |
 | **业务模块结构** | 模块内部职能区 | 语义对应单复数 | `api/`、`assets/`、`tables/`、`data/`、`model/`、`flows/`、`views/`、`sections/`、`widgets/`、`native/` |
@@ -82,7 +82,7 @@ flowchart TD
 - **`*State`**：界面与异步流易变活状态，如 `SplashBootState`。
 - **`*Data`**：内嵌于实体或状态的子数据结构，如 `DisplaySettingsData`。
 - **`*Context`**：多步流程工作台，如 `SplashBootContext`。
-- **`*Config`**：静态只读配置，如 `GameEnvConfig`、[`ShaderWarmupConfig`](../src/framework/servers/shader/types/shader_warmup_config.gd)。
+- **`*Config`**：静态只读配置，如 `GameEnvConfig`、[`ShaderWarmupConfig`](../src/framework/media/shader/types/shader_warmup_config.gd)。
 - **`*Params`**：跨场景路由或弹窗传参包，如 `SplashEnterParams`、`LoadingTransitionParams`。
 - **`*Api` / `*Events` / `*Rule`**：模块对外无状态门面、事件定义与纯规则计算类。
 
@@ -96,10 +96,10 @@ flowchart TD
 
 ### 5. 本地沙盒持久化与缓存规范
 
-完整沙盒规范参见 [`src/framework/servers/storage/_doc_storage.md`](../src/framework/servers/storage/_doc_storage.md)：
+完整沙盒规范参见 [`src/framework/platform/storage/_doc_storage.md`](../src/framework/platform/storage/_doc_storage.md)：
 
 - `src/app/` 与 `src/features/` 严禁出现裸 `"user://..."` 字符串字面量；
-- 仅允许 `data/*_entity.gd` 持久化类通过 [`StorageItem.for_config`](../src/framework/servers/storage/types/storage_item.gd#L52) 或 [`StorageItem.for_save`](../src/framework/servers/storage/types/storage_item.gd#L71) 构造存储项，且 `STORAGE_DOMAIN` 对齐模块名。
+- 仅允许 `data/*_entity.gd` 持久化类通过 [`StorageItem.for_config`](../src/framework/platform/storage/types/storage_item.gd#L52) 或 [`StorageItem.for_save`](../src/framework/platform/storage/types/storage_item.gd#L71) 构造存储项，且 `STORAGE_DOMAIN` 对齐模块名。
 
 ---
 
@@ -242,7 +242,7 @@ func _log_info(msg: String) -> void:
 ### 4. 全局类引用：`class_name` 直呼，禁止冗余 `preload` 别名
 
 - 凡已声明 `class_name` 的脚本如 `FileIO`、`SandboxFS`、`CryptoCipher`、`Result`、`BaseParams`，**一律直接使用全局类名**引用其静态方法、常量与类型：`CryptoCipher.decrypt_bytes(...)`。
-- **严禁**再写 `const _CryptoCipher = preload("res://src/framework/core/io/crypto_cipher.gd")` 这类路径别名：它与全局名指向同一个 `GDScript` 类对象，却会造成同一文件两种引用风格混用、路径硬编码导致移动文件即断链。
+- **严禁**再写 `const _CryptoCipher = preload("res://src/framework/core/crypto/crypto_cipher.gd")` 这类路径别名：它与全局名指向同一个 `GDScript` 类对象，却会造成同一文件两种引用风格混用、路径硬编码导致移动文件即断链。
 - 若新建 `class_name` 后 Headless 校验报 `Identifier "Xxx" not declared`，原因是全局类缓存未刷新：运行 `check_compliance.py`（内置缓存同步）或执行一次 `godot --headless --editor --quit`，**而不是**用 `preload` 绕过。
 - `preload` 脚本别名仅允许用于**未声明 `class_name`** 的脚本（如 `addons/` 插件内部类，刻意不污染全局命名空间）。
 
@@ -261,7 +261,7 @@ func _log_info(msg: String) -> void:
 ### 2. 显式依赖注入与服务定位器
 
 - **业务与测试层**：`src/app/`、`src/features/` 与 `src/test/` 通过全局门面 `App.<service>` 调用 17 大核心系统能力。
-- **框架层内部**：`src/framework/core/` 与 `src/framework/servers/` 内部严禁调用 `App.xxx`，依赖通过 [`FrameworkRuntime`](../src/framework/runtime/framework_runtime.gd) 构造注入并在 [`RuntimeServiceHost`](../src/framework/runtime/internal/runtime_service_host.gd) 校验拓扑。
+- **框架层内部**：`src/framework/` 下除 `runtime/` 外的六大领域内部严禁调用 `App.xxx`，依赖通过 [`FrameworkRuntime`](../src/framework/runtime/framework_runtime.gd) 构造注入并在 [`RuntimeServiceHost`](../src/framework/runtime/internal/runtime_service_host.gd) 校验拓扑。
 
 ---
 
@@ -272,13 +272,13 @@ func _log_info(msg: String) -> void:
 | 物理域 | 继承基类 | 允许职责 | 禁止事项 |
 | :--- | :--- | :--- | :--- |
 | **`features/meta/*/data/`** | `RefCounted` / `BaseParams` / `Resource` | 纯无头持久化实体、内存仓、纯函数规则与子数据结构 | 严禁继承或实例化任何 `Node`、严禁 `.tscn` 或媒体资产引用 |
-| **场景入口装配壳** | [`BaseScene`](../src/framework/servers/scene/base_scene.gd)<br>`BaseDialog` | 有效行 `≤ 140`：生命周期装配、连接视图信号与流程编排 | 严禁跨级抓取深层控件或堆砌巨型状态机 |
+| **场景入口装配壳** | [`BaseScene`](../src/framework/content/scene/base_scene.gd)<br>`BaseDialog` | 有效行 `≤ 140`：生命周期装配、连接视图信号与流程编排 | 严禁跨级抓取深层控件或堆砌巨型状态机 |
 | **`views/` & `hud/`** | `BaseView` / `Control` / `Node3D` | 视觉排版、`%UniqueName` 寻址、动画插值与向外发信号 | 严禁直调 `App.storage`、`App.net`、`App.auth` |
 
 ### 场景与通用控件规范
 
 1. **模块入口**：界面入口如 `splash_screen.tscn` + `splash_screen.gd` 与弹窗置于模块根目录；主界面根脚本如 `splash_view.gd` 及预制体置于 `views/`。
-2. **顶层场景根节点**：继承 [`BaseScene`](../src/framework/servers/scene/base_scene.gd)，切场统一走 `App.scene.replace` / `push` / `pop` 与 `ScenePaths` 常量。
+2. **顶层场景根节点**：继承 [`BaseScene`](../src/framework/content/scene/base_scene.gd)，切场统一走 `App.scene.replace` / `push` / `pop` 与 `ScenePaths` 常量。
 3. **场景内 UI 根节点**：名称固定 `UI`，按视图边界封装独立渲染逻辑。
 4. **模态弹窗与按钮**：弹窗继承 `BaseDialog` 并经 `DialogManager` 打开；交互按钮使用 `BaseTextureButton`。
 
@@ -288,7 +288,7 @@ func _log_info(msg: String) -> void:
 
 ### 1. 可失败操作统一返回 `Result`
 
-凡涉及磁盘读写、网络请求、资源加载、键位录制、存档迁移等可能失败的操作，**必须返回 [`Result`](../src/framework/core/types/result.gd)**，错误码遵循 `"{Module}.{Reason}"` 标准格式：
+凡涉及磁盘读写、网络请求、资源加载、键位录制、存档迁移等可能失败的操作，**必须返回 [`Result`](../src/framework/core/result/result.gd)**，错误码遵循 `"{Module}.{Reason}"` 标准格式：
 
 ```gdscript
 # 构造标准错误或携带上下文的可重试错误
@@ -307,7 +307,7 @@ if res.is_err():
 Godot 4 的 `await` 协程在等待期间若宿主节点被销毁（如玩家快速切走场景或关闭弹窗），协程恢复后继续访问节点成员会直接引发 **Use-After-Free (`previously freed instance`) 崩溃**。全工程强制执行以下防护准则：
 
 1. **在 `BaseScene` / `BaseView` / `BaseDialog` 内部**：
-   - 执行受保护的异步任务、并发收集（`gather`）、竞态抢占（`race`）或延时等待（`sleep`）时，统一使用宿主自带的 `task_scope`（[`TaskScope`](../src/framework/core/async/task_scope.gd)）；
+   - 执行受保护的异步任务、并发收集（`gather`）、竞态抢占（`race`）或延时等待（`sleep`）时，统一使用宿主自带的 `task_scope`（[`TaskScope`](../src/framework/core/lifecycle/task_scope.gd)）；
    - 发起网络请求时传入 `task_scope.get_token()`（[`CancellationToken`](../src/framework/core/async/cancellation_token.gd)），界面关闭或场景退栈时自动中止传输并拦截过期回调。
 2. **在普通 `Node` 内部延时等待**：
    - 统一使用静态守卫方法 `if (await TaskScope.wait(self, 0.5)).is_err(): return`，**严禁**裸写 `await get_tree().create_timer(0.5).timeout` 后不检查实例有效性直接操作节点。
@@ -331,7 +331,7 @@ func _on_enter(_params: BaseParams = null) -> void:
 
 1. **状态监听显式解绑**：根装配器在连接状态对象信号后，必须在 `_on_exit()` 中断开连接；自定义 `RefCounted` 辅助类持有节点引用时须提供 `dispose()`。
 2. **全局 `EventBus` 订阅优先使用 `on_scoped`**：在任何 `Node` 子类中订阅动态领域事件，一律使用 `EventBus.on_scoped(ProfileEvents.EVENT_PROFILE_UPDATED, self, _on_xxx)`，确保节点退树时自动注销回调。
-3. **底层基建持有宿主节点使用 `instance_id`**：长生命周期辅助对象如 [`TaskScope`](../src/framework/core/async/task_scope.gd) 引用宿主 `Node` 时，内部仅存储 `host.get_instance_id()` 并通过 `instance_from_id()` 动态还原，从根源斩断引用环路。
+3. **底层基建持有宿主节点使用 `instance_id`**：长生命周期辅助对象如 [`TaskScope`](../src/framework/core/lifecycle/task_scope.gd) 引用宿主 `Node` 时，内部仅存储 `host.get_instance_id()` 并通过 `instance_from_id()` 动态还原，从根源斩断引用环路。
 
 ---
 
@@ -342,9 +342,9 @@ func _on_enter(_params: BaseParams = null) -> void:
 1. **热路径同步直通**：
    - 高频触发的音效播放 `App.audio.play_sfx()` 与已预热贴图读取 `App.asset.get_cached()` 必须走同步内存缓存直通，**零 `await` 协程状态机分配、零帧延迟**。
 2. **帧循环内零开方与零堆分配**：
-   - 在 `_process` / `_physics_process` 距离探测、交互范围、圆环与扇形判定中，统一调用 [`SpatialMath`](../src/framework/core/object/spatial_math.gd) 的 `is_within_radius`、`is_within_ring`、`is_within_cone`，内部全链路采用平方距离与点积平方比较，杜绝高频 `sqrt` 与 `atan2` 开销。
+   - 在 `_process` / `_physics_process` 距离探测、交互范围、圆环与扇形判定中，统一调用 [`SpatialMath`](../src/framework/core/math/spatial_math.gd) 的 `is_within_radius`、`is_within_ring`、`is_within_cone`，内部全链路采用平方距离与点积平方比较，杜绝高频 `sqrt` 与 `atan2` 开销。
 3. **高频资源缓存与着色器预热**：
-   - 严禁在运行热帧内直接执行未预热的着色器编译与高频重复磁盘加载；加载期经由 [`BaseShaderSystem`](../src/framework/servers/shader/base_shader_system.gd) 与 `App.asset` 完成预热，运行期经由 [`BudgetCache`](../src/framework/core/object/budget_cache.gd) 与 [`CooldownScheduler`](../src/framework/core/async/cooldown_scheduler.gd) 控制预算与节流。
+   - 严禁在运行热帧内直接执行未预热的着色器编译与高频重复磁盘加载；加载期经由 [`BaseShaderSystem`](../src/framework/media/shader/base_shader_system.gd) 与 `App.asset` 完成预热，运行期经由 [`BudgetCache`](../src/framework/core/memory/budget_cache.gd) 与 [`CooldownScheduler`](../src/framework/core/async/cooldown_scheduler.gd) 控制预算与节流。
 4. **高频音效与震动防爆节流**：
    - 音效统一经由 `App.audio.play_sfx()`，内置 16 通道空闲优先声道池与 `30ms` 同音限频；
    - 触觉反馈统一经由 `App.haptic.light() / medium() / heavy()`，内置 `25ms` 高频节流窗与高优先级防打断保护。

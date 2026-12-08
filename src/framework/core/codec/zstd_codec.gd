@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 带精确原始长度头的内存二进制帧压缩编解码器。[br]
 ##
-## 定位：归属 core/codec 编解码内核，与 ResourceCodec、VariantCodec、ImageCodec 并列负责原始字节流帧压缩。[br]
+## 定位：归属 core/codec 编解码内核，与 ResourceCodec、VariantCodec 并列负责原始字节流帧压缩。[br]
 ## 核心流程：compress_bytes 写入 FWKZ 帧头与原始长度后执行 ZSTD 压缩 -> decompress_bytes 校验魔数与防炸弹上限后按精确长度解压。[br]
 ## 依赖边界：仅依赖 Result 与 FrameworkError，零文件系统与上层服务依赖。
 

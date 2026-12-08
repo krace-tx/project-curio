@@ -20,7 +20,7 @@ description: >-
        │
        ▼
 是否涉及以下动作？
-├── 1. 新建或重构 src/framework/{core,servers,runtime}/、src/bootstrap/、src/features/<domain>/
+├── 1. 新建或重构 src/framework/{core,platform,content,media,device,systems,runtime}/、src/app/、src/features/<domain>/
 ├── 2. 新建或修改继承自 BaseScene / BaseView / BaseDialog / BaseParams / Base* 门面的脚本
 ├── 3. 调用全局服务、事件总线或模块 API（App.xxx, EventBus, ScenePaths, *_api.gd）
 ├── 4. 设计领域数据与契约（*Config, *Entity, *Store, *State, *Data, *Params, *Context）
@@ -89,9 +89,9 @@ flowchart LR
 │  📚 [SKILL] framework-aware 已激活                          │
 │  ─────────────────────────────────────────────────────────  │
 │  • 已查阅文档:                                              │
-│    - src/framework/servers/scene/_doc_scene.md              │
+│    - src/framework/content/scene/_doc_scene.md              │
 │    - src/framework/core/_doc_core.md                        │
-│  • 遵循约束: 方案 C 三层单向依赖、100% 静态类型与 R01~R21   │
+│  • 遵循约束: 六域单向无环 DAG、100% 静态类型与 R01~R21      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -118,24 +118,24 @@ python3 .agents/skills/framework-aware/scripts/check_compliance.py --json
 | **`R01`** | 网络门面命名 | 统一使用 `App.net`，严禁已废弃的 `App.network` |
 | **`R02`** | 编解码基建路径 | 统一使用 `src/framework/core/codec/`，禁用旧 `infra/param/` 与 `infra/params/` |
 | **`R03`** | 视频资产容器 | 统一使用复数 `assets/videos/` 容器路径 |
-| **`R04`** | 日志服务路径 | 统一使用完整名词 `src/framework/servers/logger/` |
-| **`R05`** | 显示与视频层 UI 解耦 | `src/framework/servers/display/` 与 `video/` 内零业务弹窗与硬编码 UI 遮罩 |
-| **`R06`** | 方案 C 三层拓扑与 5 域约束 | `src/framework/` 严格锁定 `core/servers/runtime`，`core/` 仅允许 `types/async/codec/io/object` 五域且禁止 `utils/` 与 `impl/`；校验 `app/assets/features/test` 与 `pack.json` |
+| **`R04`** | 框架六域规范路径 | 严禁遗留 `framework/servers/` 或 `core/{types,object,io}/` 旧路径 |
+| **`R05`** | 显示与视频层 UI 解耦 | `src/framework/device/display/` 与 `media/video/` 内零业务弹窗与硬编码 UI 遮罩 |
+| **`R06`** | 六域拓扑与模板约束 | `src/framework/` 锁定六域加 `runtime`，`core/` 限定八大单一职责子域且禁止 `utils/` 与 `impl/`；校验 `app/assets/features/test` 与 `pack.json` |
 | **`R07`** | 框架与通用插件纯净边界 | `src/framework/` 与通用 `addons/` 零业务路径与具体项目标识泄漏 |
-| **`R08`** | 框架内部显式 DI | `src/framework/core/` 与 `src/framework/servers/` 内部零 `App.xxx` 隐式调用 |
-| **`R09`** | 核心服务依赖清单 | 17 大核心服务 `servers/*/internal/` 主实现类声明 `MODULE_ID` / `REQUIRED_MODULES` / `OPTIONAL_MODULES` |
-| **`R10`** | 门面边界隔离 | `bootstrap`、`modules` 与 `test` 严禁引用 `framework/servers/*/internal/` 与 `framework/runtime/internal/` 私有类 |
+| **`R08`** | 框架内部显式 DI | `src/framework/` 除 `runtime/` 外的六大领域内部零 `App.xxx` 隐式调用 |
+| **`R09`** | 核心子系统依赖清单 | 17 大常驻子系统 `internal/` 主实现类声明 `MODULE_ID` / `REQUIRED_MODULES` / `OPTIONAL_MODULES` |
+| **`R10`** | 门面边界隔离 | `app`、`features` 与 `test` 严禁引用 `framework/*/*/internal/` 与 `framework/runtime/internal/` 私有类 |
 | **`R11`** | 内核角色命名与反杂物袋门禁 | 统一使用 `ImageCodec`、`ResourceCodec`、`ZstdCodec`、`FileIO`、`SandboxFS`、`CryptoDigest`、`CryptoCipher`、`MemoryMeter`、`NodeTree`、`SpatialMath`、`Uuid`、`Version`、`TimeFormat`，严禁 `*Utils` / `*Helper` / `*Ops` 回流 |
 | **`R12`** | GDScript 编译与静态类型 | Godot Headless 全量 `.gd` 编译 0 Error、0 Warning |
 | **`R13`** | 日志规范 | `src/` 下严禁残留原生 `print()`，统一走 `App.logger` |
 | **`R14`** | 统一资产池与分包归属 | 媒体资产统一置于 `src/assets/` 并按 `pack.json` 灵活切片；`framework/`、`app/boot/` 与 `data/` 零资产引用；禁跨包私引 |
 | **`R15`** | 全局类名直呼 | 已声明 `class_name` 的脚本严禁使用 `preload`/`load` 冗余别名 |
 | **`R16`** | 沙盒双层拓扑与领域归属 | 业务层零裸 `"user://"`；仅 `data/*_entity.gd` 可调用 `StorageItem.for_config/for_save` 且 `STORAGE_DOMAIN` 对齐模块名 |
-| **`R17`** | 三层防火墙与包边界 | `core/` 零上向引用 `servers/` 与 `runtime/`；`servers/` 零引用 `runtime/` 且禁止跨服穿透 `internal/`；业务域存在时校验 3+1 与分包边界 |
-| **`R18`** | 模块类名前缀隔离 | `lobby/system/gameplay/content` 类名对齐模块域名 |
+| **`R17`** | 六域防火墙与包边界 | 强制校验六域单向无环 DAG、`core` 内部无环依赖及子模块 `internal/` 跨模块隔离；校验业务 3+1 与分包边界 |
+| **`R18`** | 模块类名前缀隔离 | `lobby/meta/gameplay/content` 类名对齐模块域名 |
 | **`R19`** | 反上帝类行数与函数熔断 | 有效代码行：装配壳 ≤ 140，普通脚本 ≤ 220，单函数体 ≤ 55 |
-| **`R20`** | 活体 `_doc_*.md` 与索引零死链 | 框架三层、五内核域、17 服务与活跃模块必配 `_doc_<name>.md`，链接与 `keyword_matrix.md` 路径 100% 有效 |
-| **`R21`** | `.spck` 虚拟路径防枚举门禁 | 除底层 `core/io/sandbox_fs.gd` 外严禁裸调 `DirAccess` 或 `ResourceLoader.list_directory` |
+| **`R20`** | 活体 `_doc_*.md` 与索引零死链 | 框架六域、八内核子域、17 子系统与活跃模块必配 `_doc_<name>.md`，链接与 `keyword_matrix.md` 路径 100% 有效 |
+| **`R21`** | `.spck` 虚拟路径防枚举门禁 | 除底层 `platform/io/sandbox_fs.gd` 外严禁裸调 `DirAccess` 或 `ResourceLoader.list_directory` |
 
 ---
 

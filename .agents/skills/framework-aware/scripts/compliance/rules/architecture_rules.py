@@ -11,8 +11,20 @@ from typing import Dict, Set
 from ..context import MODULE_STRUCT_DIRS, WorkspaceContext
 from ..models import RuleResult, Violation
 
-FRAMEWORK_LAYERS: Set[str] = {"core", "servers", "runtime"}
-FRAMEWORK_CORE_SUBDIRS: Set[str] = {"types", "async", "codec", "io", "object"}
+FRAMEWORK_LAYERS: Set[str] = {"core", "platform", "content", "media", "device", "systems", "runtime"}
+FRAMEWORK_CORE_SUBDIRS: Set[str] = {"result", "logging", "lifecycle", "async", "codec", "memory", "crypto", "math"}
+FRAMEWORK_OPTIONAL_CORE_SUBDIRS: Set[str] = {"di", "reactive"}
+FRAMEWORK_DOMAIN_MODULES: Dict[str, Set[str]] = {
+    "platform": {"io", "env", "logger", "network", "storage", "auth"},
+    "content": {"asset", "patch", "scene"},
+    "media": {"audio", "video", "shader"},
+    "device": {"display", "input", "cursor", "haptic"},
+    "systems": {"clock", "locale"},
+}
+FRAMEWORK_CAPABILITY_MODULES: Set[str] = {"platform/io"}
+FRAMEWORK_EXTRA_PUBLIC_ROOT_FILES: Dict[str, Set[str]] = {
+    "content/asset": {"image_codec.gd", "image_codec.gd.uid"},
+}
 APP_SUBDIRS: Set[str] = {"boot", "settings", "account", "session", "ui"}
 MODULE_DOMAIN_FOLDERS = ("core", "lobby", "meta", "gameplay", "content")
 MODULE_CONTAINER_DOMAINS = {"meta", "gameplay", "content"}
@@ -35,20 +47,20 @@ def module_asset_domain(mod_id: str) -> str:
 
 
 def check_display_video_ui_decoupling(ctx: WorkspaceContext) -> RuleResult:
-    """R05: Ensure framework display and video servers contain no business UI dialog, toast, or overlay scripts."""
+    """R05: Ensure framework display and video modules contain no business UI dialog, toast, or overlay scripts."""
     res = RuleResult(
         rule_id="R05",
         title="Display & Video Layer UI Decoupling",
-        pass_summary="Display and video servers contain zero hardcoded UI overlays or dialogs",
-        fail_header="Business UI dialog, toast, or overlay scripts found in 'framework/servers/display|video'",
+        pass_summary="Display and video modules contain zero hardcoded UI overlays or dialogs",
+        fail_header="Business UI dialog, toast, or overlay scripts found in 'framework/device/display' or 'framework/media/video'",
     )
     re_ui_script = re.compile(r"(dialog|modal|toast|overlay)", re.IGNORECASE)
     for sf in ctx.iter_files(
-        prefixes=("src/framework/servers/display/", "src/framework/servers/video/"),
+        prefixes=("src/framework/device/display/", "src/framework/media/video/"),
         exts=(".gd",),
     ):
         if re_ui_script.search(sf.path.name):
-            res.errors.append(Violation(location=sf.rel_path, message="Forbidden UI script in framework server"))
+            res.errors.append(Violation(location=sf.rel_path, message="Forbidden UI script in framework module"))
     return res
 
 
@@ -286,8 +298,8 @@ def _validate_app_dir(app_root: Path, res: RuleResult) -> None:
             )
 
 
-def _validate_framework_scheme_c(fw_root: Path, res: RuleResult) -> None:
-    """Validate Scheme C 3-layer topology inside src/framework: core, servers, and runtime."""
+def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
+    """Validate 6-domain + runtime orthogonal topology inside src/framework."""
     allowed_root_files = {"_doc_framework.md", "_doc_module_standard.md", "pack.json"}
     for child in sorted(fw_root.iterdir()):
         if child.name.startswith("."):
@@ -313,26 +325,27 @@ def _validate_framework_scheme_c(fw_root: Path, res: RuleResult) -> None:
                 Violation(location=f"src/framework/{req_layer}", message=f"Missing required framework layer '{req_layer}/'")
             )
 
+    allowed_core_subdirs = FRAMEWORK_CORE_SUBDIRS | FRAMEWORK_OPTIONAL_CORE_SUBDIRS
     core_root = fw_root / "core"
     if core_root.is_dir():
         for child in sorted(core_root.iterdir()):
             if child.name.startswith("."):
                 continue
             if child.is_dir():
-                if child.name not in FRAMEWORK_CORE_SUBDIRS:
+                if child.name not in allowed_core_subdirs:
                     res.errors.append(
                         Violation(
                             location=f"src/framework/core/{child.name}",
-                            message=f"Unexpected core subdirectory '{child.name}'; allowed: {sorted(FRAMEWORK_CORE_SUBDIRS)}",
+                            message=f"Unexpected core subdirectory '{child.name}'; allowed: {sorted(allowed_core_subdirs)}",
                         )
                     )
                 else:
                     gd_files = [p for p in child.glob("*.gd") if p.is_file()]
-                    if len(gd_files) < 2:
+                    if len(gd_files) < 1:
                         res.errors.append(
                             Violation(
                                 location=f"src/framework/core/{child.name}",
-                                message="Single-file classification folder forbidden inside 'core/'",
+                                message="Empty core subdomain folder forbidden inside 'core/'",
                             )
                         )
             elif child.name != "_doc_core.md" and not child.name.endswith(".uid"):
@@ -348,22 +361,53 @@ def _validate_framework_scheme_c(fw_root: Path, res: RuleResult) -> None:
                     Violation(location=f"src/framework/core/{req_sub}", message=f"Missing core subdomain '{req_sub}/'")
                 )
 
-    servers_root = fw_root / "servers"
-    if servers_root.is_dir():
-        for child in sorted(servers_root.iterdir()):
+    for domain, allowed_mods in sorted(FRAMEWORK_DOMAIN_MODULES.items()):
+        dom_root = fw_root / domain
+        if not dom_root.is_dir():
+            continue
+        expected_dom_doc = f"_doc_{domain}.md"
+        for child in sorted(dom_root.iterdir()):
             if child.name.startswith("."):
                 continue
             if child.is_file():
-                if child.name != "_doc_servers.md" and not child.name.endswith(".uid"):
+                if child.name != expected_dom_doc and not child.name.endswith(".uid"):
                     res.errors.append(
                         Violation(
-                            location=f"src/framework/servers/{child.name}",
-                            message="Root of 'src/framework/servers/' may only contain '_doc_servers.md' and server folders",
+                            location=f"src/framework/{domain}/{child.name}",
+                            message=f"Root of 'src/framework/{domain}/' may only contain '{expected_dom_doc}' and module folders",
                         )
                     )
                 continue
-            srv = child.name
-            allowed_doc = f"_doc_{srv}.md"
+            mod = child.name
+            dom_mod_key = f"{domain}/{mod}"
+            if mod not in allowed_mods:
+                res.errors.append(
+                    Violation(
+                        location=f"src/framework/{dom_mod_key}",
+                        message=f"Unexpected module '{mod}/' inside '{domain}/'; allowed: {sorted(allowed_mods)}",
+                    )
+                )
+                continue
+            allowed_doc = f"_doc_{mod}.md"
+            if dom_mod_key in FRAMEWORK_CAPABILITY_MODULES:
+                gd_files = [p for p in child.glob("*.gd") if p.is_file()]
+                if len(gd_files) < 1:
+                    res.errors.append(
+                        Violation(location=f"src/framework/{dom_mod_key}", message="Empty capability module forbidden")
+                    )
+                for sub in sorted(child.iterdir()):
+                    if sub.name.startswith("."):
+                        continue
+                    if sub.is_dir() or not (sub.name == allowed_doc or sub.name.endswith((".gd", ".gd.uid"))):
+                        res.errors.append(
+                            Violation(
+                                location=f"src/framework/{dom_mod_key}/{sub.name}",
+                                message=f"Capability module '{dom_mod_key}' may only hold '{allowed_doc}' and '*.gd' files",
+                            )
+                        )
+                continue
+
+            extra_root_files = FRAMEWORK_EXTRA_PUBLIC_ROOT_FILES.get(dom_mod_key, set())
             for sub in sorted(child.iterdir()):
                 if sub.name.startswith("."):
                     continue
@@ -371,27 +415,28 @@ def _validate_framework_scheme_c(fw_root: Path, res: RuleResult) -> None:
                     if sub.name == "impl":
                         res.errors.append(
                             Violation(
-                                location=f"src/framework/servers/{srv}/impl",
+                                location=f"src/framework/{dom_mod_key}/impl",
                                 message="Legacy 'impl/' directory forbidden; rename to 'internal/'",
                             )
                         )
                     elif sub.name not in {"types", "internal"}:
                         res.errors.append(
                             Violation(
-                                location=f"src/framework/servers/{srv}/{sub.name}",
-                                message=f"Unexpected subdirectory '{sub.name}/' inside server '{srv}'",
+                                location=f"src/framework/{dom_mod_key}/{sub.name}",
+                                message=f"Unexpected subdirectory '{sub.name}/' inside '{dom_mod_key}'",
                             )
                         )
                 else:
                     is_allowed = (
                         sub.name == allowed_doc
                         or (sub.name.startswith("base_") and sub.name.endswith((".gd", ".gd.uid")))
+                        or sub.name in extra_root_files
                     )
                     if not is_allowed:
                         res.errors.append(
                             Violation(
-                                location=f"src/framework/servers/{srv}/{sub.name}",
-                                message=f"Server root may only hold '{allowed_doc}' and 'base_*.gd' facades",
+                                location=f"src/framework/{dom_mod_key}/{sub.name}",
+                                message=f"Subsystem '{dom_mod_key}' root may only hold '{allowed_doc}' and 'base_*.gd' facades",
                             )
                         )
 
@@ -499,12 +544,12 @@ def _validate_assets_dir(ctx: WorkspaceContext, assets_root: Path, re_snake: re.
 
 
 def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
-    """R06: Enforce Scheme C framework layout and 5-domain template topology under src/{framework,app,assets,features,test}."""
+    """R06: Enforce 6-domain + runtime framework layout and 5-domain template topology under src/{framework,app,assets,features,test}."""
     res = RuleResult(
         rule_id="R06",
-        title="Framework Scheme C & Template Topology",
-        pass_summary="Scheme C framework layout and template topology under framework/app/assets/features/test verified",
-        fail_header="Framework Scheme C, template directory topology, pack.json, or legacy path violation",
+        title="Framework 6-Domain & Template Topology",
+        pass_summary="6-domain framework layout and template topology under framework/app/assets/features/test verified",
+        fail_header="Framework 6-domain topology, template directory topology, pack.json, or legacy path violation",
     )
 
     src_root = ctx.root / "src"
@@ -544,7 +589,7 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
 
     fw_root = src_root / "framework"
     if fw_root.is_dir():
-        _validate_framework_scheme_c(fw_root, res)
+        _validate_framework_topology(fw_root, res)
 
     re_snake = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
     seen_pack_ids: dict = {}
@@ -593,7 +638,7 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
             )
 
     re_legacy_res_path = re.compile(
-        r"res://src/(?:shared|game|resources|modules/(?:boot|hub|game)|framework/(?:contracts|infra|util|modules|core/utils))/"
+        r"res://src/(?:shared|game|resources|modules/(?:boot|hub|game)|framework/(?:contracts|infra|util|modules|servers|core/(?:utils|types|object|io)))/"
     )
     for sf in ctx.iter_files(prefixes=("src/",), exts=(".gd", ".tscn", ".tres")):
         for ln, text in sf.code_lines:
@@ -607,7 +652,8 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
 
     re_legacy_dir = re.compile(
         r"src/(?:shared/|modules/(?:boot|hub|game)/|game/(?:shared|features|bootstrap)/|"
-        r"framework/(?:contracts|infra|util|modules|core/utils)/|framework/servers/[a-z0-9_]+/impl/|framework/runtime/impl/)"
+        r"framework/(?:contracts|infra|util|modules|servers|core/(?:utils|types|object|io))/|"
+        r"framework/[a-z0-9_]+/[a-z0-9_]+/impl/|framework/runtime/impl/)"
     )
     re_legacy_mvc = re.compile(
         r"src/(?:game|modules|features|shared|app)/[A-Za-z0-9_/<>*]+/(service|services|presenter|presenters|entities)/"
@@ -637,44 +683,44 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
 
 
 def check_module_dependency_manifests(ctx: WorkspaceContext) -> RuleResult:
-    """R09: Verify all 17 core servers declare MODULE_ID, REQUIRED_MODULES, and OPTIONAL_MODULES."""
+    """R09: Verify all 17 core subsystems declare MODULE_ID, REQUIRED_MODULES, and OPTIONAL_MODULES."""
     server_impls = (
-        "env/internal/runtime_environment.gd",
-        "logger/internal/framework_logger.gd",
-        "clock/internal/clock_system.gd",
-        "asset/internal/asset_system.gd",
-        "input/internal/input_system.gd",
-        "haptic/internal/haptic_feedback.gd",
-        "network/internal/network_client.gd",
-        "patch/internal/patch_system.gd",
-        "auth/internal/auth_system.gd",
-        "storage/internal/storage_system.gd",
-        "locale/internal/localization_system.gd",
-        "shader/internal/shader_system.gd",
-        "scene/internal/scene_router.gd",
-        "display/internal/display_system.gd",
-        "cursor/internal/cursor_system.gd",
-        "audio/internal/audio_system.gd",
-        "video/internal/video_player.gd",
+        "platform/env/internal/runtime_environment.gd",
+        "platform/logger/internal/framework_logger.gd",
+        "systems/clock/internal/clock_system.gd",
+        "content/asset/internal/asset_system.gd",
+        "device/input/internal/input_system.gd",
+        "device/haptic/internal/haptic_feedback.gd",
+        "platform/network/internal/network_client.gd",
+        "content/patch/internal/patch_system.gd",
+        "platform/auth/internal/auth_system.gd",
+        "platform/storage/internal/storage_system.gd",
+        "systems/locale/internal/localization_system.gd",
+        "media/shader/internal/shader_system.gd",
+        "content/scene/internal/scene_router.gd",
+        "device/display/internal/display_system.gd",
+        "device/cursor/internal/cursor_system.gd",
+        "media/audio/internal/audio_system.gd",
+        "media/video/internal/video_player.gd",
     )
     total = len(server_impls)
     res = RuleResult(
         rule_id="R09",
-        title="Core Server Dependency Manifests",
-        pass_summary=f"Core server dependency manifests verified for {total}/{total} servers",
-        fail_header="Core server dependency manifest violation",
+        title="Framework Subsystem Dependency Manifests",
+        pass_summary=f"Framework subsystem dependency manifests verified for {total}/{total} subsystems",
+        fail_header="Framework subsystem dependency manifest violation",
     )
     required_consts = ("MODULE_ID", "REQUIRED_MODULES", "OPTIONAL_MODULES")
     for rel_srv in server_impls:
-        full_path = ctx.root / "src" / "framework" / "servers" / rel_srv
+        full_path = ctx.root / "src" / "framework" / rel_srv
         if not full_path.is_file():
-            res.errors.append(Violation(location=f"src/framework/servers/{rel_srv}", message="Missing core server implementation file"))
+            res.errors.append(Violation(location=f"src/framework/{rel_srv}", message="Missing framework subsystem implementation file"))
             continue
         text = full_path.read_text(encoding="utf-8", errors="replace")
         missing = [c for c in required_consts if not re.search(rf"const\s+{c}\b", text)]
         if missing:
             res.errors.append(
-                Violation(location=f"src/framework/servers/{rel_srv}", message=f"Missing manifest constants: {', '.join(missing)}")
+                Violation(location=f"src/framework/{rel_srv}", message=f"Missing manifest constants: {', '.join(missing)}")
             )
     return res
 

@@ -8,7 +8,14 @@ from typing import Dict, List, Optional, Tuple
 
 from ..context import WorkspaceContext
 from ..models import RuleResult, Violation
-from .architecture_rules import APP_SUBDIRS, FRAMEWORK_CORE_SUBDIRS, MODULE_DOMAIN_FOLDERS, strip_module_prefix
+from .architecture_rules import (
+    APP_SUBDIRS,
+    FRAMEWORK_CORE_SUBDIRS,
+    FRAMEWORK_DOMAIN_MODULES,
+    FRAMEWORK_OPTIONAL_CORE_SUBDIRS,
+    MODULE_DOMAIN_FOLDERS,
+    strip_module_prefix,
+)
 
 # Relative path of generated ScenePaths registry inside src/
 SCENE_PATHS_REL = "app/boot/generated/scene_paths.gd"
@@ -123,8 +130,32 @@ def _is_allowed_layer_ref(ctx: WorkspaceContext, src_rel: str, tgt_rel: str) -> 
     return True, ""
 
 
+FRAMEWORK_DOMAIN_DAG: Dict[str, Tuple[str, ...]] = {
+    "core": ("core",),
+    "platform": ("core", "platform"),
+    "device": ("core", "device"),
+    "content": ("core", "platform", "content"),
+    "systems": ("core", "content", "systems"),
+    "media": ("core", "platform", "content", "media"),
+    "runtime": ("core", "platform", "content", "media", "device", "systems", "runtime"),
+}
+
+CORE_SUBDIR_DAG: Dict[str, Tuple[str, ...]] = {
+    "result": ("result",),
+    "logging": ("logging",),
+    "async": ("result", "logging", "async"),
+    "codec": ("result", "codec"),
+    "memory": ("memory",),
+    "crypto": ("result", "crypto"),
+    "lifecycle": ("result", "async", "lifecycle"),
+    "math": ("result", "math"),
+    "reactive": ("result", "lifecycle", "reactive"),
+    "di": ("result", "lifecycle", "di"),
+}
+
+
 def _is_allowed_framework_ref(src_fw_rel: str, tgt_fw_rel: str) -> Tuple[bool, str]:
-    """Enforce Scheme C framework 3-layer unidirectional DAG and server internal isolation."""
+    """Enforce framework 6-domain + runtime unidirectional DAG, core internal DAG, and submodule internal isolation."""
     if src_fw_rel == tgt_fw_rel:
         return True, ""
 
@@ -133,31 +164,44 @@ def _is_allowed_framework_ref(src_fw_rel: str, tgt_fw_rel: str) -> Tuple[bool, s
     src_layer = src_parts[0]
     tgt_layer = tgt_parts[0]
 
-    if src_layer == "core":
-        if tgt_layer != "core":
-            return False, f"L0 'core/' cannot depend upward on '{tgt_layer}/' via 'src/framework/{tgt_fw_rel}'"
+    allowed_targets = FRAMEWORK_DOMAIN_DAG.get(src_layer)
+    if allowed_targets is not None and tgt_layer not in allowed_targets:
+        return (
+            False,
+            f"Domain '{src_layer}/' cannot depend on '{tgt_layer}/' via 'src/framework/{tgt_fw_rel}' "
+            f"(allowed: {list(allowed_targets)})",
+        )
+
+    if src_layer == "core" and tgt_layer == "core" and len(src_parts) >= 2 and len(tgt_parts) >= 2:
+        src_sub = src_parts[1]
+        tgt_sub = tgt_parts[1]
+        allowed_core_subs = CORE_SUBDIR_DAG.get(src_sub)
+        if allowed_core_subs is not None and tgt_sub not in allowed_core_subs:
+            return (
+                False,
+                f"Core subdomain 'core/{src_sub}/' cannot depend on 'core/{tgt_sub}/' via 'src/framework/{tgt_fw_rel}'",
+            )
         return True, ""
 
-    if src_layer == "servers":
-        if tgt_layer == "runtime":
-            return False, f"L1 'servers/' cannot depend upward on 'runtime/' via 'src/framework/{tgt_fw_rel}'"
-        if tgt_layer == "servers" and len(src_parts) >= 2 and len(tgt_parts) >= 2:
-            src_srv = src_parts[1]
-            tgt_srv = tgt_parts[1]
-            if src_srv != tgt_srv and "/internal/" in f"/{tgt_fw_rel}":
-                return False, f"Server '{src_srv}' cannot reach into sibling '{tgt_srv}/internal/' via 'src/framework/{tgt_fw_rel}'"
-        return True, ""
+    if src_layer != "runtime" and "/internal/" in f"/{tgt_fw_rel}":
+        src_mod = f"{src_layer}/{src_parts[1]}" if len(src_parts) >= 2 else src_layer
+        tgt_mod = f"{tgt_layer}/{tgt_parts[1]}" if len(tgt_parts) >= 2 else tgt_layer
+        if src_mod != tgt_mod:
+            return (
+                False,
+                f"Module '{src_mod}' cannot reach into '{tgt_mod}/internal/' via 'src/framework/{tgt_fw_rel}'",
+            )
 
     return True, ""
 
 
 def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
-    """R17: Enforce framework 3-layer DAG, 3+1 and pack.json symbol/path firewall, and folder purity."""
+    """R17: Enforce framework 6-domain DAG, 3+1 and pack.json symbol/path firewall, and folder purity."""
     res = RuleResult(
         rule_id="R17",
-        title="Framework 3-Layer & 3+1 Symbol Firewall",
-        pass_summary="Framework 3-layer DAG, 3+1 pack firewall, and folder purity contracts verified",
-        fail_header="Framework DAG, cross-pack, cross-module, or folder purity contract violation",
+        title="Framework 6-Domain & 3+1 Symbol Firewall",
+        pass_summary="Framework 6-domain DAG, 3+1 pack firewall, and folder purity contracts verified",
+        fail_header="Framework 6-domain DAG, cross-pack, cross-module, or folder purity contract violation",
     )
 
     fw_symbol_to_rel: Dict[str, str] = {}
@@ -274,7 +318,7 @@ def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
                     )
 
     res.pass_summary = (
-        f"Framework 3-layer DAG and 3+1 firewall verified across {fw_checked} framework and {biz_checked} business files"
+        f"Framework 6-domain DAG and 3+1 firewall verified across {fw_checked} framework and {biz_checked} business files"
     )
     return res
 
@@ -404,17 +448,20 @@ def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
         fw_root / "_doc_framework.md",
         fw_root / "_doc_module_standard.md",
         fw_root / "core" / "_doc_core.md",
-        fw_root / "servers" / "_doc_servers.md",
         fw_root / "runtime" / "_doc_runtime.md",
         fw_root / "runtime" / "autoload" / "_doc_autoload.md",
     ]
     for sub in sorted(FRAMEWORK_CORE_SUBDIRS):
         required_docs.append(fw_root / "core" / sub / f"_doc_{sub}.md")
-    servers_root = fw_root / "servers"
-    if servers_root.is_dir():
-        for srv_dir in sorted(servers_root.iterdir()):
-            if srv_dir.is_dir() and not srv_dir.name.startswith("."):
-                required_docs.append(srv_dir / f"_doc_{srv_dir.name}.md")
+    for opt_sub in sorted(FRAMEWORK_OPTIONAL_CORE_SUBDIRS):
+        opt_dir = fw_root / "core" / opt_sub
+        if opt_dir.is_dir():
+            required_docs.append(opt_dir / f"_doc_{opt_sub}.md")
+    for domain, mods in sorted(FRAMEWORK_DOMAIN_MODULES.items()):
+        dom_root = fw_root / domain
+        required_docs.append(dom_root / f"_doc_{domain}.md")
+        for mod in sorted(mods):
+            required_docs.append(dom_root / mod / f"_doc_{mod}.md")
     if (src_root / "test").is_dir():
         required_docs.append(src_root / "test" / "_doc_test.md")
 

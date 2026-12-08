@@ -1,36 +1,40 @@
-# Framework 架构设计与工程总纲
+# Framework 六域正交架构与工程总纲
 
 > Framework 是游戏业务之下的纯技术基建层，零业务代码与业务资产耦合，独立归属 `framework.spck`。
-> 按严格三层单向 DAG 组织：`runtime -> servers -> core`。
+> 采用 **六大领域层 + 唯一组合根 `runtime/`** 的有向无环拓扑组织。
 
 ```text
 src/framework/
 ├── pack.json
-├── core/        # L0 零向上依赖内核：types / async / codec / io / object
-├── servers/     # L1 17 大引擎级常驻服务：base_*.gd 公开门面 + types/ 契约 + internal/ 私有实现
-└── runtime/     # L2 唯一组合根：autoload/ + FrameworkRuntime + NativeExtGuard + types/ + internal/
+├── core/
+├── platform/
+├── content/
+├── media/
+├── device/
+├── systems/
+└── runtime/
 ```
 
 ---
 
-## 一、 全局分层与依赖铁律
+## 一、 全局分层与单向依赖铁律
 
-1. **三层单向不可逆**：业务层仅调用 `runtime` 暴露的 `App.<service>`、`EventBus` 与 `core/` / `servers/` 公开契约；框架内严禁 `core -> servers`、`core -> runtime` 或 `servers -> runtime` 反向引用。
-2. **面向门面编程**：`servers/` 之间禁止访问 `App.xxx`，所有跨服务依赖均声明在 `REQUIRED_MODULES` / `OPTIONAL_MODULES`，由 [`FrameworkRuntime`](runtime/framework_runtime.gd) 通过构造注入公开 `Base*` 门面。
-3. **私有实现绝对隔离**：外部代码严禁引用或实例化任意 `internal/` 目录下的实现类、Driver 或 Adapter。
-4. **内核角色文法**：`core/` 采用值域原语、编解码与格式器、对象机制与单轴 I/O 安全四类命名，禁止 `core/utils/` 与 `*Utils` / `*Helper` / `*Ops` 后缀。
+1. **六域单向无环**：`core` 零向上依赖；`platform` 与 `device` 仅依赖 `core`；`content` 依赖 `core` 与 `platform`；`systems` 仅消费 `core` 与 `content` 并与 `platform`、`media`、`device` 完全正交；`media` 依赖 `core`、`platform`、`content`；`runtime` 作为唯一组合根装配全部六域。
+2. **面向门面编程**：六大领域内严禁隐式访问 `App.xxx`，所有跨服务依赖均声明在 `REQUIRED_MODULES` 或 `OPTIONAL_MODULES`，由 [`FrameworkRuntime`](runtime/framework_runtime.gd) 显式构造注入公开 `Base*` 契约或回调钩子。
+3. **私有实现绝对隔离**：外部模块与跨子模块代码严禁引用或实例化任意 `internal/` 目录下的私有实现类、Driver 或 Adapter。
+4. **内核角色文法**：`core/` 按精确单一职责划分为八大能力子域，严禁出现 `utils/`、`types/`、`object/` 等杂物袋目录及 `*Utils` / `*Helper` / `*Ops` 后缀。
 
 ---
 
 ## 二、 目录索引
 
-| 分层 | 目录 | 核心能力 | 详细文档 |
+| 分域 | 目录 | 核心能力 | 详细文档 |
 | :--- | :--- | :--- | :--- |
-| **Core · Types** | `core/types/` | `Result`、`FrameworkError`、`LogLevel`、`RawLog`、`FocusPausePolicy`、`Uuid`、`Version`、`TimeFormat` | [`_doc_types.md`](core/types/_doc_types.md) |
-| **Core · Async** | `core/async/` | `TaskScope`、`CancellationToken`、`CooldownScheduler` | [`_doc_async.md`](core/async/_doc_async.md) |
-| **Core · Codec** | `core/codec/` | `BaseParams`、`ResourceCodec`、`ScriptSchemaRegistry`、`VariantCodec`、`ImageCodec`、`ZstdCodec` | [`_doc_codec.md`](core/codec/_doc_codec.md) |
-| **Core · IO** | `core/io/` | `SandboxFS`、`FileIO`、`CryptoDigest`、`CryptoCipher` | [`_doc_io.md`](core/io/_doc_io.md) |
-| **Core · Object** | `core/object/` | `BudgetCache`、`MemoryMeter`、`NodeTree`、`SpatialMath` | [`_doc_object.md`](core/object/_doc_object.md) |
-| **Servers** | `servers/` | 17 大常驻引擎服务门面与私有实现 | [`_doc_servers.md`](servers/_doc_servers.md) |
+| **Core** | `core/` | 错误值单子、日志契约、生命周期作用域、异步取消、内存编解码、预算缓存、密码学与空间数学 | [`_doc_core.md`](core/_doc_core.md) |
+| **Platform** | `platform/` | 沙盒文件读写、运行环境、分级日志落盘、弱网 HTTP、原子加密与云端存储、平台换票鉴权 | [`_doc_platform.md`](platform/_doc_platform.md) |
+| **Content** | `content/` | 资产并发加载与缓存、外部图像解码、分包热更挂载、两阶段无黑幕场景栈路由 | [`_doc_content.md`](content/_doc_content.md) |
+| **Media** | `media/` | 多通道音频总线播控、跨端视频硬解与缓存代理、着色器分帧预热管线 | [`_doc_media.md`](media/_doc_media.md) |
+| **Device** | `device/` | 画布分层与防越界窗口、输入设备与改键路由、双轨自定义光标、硬件触觉反馈 | [`_doc_device.md`](device/_doc_device.md) |
+| **Systems** | `systems/` | 防改时权威单调时钟与时间格式化、多语言翻译表与区域回退服务 | [`_doc_systems.md`](systems/_doc_systems.md) |
 | **Runtime** | `runtime/` | `App`、`EventBus`、`FrameworkRuntime`、`NativeExtGuard` | [`_doc_runtime.md`](runtime/_doc_runtime.md) |
-| **治理规范** | `_doc_module_standard.md` | 依赖分级、17 大服务拓扑清单与五项完成验收标准 | [`_doc_module_standard.md`](_doc_module_standard.md) |
+| **治理规范** | `_doc_module_standard.md` | 六域依赖矩阵、17 大常驻服务拓扑清单与五项验收标准 | [`_doc_module_standard.md`](_doc_module_standard.md) |

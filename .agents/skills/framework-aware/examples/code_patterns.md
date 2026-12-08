@@ -1,6 +1,6 @@
 # Skill Wiki · 框架编码正反范例库
 
-> **Wiki 定位**：通过黄金范式与反模式对照，指导编写符合方案 C 三层单向依赖、内核五域角色命名与 100% 静态类型规范的 GDScript 代码。
+> **Wiki 定位**：通过黄金范式与反模式对照，指导编写符合六域单向依赖、内核角色命名与 100% 静态类型规范的 GDScript 代码。
 
 ---
 
@@ -49,7 +49,7 @@ static func seal_payload(raw_bytes: PackedByteArray, passphrase: String) -> Resu
 ## 范例 3：常驻服务显式构造注入与门面隔离
 
 ```gdscript
-# servers/audio/internal/audio_system.gd：严禁访问 App.xxx，所有跨服依赖走 Base* 门面注入
+# media/audio/internal/audio_system.gd：严禁访问 App.xxx，所有跨模块依赖走 Base* 门面注入
 class_name AudioSystem
 extends BaseAudioSystem
 

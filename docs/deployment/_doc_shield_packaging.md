@@ -155,8 +155,8 @@ python3 addons/shield_exporter/native/scripts/shield_doctor.py
 | :--- | :--- | :--- | :--- |
 | **已适配** | `src/app/boot/generated/scene_paths.gd` | 废弃运行时目录扫描与索引清单，编辑器插件自动生成静态场景路径常量与 `pack.json` 依赖表，按需进场直调 `App.patch.ensure_pack_ready_async` 与 `App.scene.replace` | 零索引文件暴露，100% 兼容 `.spck` 无目录树归档与按需分包 |
 | **P1 适配** | [`shield_pack_source.h`](../../addons/shield_exporter/native/godot-module/shield/vfs/shield_pack_source.h)、[`shield_patch_guard.h`](../../addons/shield_exporter/native/godot-module/shield/vfs/shield_patch_guard.h) | 现有全局单序列号递增校验会阻断多模块分包并行挂载；尚无冷启读取 `active_manifest.json` 预挂载与连续崩溃看门狗 | 阶段三升级为签名 `manifest.json` 统一防回滚、冷启自动预挂载底层分包与 A/B 崩溃回滚 |
-| **已加固** | [`sandbox_fs.gd`](../../src/framework/core/io/sandbox_fs.gd)、[`shader_warmer.gd`](../../src/framework/servers/shader/internal/shader_warmer.gd) | 已移除 `ShaderWarmer` 死目录扫描方法；自动化门禁 `R21` 强制拦截 `SandboxFS` 以外的一切 `DirAccess` 与 `ResourceLoader.list_directory` | `SandboxFS` 目录枚举仅限 `user://` 与真实 OS 沙盒，`FileIO` 自身零 `DirAccess`；对 `res://` 一律使用精确路径加载 |
-| **已适配** | [`video_cache_manager.gd`](../../src/framework/servers/video/internal/video_cache_manager.gd) | FFmpeg 与移动端原生播放器无法直读 `.spck` 虚拟路径 | 已通过 `SandboxFS.materialize_res_file` 流式实体化至 `user://cache/video` 后播放 |
+| **已加固** | [`sandbox_fs.gd`](../../src/framework/platform/io/sandbox_fs.gd)、[`shader_warmer.gd`](../../src/framework/media/shader/internal/shader_warmer.gd) | 已移除 `ShaderWarmer` 死目录扫描方法；自动化门禁 `R21` 强制拦截 `SandboxFS` 以外的一切 `DirAccess` 与 `ResourceLoader.list_directory` | `SandboxFS` 目录枚举仅限 `user://` 与真实 OS 沙盒，`FileIO` 自身零 `DirAccess`；对 `res://` 一律使用精确路径加载 |
+| **已适配** | [`video_cache_manager.gd`](../../src/framework/media/video/internal/video_cache_manager.gd) | FFmpeg 与移动端原生播放器无法直读 `.spck` 虚拟路径 | 已通过 `SandboxFS.materialize_res_file` 流式实体化至 `user://cache/video` 后播放 |
 | **已适配** | [`app_env_config.gd`](../../src/app/boot/types/app_env_config.gd) | 发布态 `ProjectSettings.load_resource_pack` 被引擎补丁硬禁用 | 已在 `App.patch` 挂载适配器中优先转发至 `ShieldRuntime.mount_verified_patch` |
 
 ### 6.2 业务开发持续遵守红线

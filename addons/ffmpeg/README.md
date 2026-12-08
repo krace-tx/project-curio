@@ -69,7 +69,7 @@ addons/ffmpeg/
 
 **严禁在游戏业务代码中直接硬编码或引用插件私有类名。**
 
-业务层请统一通过框架模块 `App.video` 访问（详见 `src/framework/servers/video/_doc_video.md`）：
+业务层请统一通过框架模块 `App.video` 访问（详见 `src/framework/media/video/_doc_video.md`）：
 
 ```gdscript
 # 播放任意视频文件（全平台自适应选择最优解码器）
