@@ -52,6 +52,6 @@ addons/addressables/
 
 ## 二、 导出裁剪与宿主框架桥接
 
-- **零外部业务耦合**：本插件内部零 `src/framework` 或 `src/app` 引用，可单目录拖拽至任意 Godot 4.7 工程直接运行。
+- **零外部业务耦合**：本插件内部零宿主框架或具体游戏业务引用，可单目录拖拽至任意 Godot 4.7 工程直接运行。
 - **发布态最小裁剪**：在 [`.exportignore`](../../.exportignore) 中剥离 `addons/addressables/editor/`、`addons/addressables/builder/` 与 `res://addressables/groups/`，仅随底包保留 `schema/`、`runtime/` 与编译后的 `res://addressables/runtime_catalog.json`。
 - **宿主钩子注入**：在具备自研网络热更与加密 VFS 的宿主工程中，启动期调用 `Addressables.configure_hooks` 注入分包下载挂载、纯资源包解挂与底层资产缓存回调即可无缝接管。

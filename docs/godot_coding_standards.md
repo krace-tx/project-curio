@@ -1,7 +1,7 @@
 # Godot 4.7 架构设计与 GDScript 编码规范 (Godot Design & Coding Standards)
 
-> **适用范围**：本 Godot 4.7 游戏工程全量代码与文档，涵盖 `addons/`、`src/framework/`、`src/app/`、`src/assets/`、`src/features/` 及 `src/test/`。
-> **核心目标**：确立强类型、高内聚、3+1 单向依赖、零悬挂异步与零帧尖峰的工程研发标准。
+> **适用范围**：本 Godot 4.7 游戏工程全量代码与文档，涵盖 `addons/`、`src/framework/`、`src/assets/`、`src/game/` 及 `src/test/`。
+> **核心目标**：确立强类型、高内聚、Game 八层单向无环依赖、零悬挂异步与零帧尖峰的工程研发标准。
 
 ---
 
@@ -13,27 +13,30 @@
 
 ```mermaid
 flowchart TD
-	AppHost["游戏宿主与测试层 res://src/app/ & res://src/test/"]
-	Features["业务与分包特性层 res://src/features/"]
+	Composition["顶层组合根 res://src/game/composition/"]
+	GameHost["冷启与通用界面壳 res://src/game/{bootstrap,ui}/"]
+	GameBiz["游戏业务层 res://src/game/{router,services,gameplay,scenes,widgets}/"]
 	Assets["纯媒体自由分包仓库 res://src/assets/"]
 	Runtime["Framework 运行时组合根 res://src/framework/runtime/"]
 	Domains["Framework 五大能力分域 platform / content / media / device / systems"]
 	Core["Framework 零依赖内核 res://src/framework/core/"]
 	AddonsEngine["Addons 与 Godot 4.7 引擎底层"]
 
-	Features --> AppHost
-	Features --> Assets
-	AppHost --> Runtime
-	Features --> Runtime
+	Composition --> GameHost
+	Composition --> GameBiz
+	GameBiz --> GameHost
+	GameBiz --> Assets
+	GameHost --> Runtime
+	GameBiz --> Runtime
 	Assets --> Runtime
 	Runtime --> Domains
 	Domains --> Core
 	Core --> AddonsEngine
 ```
 
-1. **框架层零业务耦合**：`src/framework/` 严禁引用任何 `src/app/`、`src/assets/`、`src/features/` 或 `src/test/` 的脚本、场景或业务资产路径；框架内部遵循 `runtime -> {systems, media, content, device, platform} -> core` 六域单向 DAG。
-2. **宿主与业务五域隔离**：`src/app/` 固定为 `boot / settings / account / session / ui` 五大宿主域，零具体玩法耦合；`src/features/` 二级固定为 `core / lobby / meta / gameplay / content` 五大业务域；跨业务模块仅通过目标模块的 `api/` 目录交互，局内外通过 `app/session/` 开局单与结算单解耦。
-3. **私有实现绝对隔离**：`src/app/`、`src/features/` 与 `src/test/` 只允许面向模块根公开门面与 `types/` 编程，严禁引用或实例化框架各子模块 `internal/` 与 `runtime/internal/` 私有类。
+1. **框架层零业务耦合**：`src/framework/` 严禁引用任何 `src/assets/`、`src/game/` 或 `src/test/` 的脚本、场景或业务资产路径；框架内部遵循 `runtime -> {systems, media, content, device, platform} -> core` 六域单向 DAG。
+2. **游戏八层正交隔离**：`src/game/` 二级固定为 `bootstrap / ui / composition / router / services / gameplay / scenes / widgets` 八大纵向职责层，根目录零散落脚本；`bootstrap` 与 `ui` 零具体业务依赖，`composition` 作为全工程唯一顶层组合根显式构造注入业务服务、路由器与跨模块联线，并通过 `SceneRouter.set_scene_injector` 为场景注入最小依赖；局内外通过 `GameplayLaunchSpec` 与 `GameplayExitReport` 纯数据解耦。
+3. **私有实现绝对隔离**：`src/game/` 与 `src/test/` 只允许面向模块根公开门面与 `types/` 编程，严禁引用或实例化框架各子模块 `internal/` 与 `runtime/internal/` 私有类。
 
 ### 2. Godot 基类选型第一性原理
 
@@ -54,13 +57,13 @@ flowchart TD
 
 | 目录层级 | 语义定位 | 命名规则 | 标准正例 |
 | :--- | :--- | :--- | :--- |
-| **顶层源码域** | 架构核心层 | 单数或容器复数 | `src/framework/`、`src/app/`、`src/assets/`、`src/features/`、`src/test/` |
+| **顶层源码域** | 架构核心层 | 单数或容器复数 | `src/framework/`、`src/assets/`、`src/game/`、`src/test/` |
 | **框架六域与组合根** | 正交技术分层域 | 六大领域加组合根 | `framework/core/`、`framework/platform/`、`framework/content/`、`framework/media/`、`framework/device/`、`framework/systems/`、`framework/runtime/` |
 | **核心内核子域** | L0 纯原语能力域 | 8 个单一职责子域 | `core/result/`、`core/logging/`、`core/lifecycle/`、`core/async/`、`core/codec/`、`core/memory/`、`core/crypto/`、`core/math/` |
 | **框架能力子系统** | 分域常驻服务域 | 单数 | `content/asset/`、`media/audio/`、`platform/logger/`、`platform/network/` |
-| **游戏宿主二级域** | L1 跨玩法宿主域 | 5 个标准域 | `app/boot/`、`app/settings/`、`app/account/`、`app/session/`、`app/ui/` |
-| **游戏业务二级域** | L2 玩法与内容域 | 5 个标准域 | `features/core/`、`features/lobby/`、`features/meta/`、`features/gameplay/`、`features/content/` |
-| **业务模块结构** | 模块内部职能区 | 语义对应单复数 | `api/`、`assets/`、`tables/`、`data/`、`model/`、`flows/`、`views/`、`sections/`、`widgets/`、`native/` |
+| **游戏八大职责层** | 宿主、组合根与业务分层域 | 8 个标准域 | `game/bootstrap/`、`game/ui/`、`game/composition/`、`game/router/`、`game/services/`、`game/gameplay/`、`game/scenes/`、`game/widgets/` |
+| **场景包四层闭集** | 单个局外场景垂直包内部 | 4 个标准子层 | `controller/`、`presentation/`、`domain/`、`runtime/` |
+| **玩法与服务内部** | 切片内部职能区 | 语义对应单复数 | `contracts/`、`types/`、`configs/`、`steps/`、`tables/`、`defs/`、`stage/`、`rules/`、`hud/`、`native/` |
 
 ### 2. 代码标识符命名规范
 
@@ -92,14 +95,14 @@ flowchart TD
 
 - **基础公共资产**：跨模块复用的通用控件贴图、字体、纸张材质与通用 UI 音效集中置于 `src/assets/common/`。
 - **专题与自由分包资产**：各场景、章节或玩法资产置于 `src/assets/<bundle>/<媒介容器>/` 下，在 [`res://addressables/groups/`](../addressables/_doc_addressables.md) 中集中配置 `.spck` 分包切片，文件名第 2 段必须与所属资产域目录一致，例如 `src/assets/splash/textures/tex_splash_launch_bg.png`。
-- **分包隔离**：`src/framework/`、`src/app/boot/` 与 `data/` 禁止静态引用 `src/assets/` 媒体资产；远端按需分包仅允许引用基础包及 `AddressableGroup.dependencies` 显式声明依赖的可达分包资产。
+- **分包隔离**：`src/framework/`、`src/game/bootstrap/`、`src/game/composition/` 与 `src/game/services/` 禁止静态引用 `src/assets/` 媒体资产；远端按需分包仅允许引用基础包及 `AddressableGroup.dependencies` 显式声明依赖的可达分包资产。
 
 ### 5. 本地沙盒持久化与缓存规范
 
 完整沙盒规范参见 [`src/framework/platform/storage/_doc_storage.md`](../src/framework/platform/storage/_doc_storage.md)：
 
-- `src/app/` 与 `src/features/` 严禁出现裸 `"user://..."` 字符串字面量；
-- 仅允许 `data/*_entity.gd` 持久化类通过 [`StorageItem.for_config`](../src/framework/platform/storage/types/storage_item.gd#L52) 或 [`StorageItem.for_save`](../src/framework/platform/storage/types/storage_item.gd#L71) 构造存储项，且 `STORAGE_DOMAIN` 对齐模块名。
+- `src/game/` 严禁出现裸 `"user://..."` 字符串字面量；
+- 仅允许 `src/game/services/<slice>/*_entity.gd` 持久化类通过 [`StorageItem.for_config`](../src/framework/platform/storage/types/storage_item.gd#L52) 或 [`StorageItem.for_save`](../src/framework/platform/storage/types/storage_item.gd#L71) 构造存储项，且 `STORAGE_DOMAIN` 对齐所属服务切片名。
 
 ---
 
@@ -256,31 +259,31 @@ func _log_info(msg: String) -> void:
 | :--- | :--- | :--- |
 | **父节点 ➔ 子节点** | **直接调用公开方法或属性** | 持有子节点 `%UniqueName` 或顶层视图引用并直接调用渲染方法 |
 | **子节点 ➔ 父节点** | **发射强类型 `signal`** | 子控件与 `View` 仅向外发射过去分词信号，严禁调用父节点方法或访问存储网络门面 |
-| **跨业务模块** | **目标模块 `api/` 目录 + `EventBus` + `Addressables`** | 外部仅允许访问目标模块 `api/` 下的 `*Api`、`*Events`、`*Params`；`api/` 内部仅调度本模块子层，零外部兄弟依赖 |
+| **跨业务服务** | **`game/composition/` 集中联线 + `EventBus` + `GameRouter`** | 平级 `game/services/<slice>/` 保持零直接互引；跨服务事件联动统一收口于 `CrossDomainWiring`，局内外切场走 `GameRouter` |
 
 ### 2. 显式依赖注入与服务定位器
 
-- **业务与测试层**：`src/app/`、`src/features/` 与 `src/test/` 通过全局门面 `App.<service>` 调用 17 大核心系统能力。
+- **业务与测试层**：`src/game/` 与 `src/test/` 通过全局门面 `App.<service>` 调用 17 大核心系统能力；业务服务与路由器在 `game/composition/` 中显式构造注入，`.tscn` 场景由 `SceneRouter.set_scene_injector` 前置注入最小依赖。
 - **框架层内部**：`src/framework/` 下除 `runtime/` 外的六大领域内部严禁调用 `App.xxx`，依赖通过 [`FrameworkRuntime`](../src/framework/runtime/framework_runtime.gd) 构造注入并在 [`RuntimeServiceHost`](../src/framework/runtime/internal/runtime_service_host.gd) 校验拓扑。
 
 ---
 
-## 六、 3+1 游戏原生模块架构与反上帝类规范
+## 六、 Game 八层架构与反上帝类规范
 
-游戏工程划分为 `addons` ➔ [`src/framework/`](../src/framework/_doc_framework.md) ➔ [`src/app/`](../src/app/_doc_app.md) 与 [`src/features/`](../src/features/_doc_features.md)，配合门面隔离、分页孤岛与行数熔断控制复杂度：
+游戏工程划分为 `addons` ➔ [`src/framework/`](../src/framework/_doc_framework.md) ➔ [`src/game/`](../src/game/_doc_game.md) 与 [`src/assets/`](../src/assets/_doc_assets.md)，配合最小权限注入与行数熔断控制复杂度：
 
 | 物理域 | 继承基类 | 允许职责 | 禁止事项 |
 | :--- | :--- | :--- | :--- |
-| **`features/meta/*/data/`** | `RefCounted` / `BaseParams` / `Resource` | 纯无头持久化实体、内存仓、纯函数规则与子数据结构 | 严禁继承或实例化任何 `Node`、严禁 `.tscn` 或媒体资产引用 |
-| **场景入口装配壳** | [`BaseScene`](../src/framework/content/scene/base_scene.gd)<br>`BaseDialog` | 有效行 `≤ 140`：生命周期装配、连接视图信号与流程编排 | 严禁跨级抓取深层控件或堆砌巨型状态机 |
-| **`views/` & `hud/`** | `BaseView` / `Control` / `Node3D` | 视觉排版、`%UniqueName` 寻址、动画插值与向外发信号 | 严禁直调 `App.storage`、`App.net`、`App.auth` |
+| **`game/services/*/` & `scenes/*/domain/`** | [`BaseGameService`](../src/game/services/contracts/base_game_service.gd) / `RefCounted` / `BaseParams` | 有状态业务服务、持久化实体、只读快照与零 I/O 纯领域算法 | 严禁继承或实例化任何 `Node`、严禁 `.tscn` 或媒体资产引用；`domain/` 严禁触碰 `App.*` 与 `EventBus` |
+| **控制层入口与子控制器** | [`BaseScene`](../src/framework/content/scene/base_scene.gd) / [`BaseGameplayStage`](../src/game/gameplay/core/base_gameplay_stage.gd) / `RefCounted` | 根壳有效行 `≤ 140`：通过前置 `inject` 接收服务、协调 `presentation / domain / runtime` | 严禁在 `controller/` 或 `runtime/` 内放置 `.tscn` 预制体 |
+| **`presentation/`、`widgets/` & `hud/`** | `Control` / `Node2D` / `Node3D` | 局部预制体 `.tscn + .gd` 成对内聚、视觉排版、动效与向外发信号 | 严禁直调 `App.storage`、`App.net`、`App.auth`、`controller/`、`runtime/`、`GameRouter` 或具体业务服务 |
 
 ### 场景与通用控件规范
 
-1. **模块入口**：界面入口如 `splash_screen.tscn` + `splash_screen.gd` 与弹窗置于模块根目录；主界面根脚本如 `splash_view.gd` 及预制体置于 `views/`。
-2. **顶层场景根节点**：继承 [`BaseScene`](../src/framework/content/scene/base_scene.gd)，切场统一走 `App.scene.replace` / `push` / `pop` 与 `Addressables.resolve_path` 逻辑寻址。
+1. **场景包四层内聚**：局外场景置于 `src/game/scenes/<scene>/`，顶层入口 `<scene>_scene.tscn` 与 `<scene>_scene.gd` 同处场景包根目录；子面板预制体与表现脚本在 `presentation/` 内就近成对存放，按需配 `controller/`、`domain/` 与 `runtime/`，严禁拆分平行的 `prefabs/` 或 `scenes/` 资产夹。
+2. **顶层场景路由**：业务层导航与进退局分包挂载统一走 [`GameRouter`](../src/game/router/game_router.gd)，严禁兄弟场景跨包直连。
 3. **场景内 UI 根节点**：名称固定 `UI`，按视图边界封装独立渲染逻辑。
-4. **模态弹窗与按钮**：弹窗继承 `BaseDialog` 并经 `DialogManager` 打开；交互按钮使用 `BaseTextureButton`。
+4. **模态弹窗**：弹窗继承 [`BaseModalView`](../src/game/ui/base_modal_view.gd) 并经 [`UIHost`](../src/game/ui/ui_host.gd) 压栈挂载至 `DisplaySystem.Layer.POPUP`。
 
 ---
 

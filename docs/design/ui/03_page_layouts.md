@@ -73,20 +73,19 @@ XxxHud                               # CanvasLayer，场景局部层 1 ~ 9，见
 
 ---
 
-## 三、 模块 UI 目录
+## 三、 场景包四层目录
 
 ```text
-src/features/<domain>/<mod>/
-├── <mod>_screen.tscn / .gd          # 或 <mod>_dialog.tscn / .gd
-├── views/
-│   ├── <mod>_view.gd                # 挂在 UI 节点，对页面暴露 render_* 与意图信号
+src/game/scenes/<scene>/
+├── <scene>_scene.tscn / .gd         # 顶层 BaseScene 控制入口，通过 inject 接收最小服务依赖
+├── controller/                      # 按需拆分的子控制器，继承 RefCounted
+├── presentation/
+│   ├── <scene>_view.gd              # 挂在 UI 节点，对控制层暴露 render_* 与意图信号
 │   └── <unit>/
-│       ├── <mod>_<unit>_<suffix>.tscn
-│       └── <mod>_<unit>_<suffix>.gd
-├── sections/<name>/                 # 自带数据绑定的子页面，可选
-├── flows/                           # 页面流程编排
-├── model/                           # *State / *Context / *Params / *Data
-└── assets/
+│       ├── <scene>_<unit>_<suffix>.tscn
+│       └── <scene>_<unit>_<suffix>.gd
+├── domain/                          # 按需：本场景纯状态与纯规则，0 Node / 0 I/O
+└── runtime/                         # 按需：本场景局部播控与引擎适配驱动，随 _on_exit 销毁
 ```
 
 ---
@@ -295,7 +294,7 @@ MessageToast                         # Core 控件，挂入当前页面 OverlayL
     └── %MessageLabel
 ```
 
-- 二者均放置于 `src/features/core/widgets/`，业务模块只传文案与回调。
+- 二者按通用性放置于 `src/game/ui/` 或 `src/game/widgets/`，业务场景只传文案与回调。
 - `OverlayLayer` 不带安全区偏移，Toast 自身需按安全区设置顶部偏移。
 
 ### 8. 游玩叠加型 · Hud

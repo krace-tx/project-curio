@@ -1,27 +1,20 @@
 # -*- coding: utf-8 -*-
-"""3+1 & Addressables slice_plan.json symbol firewall, module class prefix, anti-God-class budget, and living doc gates (R17 ~ R20)."""
+"""Game 8-layer DAG symbol firewall, class naming alignment, anti-God-class budget, and living doc gates (R17 ~ R20)."""
 
 from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from ..context import WorkspaceContext
+from ..context import GAME_LAYER_FOLDERS, WorkspaceContext
 from ..models import RuleResult, Violation
 from .architecture_rules import (
-    APP_SUBDIRS,
     FRAMEWORK_CORE_SUBDIRS,
     FRAMEWORK_DOMAIN_MODULES,
     FRAMEWORK_OPTIONAL_CORE_SUBDIRS,
-    MODULE_DOMAIN_FOLDERS,
-    strip_module_prefix,
 )
-
-# Relative path of generated ScenePaths registry inside src/
-SCENE_PATHS_REL = "app/boot/generated/scene_paths.gd"
-# Only scripts inside a feature module's dedicated api/ directory are externally reachable contracts
-_PUBLIC_CONTRACT_RE = re.compile(r"^api/[a-z0-9_]+\.gd$")
 
 
 def _strip_gd_strings(line: str) -> str:
@@ -52,82 +45,174 @@ def _snake_to_pascal(name: str) -> str:
     return "".join(part.capitalize() for part in name.split("_") if part)
 
 
-def _allowed_prefixes_for_module(mod_name: str) -> Optional[Tuple[str, ...]]:
-    short = strip_module_prefix(mod_name)
-    return (_snake_to_pascal(short),)
-
-
-def _is_public_contract(sub_rel: str) -> bool:
-    """Return True when module-relative path resides in the dedicated api/ contract folder."""
-    return bool(_PUBLIC_CONTRACT_RE.match(sub_rel))
-
-
-def _check_features_to_features_ref(src_mod: str, src_sub_rel: str, tgt_mod: str, tgt_sub_rel: str, tgt_rel: str) -> Tuple[bool, str]:
-    """Validate intra-module layer direction, features/core purity, and per-module api/ isolation."""
-    if src_mod == tgt_mod:
-        if src_sub_rel.startswith(("model/", "domain/", "data/")) and tgt_sub_rel.startswith(("views/", "flows/", "api/")):
-            return False, f"Headless model/data cannot depend upward on api, flow, or presentation 'src/{tgt_rel}'"
-        return True, ""
-    if src_mod == "core":
-        return False, f"Shared base 'features/core/' cannot depend upward on feature module '{tgt_mod}' via 'src/{tgt_rel}'"
-    if src_sub_rel.startswith("api/") and tgt_mod != "core":
-        return False, f"Module '{src_mod}/api/' may only dispatch internal '{src_mod}' layers or 'features/core/', never sibling '{tgt_mod}'"
-    if tgt_mod != "core" and not _is_public_contract(tgt_sub_rel):
-        return False, f"Module '{src_mod}' must link '{tgt_mod}' solely via '{tgt_mod}/api/', never internal 'src/{tgt_rel}'"
-    return True, ""
-
-
-def _check_app_to_features_ref(ctx: WorkspaceContext, src_sub: str, tgt_rel: str) -> Tuple[bool, str]:
-    """Validate reference from src/app/ into src/features/."""
-    if src_sub != "boot":
-        return False, f"'src/app/{src_sub}/' cannot depend upward on 'src/features/'"
-    tgt_mod, tgt_mod_sub = ctx.resolve_module_owner(f"src/{tgt_rel}")
-    if tgt_mod and tgt_mod != "core" and not _is_public_contract(tgt_mod_sub):
-        return False, f"'src/app/boot/' must access '{tgt_mod}' solely via '{tgt_mod}/api/', not 'src/{tgt_rel}'"
-    return True, ""
-
-
-def _check_app_layer_ref(ctx: WorkspaceContext, src_sub: str, tgt_layer: str, tgt_sub: str, tgt_rel: str) -> Tuple[bool, str]:
-    """Validate reference originating from src/app/ into app sublayers or features."""
-    if tgt_layer == "features":
-        return _check_app_to_features_ref(ctx, src_sub, tgt_rel)
-    if tgt_layer != "app" or src_sub == tgt_sub:
-        return True, ""
-    if src_sub == "ui" and tgt_sub in {"settings", "account", "session", "boot"}:
-        return False, f"'src/app/ui/' cannot depend upward on 'src/app/{tgt_sub}/'"
-    if src_sub in {"settings", "account"} and tgt_sub in {"session", "boot"} and tgt_rel != SCENE_PATHS_REL:
-        return False, f"'src/app/{src_sub}/' cannot depend upward on 'src/app/{tgt_sub}/' via 'src/{tgt_rel}'"
-    if src_sub == "session" and tgt_sub == "boot" and tgt_rel != SCENE_PATHS_REL:
-        return False, f"'src/app/session/' cannot depend upward on 'src/app/boot/' via 'src/{tgt_rel}'"
-    return True, ""
-
-
-def _split_layer_sub(rel_path: str) -> Tuple[str, str]:
-    """Extract top-level layer and optional second-level directory segment."""
+def _split_segments(rel_path: str) -> Tuple[str, str, str]:
+    """Extract (top_layer, sub_layer, child_slice) from path relative to src/."""
     parts = rel_path.split("/")
-    return parts[0], (parts[1] if len(parts) >= 2 else "")
+    top = parts[0] if len(parts) >= 1 else ""
+    sub = parts[1] if len(parts) >= 2 else ""
+    child = parts[2] if len(parts) >= 3 else ""
+    return top, sub, child
 
 
-def _is_allowed_layer_ref(ctx: WorkspaceContext, src_rel: str, tgt_rel: str) -> Tuple[bool, str]:
-    """Enforce pack reachability, app/features layering, and per-module api/ firewall."""
+def _resolve_scene_role(rel_path: str) -> str:
+    """Resolve 4-layer role ('controller', 'presentation', 'domain', 'runtime') inside game/scenes/<scene>/..."""
+    parts = rel_path.split("/")
+    if len(parts) < 4:
+        return ""
+    role = parts[3]
+    if role in {"controller", "presentation", "domain", "runtime"}:
+        return role
+    return "controller"
+
+
+def _check_scene_layer_ref(
+    src_rel: str,
+    src_child: str,
+    tgt_rel: str,
+    tgt_sub: str,
+    tgt_child: str,
+) -> Tuple[bool, str]:
+    """Enforce cross-scene isolation and intra-scene 4-layer DAG (controller -> {presentation,runtime,domain} -> domain)."""
+    if tgt_sub == "gameplay" and tgt_child and tgt_child != "core":
+        return False, f"Out-of-match 'src/game/scenes/' cannot statically reference on-demand gameplay 'src/{tgt_rel}'"
+    if tgt_sub == "scenes":
+        if src_child and tgt_child and src_child != tgt_child:
+            return (
+                False,
+                f"Scene 'scenes/{src_child}/' cannot directly reference sibling 'scenes/{tgt_child}/'; route via 'GameRouter'",
+            )
+        src_role = _resolve_scene_role(src_rel)
+        tgt_role = _resolve_scene_role(tgt_rel)
+        if src_role == "domain" and tgt_role != "domain":
+            return False, f"Pure scene 'domain/' cannot depend upward on '{tgt_role}' via 'src/{tgt_rel}'"
+        if src_role == "presentation" and tgt_role in {"controller", "runtime"}:
+            return False, f"Scene 'presentation/' cannot depend on '{tgt_role}' via 'src/{tgt_rel}'"
+        if src_role == "runtime" and tgt_role in {"presentation", "controller"}:
+            return False, f"Scene 'runtime/' driver cannot depend on '{tgt_role}' via 'src/{tgt_rel}'"
+        return True, ""
+
+    src_role = _resolve_scene_role(src_rel)
+    if src_role == "domain":
+        if tgt_sub != "services" or tgt_child != "contracts":
+            return False, f"Pure scene 'domain/' may only reference 'services/contracts/' in game, not 'src/{tgt_rel}'"
+    elif src_role == "presentation":
+        if tgt_sub == "router":
+            return False, f"Scene 'presentation/' cannot call router 'src/{tgt_rel}'; emit signal to controller"
+        if tgt_sub == "services" and tgt_child != "contracts":
+            return (
+                False,
+                f"Scene 'presentation/' may only consume DTOs from 'services/contracts/', not 'src/{tgt_rel}'",
+            )
+    elif src_role == "runtime":
+        if tgt_sub == "widgets":
+            return False, f"Scene 'runtime/' driver cannot depend on UI widgets 'src/{tgt_rel}'"
+    return True, ""
+
+
+def _check_game_to_game_ref(
+    src_rel: str,
+    src_sub: str,
+    src_child: str,
+    tgt_sub: str,
+    tgt_child: str,
+    tgt_rel: str,
+    is_resource_file: bool,
+) -> Tuple[bool, str]:
+    """Validate strict 8-layer unidirectional DAG inside src/game/{bootstrap,ui,composition,router,services,gameplay,scenes,widgets}."""
+    if src_sub == "bootstrap":
+        if is_resource_file and tgt_rel.startswith("game/composition/") and tgt_rel.endswith("_manifest.tres"):
+            return True, ""
+        if tgt_sub != "bootstrap":
+            return False, f"Boot skeleton 'src/game/bootstrap/' cannot depend upward on 'src/{tgt_rel}'"
+        return True, ""
+
+    if src_sub == "ui":
+        if tgt_sub != "ui":
+            return False, f"Reusable host 'src/game/ui/' cannot depend on 'src/{tgt_rel}'"
+        return True, ""
+
+    if src_sub == "composition":
+        if tgt_sub == "gameplay" and tgt_child and tgt_child != "core":
+            return (
+                False,
+                f"Top-level 'src/game/composition/' cannot statically reference on-demand gameplay pack 'src/{tgt_rel}'; target 'gameplay/core' contracts instead",
+            )
+        return True, ""
+
+    if tgt_sub in {"bootstrap", "composition"}:
+        return False, f"Layer 'src/game/{src_sub}/' cannot reverse-depend on '{tgt_sub}/' via 'src/{tgt_rel}'"
+
+    if src_sub == "services":
+        if tgt_sub != "services":
+            return False, f"Headless 'src/game/services/' cannot depend upward on 'src/{tgt_rel}'"
+        if src_child == "contracts" and tgt_child and tgt_child != "contracts":
+            return False, f"Shared 'services/contracts/' cannot depend on concrete service slice 'src/{tgt_rel}'"
+        if src_child and tgt_child and src_child != tgt_child and tgt_child != "contracts":
+            return (
+                False,
+                f"Service slice 'services/{src_child}/' cannot directly cross-reference sibling 'services/{tgt_child}/'; wire cross-service events in 'game/composition/'",
+            )
+        return True, ""
+
+    if src_sub == "widgets":
+        if tgt_sub in {"router", "scenes", "gameplay"}:
+            return False, f"Pure presentation 'src/game/widgets/' cannot depend on 'src/{tgt_rel}'"
+        if tgt_sub == "services" and tgt_child != "contracts":
+            return (
+                False,
+                f"Pure presentation 'src/game/widgets/' may only consume DTOs from 'services/contracts/', not 'src/{tgt_rel}'",
+            )
+        return True, ""
+
+    if src_sub == "router":
+        if tgt_sub in {"scenes", "gameplay", "widgets"}:
+            return False, f"'src/game/router/' cannot statically depend on presentation or gameplay 'src/{tgt_rel}'"
+        return True, ""
+
+    if src_sub == "gameplay":
+        if tgt_sub in {"services", "scenes", "widgets"}:
+            return False, f"Isolated 'src/game/gameplay/' cannot depend on out-of-match layer 'src/{tgt_rel}'"
+        if src_child == "core" and tgt_sub == "gameplay" and tgt_child and tgt_child != "core":
+            return False, f"Shared base 'gameplay/core/' cannot depend on concrete mode 'src/{tgt_rel}'"
+        if (
+            src_child
+            and src_child != "core"
+            and tgt_sub == "gameplay"
+            and tgt_child
+            and tgt_child not in {"core", src_child}
+        ):
+            return False, f"Gameplay mode 'gameplay/{src_child}/' cannot depend on sibling mode 'src/{tgt_rel}'"
+        return True, ""
+
+    if src_sub == "scenes":
+        return _check_scene_layer_ref(src_rel, src_child, tgt_rel, tgt_sub, tgt_child)
+
+    return True, ""
+
+
+def _is_allowed_layer_ref(
+    ctx: WorkspaceContext,
+    src_rel: str,
+    tgt_rel: str,
+    is_resource_file: bool = False,
+) -> Tuple[bool, str]:
+    """Enforce pack reachability and intra-game 8-layer unidirectional DAG."""
     if src_rel == tgt_rel:
         return True, ""
     src_pack = ctx.resolve_pack_owner(src_rel)
     tgt_pack = ctx.resolve_pack_owner(tgt_rel)
     if not ctx.is_pack_reachable(src_pack, tgt_pack):
-        return False, f"Pack firewall violation: '{src_pack}' cannot statically reference isolated pack '{tgt_pack}' via 'src/{tgt_rel}'"
+        return (
+            False,
+            f"Pack firewall violation: '{src_pack}' cannot statically reference isolated pack '{tgt_pack}' via 'src/{tgt_rel}'",
+        )
 
-    src_layer, src_sub = _split_layer_sub(src_rel)
-    tgt_layer, tgt_sub = _split_layer_sub(tgt_rel)
-    if src_layer == "app":
-        return _check_app_layer_ref(ctx, src_sub, tgt_layer, tgt_sub, tgt_rel)
-    if src_layer == "features" and tgt_layer == "app":
-        allowed = tgt_sub != "boot" or tgt_rel == SCENE_PATHS_REL
-        return (True, "") if allowed else (False, f"'src/features/' cannot reference internal boot script 'src/{tgt_rel}'")
-    if src_layer == "features" and tgt_layer == "features":
-        src_mod, src_sub_rel = ctx.resolve_module_owner(f"src/{src_rel}")
-        tgt_mod, tgt_sub_rel = ctx.resolve_module_owner(f"src/{tgt_rel}")
-        return _check_features_to_features_ref(src_mod, src_sub_rel, tgt_mod, tgt_sub_rel, tgt_rel)
+    src_top, src_sub, src_child = _split_segments(src_rel)
+    tgt_top, tgt_sub, tgt_child = _split_segments(tgt_rel)
+
+    if src_top == "game" and tgt_top == "game":
+        return _check_game_to_game_ref(src_rel, src_sub, src_child, tgt_sub, tgt_child, tgt_rel, is_resource_file)
+
     return True, ""
 
 
@@ -197,12 +282,12 @@ def _is_allowed_framework_ref(src_fw_rel: str, tgt_fw_rel: str) -> Tuple[bool, s
 
 
 def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
-    """R17: Enforce framework 6-domain DAG, 3+1 and Addressables slice_plan.json symbol/path firewall, and folder purity."""
+    """R17: Enforce framework 6-domain DAG, Game 8-layer DAG, Addressables slice_plan.json firewall, and layer purity."""
     res = RuleResult(
         rule_id="R17",
-        title="Framework 6-Domain & 3+1 Symbol Firewall",
-        pass_summary="Framework 6-domain DAG, 3+1 pack firewall, and folder purity contracts verified",
-        fail_header="Framework 6-domain DAG, cross-pack, cross-module, or folder purity contract violation",
+        title="Framework 6-Domain & Game 8-Layer Symbol Firewall",
+        pass_summary="Framework 6-domain DAG, Game 8-layer firewall, and layer purity contracts verified",
+        fail_header="Framework 6-domain DAG, cross-pack, cross-layer, or folder purity contract violation",
     )
 
     fw_symbol_to_rel: Dict[str, str] = {}
@@ -210,12 +295,12 @@ def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
     for res_path, cls_name in ctx.global_classes.items():
         if res_path.startswith("res://src/framework/"):
             fw_symbol_to_rel[cls_name] = res_path[len("res://src/framework/") :]
-        elif res_path.startswith(("res://src/app/", "res://src/features/")):
+        elif res_path.startswith("res://src/game/"):
             symbol_to_rel[cls_name] = res_path[len("res://src/") :]
 
     re_ident = re.compile(r"\b([A-Z][A-Za-z0-9_]*)\b")
     re_fw_path = re.compile(r"res://src/framework/([A-Za-z0-9_\-./]+)")
-    re_src_path = re.compile(r"res://src/((?:app|features)/[A-Za-z0-9_\-./]+)")
+    re_src_path = re.compile(r"res://src/(game/[A-Za-z0-9_\-./]+)")
     re_self_class = re.compile(r"^class_name\s+([A-Za-z_][A-Za-z0-9_]*)")
 
     fw_checked = 0
@@ -243,35 +328,47 @@ def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
                             Violation(location=f"{sf.rel_path}:{ln}", message=f"Forbidden symbol '{sym}': {reason}")
                         )
 
-    re_domain_node_ext = re.compile(
+    re_headless_node_ext = re.compile(
         r"^extends\s+(Node|Control|CanvasItem|CanvasLayer|Node2D|Node3D|CharacterBody2D|CharacterBody3D|"
         r"RigidBody2D|RigidBody3D|StaticBody2D|StaticBody3D|Area2D|Area3D|Viewport|SubViewport|Window|"
-        r"BaseScene|BaseView|BaseDialog)\b"
+        r"BaseScene|BaseModalView)\b"
     )
-    re_domain_node_new = re.compile(
+    re_headless_node_new = re.compile(
         r"\b(Node|Control|CanvasItem|CanvasLayer|Node2D|Node3D|CharacterBody2D|CharacterBody3D|"
         r"RigidBody2D|RigidBody3D|StaticBody2D|StaticBody3D|Area2D|Area3D|SubViewport)\.new\s*\("
     )
-    re_rule_side_effect = re.compile(r"\b(App|EventBus)\b")
-    re_view_violation = re.compile(r"\b(CommandBus|[A-Z][A-Za-z0-9_]*Cmd)\b|\bApp\.(storage|net|auth)\b")
+    re_pure_domain_suffixes = ("_rule.gd", "_graph.gd", "_builder.gd", "_evaluator.gd", "_engine.gd")
+    re_pure_side_effect = re.compile(r"\b(App|EventBus)\b")
+    re_widget_violation = re.compile(r"\bApp\.(storage|net|auth)\b")
 
     biz_checked = 0
-    for sf in ctx.iter_files(prefixes=("src/app/", "src/features/"), exts=(".gd", ".tscn", ".tres")):
+    for sf in ctx.iter_files(prefixes=("src/game/",), exts=(".gd", ".tscn", ".tres")):
         biz_checked += 1
         src_rel = sf.rel_path[len("src/") :]
-        src_mod, src_sub_rel = ctx.resolve_module_owner(sf.rel_path) if src_rel.startswith("features/") else ("", "")
-        is_headless_data = bool(src_mod and src_sub_rel.startswith(("domain/", "data/")))
-        is_pure_rule = is_headless_data and sf.path.name.endswith("_rule.gd")
-        is_dumb_view = bool(src_mod and (src_sub_rel.startswith("views/") or src_sub_rel.startswith("hud/")))
-        is_scene_paths = src_rel == SCENE_PATHS_REL
+        is_res_file = sf.ext == ".tres"
+        is_scene_pure_domain = (
+            src_rel.startswith(("game/scenes/", "game/gameplay/")) and "/domain/" in src_rel
+        )
+        is_headless_unit = src_rel.startswith("game/services/") or is_scene_pure_domain
+        is_pure_domain_algo = is_scene_pure_domain or (
+            src_rel.startswith("game/services/")
+            and (
+                sf.path.name.endswith(re_pure_domain_suffixes)
+                or (src_rel.startswith("game/services/contracts/") and sf.path.name != "base_game_service.gd")
+            )
+        )
+        is_dumb_widget = (
+            src_rel.startswith("game/widgets/")
+            or (src_rel.startswith("game/scenes/") and "/presentation/" in src_rel)
+            or (src_rel.startswith("game/gameplay/") and ("/hud/" in src_rel or "/presentation/" in src_rel))
+        )
 
         for ln, line in sf.code_lines:
-            if not is_scene_paths:
-                for m_path in re_src_path.finditer(line):
-                    tgt_rel = m_path.group(1)
-                    ok, reason = _is_allowed_layer_ref(ctx, src_rel, tgt_rel)
-                    if not ok:
-                        res.errors.append(Violation(location=f"{sf.rel_path}:{ln}", message=reason))
+            for m_path in re_src_path.finditer(line):
+                tgt_rel = m_path.group(1)
+                ok, reason = _is_allowed_layer_ref(ctx, src_rel, tgt_rel, is_res_file)
+                if not ok:
+                    res.errors.append(Violation(location=f"{sf.rel_path}:{ln}", message=reason))
 
             if sf.ext != ".gd":
                 continue
@@ -284,82 +381,92 @@ def check_game_domain_and_folder_purity(ctx: WorkspaceContext) -> RuleResult:
                 sym = m_id.group(1)
                 tgt_rel_sym = symbol_to_rel.get(sym)
                 if tgt_rel_sym:
-                    ok, reason = _is_allowed_layer_ref(ctx, src_rel, tgt_rel_sym)
+                    ok, reason = _is_allowed_layer_ref(ctx, src_rel, tgt_rel_sym, False)
                     if not ok:
                         res.errors.append(
                             Violation(location=f"{sf.rel_path}:{ln}", message=f"Forbidden symbol '{sym}': {reason}")
                         )
 
-            if is_headless_data:
-                if re_domain_node_ext.match(stripped_code) or re_domain_node_new.search(stripped_code):
+            if is_headless_unit:
+                if re_headless_node_ext.match(stripped_code) or re_headless_node_new.search(stripped_code):
                     res.errors.append(
                         Violation(
                             location=f"{sf.rel_path}:{ln}",
-                            message=f"Headless data script must not inherit or instantiate Node: {stripped_code}",
+                            message=f"Headless service/domain script must not inherit or instantiate Node: {stripped_code}",
                         )
                     )
-                if is_pure_rule:
-                    m_se = re_rule_side_effect.search(stripped_code)
+                if is_pure_domain_algo:
+                    m_se = re_pure_side_effect.search(stripped_code)
                     if m_se:
                         res.errors.append(
                             Violation(
                                 location=f"{sf.rel_path}:{ln}",
-                                message=f"Pure rule script cannot touch '{m_se.group(0)}'",
+                                message=f"Pure domain algorithm/contract script cannot touch '{m_se.group(0)}'",
                             )
                         )
 
-            if is_dumb_view:
-                m_vv = re_view_violation.search(stripped_code)
-                if m_vv:
+            if is_dumb_widget:
+                m_wv = re_widget_violation.search(stripped_code)
+                if m_wv:
                     res.errors.append(
                         Violation(
                             location=f"{sf.rel_path}:{ln}",
-                            message=f"Pure presentation view cannot touch '{m_vv.group(0)}'; emit signal upward",
+                            message=f"Pure presentation widget/HUD cannot touch '{m_wv.group(0)}'; emit signal upward",
                         )
                     )
 
     res.pass_summary = (
-        f"Framework 6-domain DAG and 3+1 firewall verified across {fw_checked} framework and {biz_checked} business files"
+        f"Framework 6-domain DAG and Game 8-layer firewall verified across {fw_checked} framework and {biz_checked} game files"
     )
     return res
 
 
 def check_module_class_prefixes(ctx: WorkspaceContext) -> RuleResult:
-    """R18: Enforce PascalCase module prefix on class_name declarations under src/features/."""
+    """R18: Enforce 1:1 filename <-> class_name alignment in src/game and mode prefix on on-demand gameplay packs."""
     res = RuleResult(
         rule_id="R18",
-        title="Module Namespace Class Prefix",
-        pass_summary="Module class_name namespace prefixes (100% aligned with module names)",
-        fail_header="Module class_name prefix mismatch under 'src/features/'",
+        title="Game Class Alignment & Gameplay Pack Namespace",
+        pass_summary="Game class_name alignment and gameplay pack namespace prefixes verified",
+        fail_header="Class name mismatch or gameplay mode prefix violation under 'src/game/'",
     )
     re_class = re.compile(r"^class_name\s+([A-Za-z_][A-Za-z0-9_]*)")
     checked = 0
-    for sf in ctx.iter_files(prefixes=("src/features/",), exts=(".gd",)):
-        mod_name, sub_rel = ctx.resolve_module_owner(sf.rel_path)
-        if not mod_name:
-            continue
-        allowed_prefixes = _allowed_prefixes_for_module(mod_name)
-        if allowed_prefixes is None:
-            continue
+    for sf in ctx.iter_files(prefixes=("src/game/",), exts=(".gd",)):
+        stem_flat = sf.path.stem.replace("_", "").lower()
+        parts = sf.rel_path.split("/")
+        gameplay_mode: Optional[str] = None
+        if len(parts) >= 4 and parts[0] == "src" and parts[1] == "game" and parts[2] == "gameplay":
+            if parts[3] != "core":
+                gameplay_mode = parts[3]
+
         for ln, line in sf.code_lines[:40]:
             m = re_class.match(line.strip())
             if m:
                 checked += 1
                 cls_name = m.group(1)
-                if not any(cls_name.startswith(p) for p in allowed_prefixes):
+                if cls_name.replace("_", "").lower() != stem_flat:
                     res.errors.append(
                         Violation(
                             location=f"{sf.rel_path}:{ln}",
-                            message=f"Class '{cls_name}' in '{mod_name}' must start with one of {allowed_prefixes}",
+                            message=f"Class '{cls_name}' must align 1:1 with filename '{sf.path.name}'",
                         )
                     )
+                if gameplay_mode:
+                    expected_prefix = _snake_to_pascal(gameplay_mode)
+                    if not cls_name.startswith(expected_prefix):
+                        res.errors.append(
+                            Violation(
+                                location=f"{sf.rel_path}:{ln}",
+                                message=f"On-demand gameplay class '{cls_name}' in 'gameplay/{gameplay_mode}/' must start with '{expected_prefix}'",
+                            )
+                        )
                 break
-    res.pass_summary = f"Module class_name namespace prefixes ({checked} classes verified)"
+    res.pass_summary = f"Game class_name alignment & gameplay prefixes ({checked} classes verified)"
     return res
 
 
 def check_anti_god_class_budgets(ctx: WorkspaceContext) -> RuleResult:
-    """R19: Enforce anti-God-class effective line budgets on files and functions inside app/features."""
+    """R19: Enforce anti-God-class effective line budgets on files and functions inside src/game."""
     res = RuleResult(
         rule_id="R19",
         title="Anti-God-Class File & Function Line Breakers",
@@ -374,7 +481,7 @@ def check_anti_god_class_budgets(ctx: WorkspaceContext) -> RuleResult:
     checked_files = 0
     max_seen_lines = 0
     for sf in ctx.iter_files(
-        prefixes=("src/app/", "src/features/"),
+        prefixes=("src/game/",),
         exts=(".gd",),
     ):
         fname = sf.path.name
@@ -382,13 +489,14 @@ def check_anti_god_class_budgets(ctx: WorkspaceContext) -> RuleResult:
         eff_lines = len(sf.code_lines)
         if eff_lines > max_seen_lines:
             max_seen_lines = eff_lines
-        is_shell = fname.endswith(("_screen.gd", "_stage.gd", "_actor.gd", "_module.gd")) or fname in {
+        is_shell = fname.endswith(("_screen.gd", "_scene.gd", "_stage.gd", "_actor.gd")) or fname in {
             "boot_scene.gd",
-            "bootstrap_scene.gd",
+            "game_assembler.gd",
+            "game_manifest.gd",
         }
         budget = shell_max if is_shell else script_max
         if eff_lines > budget:
-            kind = "Assembly shell" if is_shell else "App/module script"
+            kind = "Assembly shell" if is_shell else "Game script"
             res.errors.append(
                 Violation(
                     location=sf.rel_path,
@@ -435,17 +543,17 @@ def check_anti_god_class_budgets(ctx: WorkspaceContext) -> RuleResult:
 
 
 def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
-    """R20: Verify living _doc_*.md coverage, markdown link targets, ScenePaths targets, and keyword_matrix.md."""
+    """R20: Verify living _doc_*.md coverage, markdown link targets, Addressables catalog targets, and keyword_matrix.md."""
     res = RuleResult(
         rule_id="R20",
         title="Living Architecture Docs & Link Integrity",
-        pass_summary="Living _doc_*.md coverage, markdown links, ScenePaths, and keyword_matrix.md verified",
+        pass_summary="Living _doc_*.md coverage, markdown links, Addressables entries, and keyword_matrix.md verified",
         fail_header="Missing _doc_*.md architecture guide or broken documentation target",
     )
 
     src_root = ctx.root / "src"
     fw_root = src_root / "framework"
-    required_docs = [
+    required_docs: List[Path] = [
         fw_root / "_doc_framework.md",
         fw_root / "_doc_module_standard.md",
         fw_root / "core" / "_doc_core.md",
@@ -466,25 +574,16 @@ def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
     if (src_root / "test").is_dir():
         required_docs.append(src_root / "test" / "_doc_test.md")
 
-    has_app = (src_root / "app").is_dir()
-    has_assets = (src_root / "assets").is_dir()
-    has_features = (src_root / "features").is_dir()
-    if has_app:
-        required_docs.append(src_root / "app" / "_doc_app.md")
-        for sub in sorted(APP_SUBDIRS):
-            sub_dir = src_root / "app" / sub
-            if sub_dir.is_dir():
-                required_docs.append(sub_dir / f"_doc_{sub}.md")
-    if has_assets:
+    if (src_root / "assets").is_dir():
         required_docs.append(src_root / "assets" / "_doc_assets.md")
-    if has_features:
-        required_docs.append(src_root / "features" / "_doc_features.md")
-        for dom in MODULE_DOMAIN_FOLDERS:
-            dom_dir = src_root / "features" / dom
-            if dom_dir.is_dir():
-                required_docs.append(dom_dir / f"_doc_{dom}.md")
-        for _, mod_dir, _ in ctx.module_dirs:
-            required_docs.append(mod_dir / f"_doc_{mod_dir.name}.md")
+    if (src_root / "game").is_dir():
+        required_docs.append(src_root / "game" / "_doc_game.md")
+        for layer in GAME_LAYER_FOLDERS:
+            layer_dir = src_root / "game" / layer
+            if layer_dir.is_dir():
+                required_docs.append(layer_dir / f"_doc_{layer}.md")
+        for _, slice_name, slice_dir, _ in ctx.game_slices:
+            required_docs.append(slice_dir / f"_doc_{slice_name}.md")
 
     required_docs = list(dict.fromkeys(required_docs))
 
@@ -525,7 +624,7 @@ def check_living_docs_and_links(ctx: WorkspaceContext) -> RuleResult:
     checked_links = 0
 
     for sf in ctx.iter_files(
-        prefixes=("src/framework/", "src/app/", "src/assets/", "src/features/", "src/test/", "docs/"),
+        prefixes=("src/framework/", "src/assets/", "src/game/", "src/test/", "docs/"),
         exts=(".md",),
     ):
         in_fence = False

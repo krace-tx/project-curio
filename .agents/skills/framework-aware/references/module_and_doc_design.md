@@ -21,8 +21,8 @@
 
 ## 三、环境预设与寻址分包
 
-- **环境预设**：[`EnvPreset`](../../../../src/framework/platform/env/types/env_preset.gd) 挂载至 `@tool` [`EnvRegistry`](../../../../src/framework/platform/env/types/env_registry.gd) 资源 [`env_registry.tres`](../../../../src/app/boot/configs/env_registry.tres)，经 `application/env/registry_path` 绑定并在 Inspector 下拉切换；运行期优先级为 `--env=<id>` ➔ `GAME_ENV` ➔ `env_<id>` Tag ➔ `active_env_id`。
-- **寻址分包**：分组资源存于 [`addressables/groups/`](../../../../addressables/_doc_addressables.md)，启动步 [`env_boot_step.gd`](../../../../src/app/boot/steps/env_boot_step.gd) 经 `Addressables.configure_hooks` 桥接 `App.patch` 与 `App.asset`。
+- **环境预设**：[`EnvPreset`](../../../../src/framework/platform/env/types/env_preset.gd) 挂载至 `@tool` [`EnvRegistry`](../../../../src/framework/platform/env/types/env_registry.gd) 资源 [`env_registry.tres`](../../../../src/game/bootstrap/configs/env_registry.tres)，经 `application/env/registry_path` 绑定并在 Inspector 下拉切换；运行期优先级为 `--env=<id>` ➔ `GAME_ENV` ➔ `env_<id>` Tag ➔ `active_env_id`。
+- **寻址分包**：分组资源存于 [`addressables/groups/`](../../../../addressables/_doc_addressables.md)，启动步 [`env_boot_step.gd`](../../../../src/game/bootstrap/steps/env_boot_step.gd) 经 `Addressables.configure_hooks` 桥接 `App.patch` 与 `App.asset`。
 
 ## 四、活体文档与注释
 

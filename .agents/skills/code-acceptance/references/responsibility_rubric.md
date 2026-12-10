@@ -8,10 +8,11 @@
 | :--- | :--- | :--- |
 | `addons/` | 项目无关通用工具与引擎插件 | 反向引用 `res://src/` 或硬编码项目名 |
 | `src/framework/` | 六域正交引擎基础设施与 `runtime` 唯一组合根 | 混入业务 UI、玩法规则、具体模块名或在六域内隐式访问 `App.xxx` |
-| `src/app/` | 跨玩法宿主中枢：`boot / settings / account / session / ui` | 静态绑定具体玩法模块内部实现或越权承载玩法状态 |
+| `src/game/{bootstrap,ui,composition}/` | 冷启骨架、通用界面宿主与唯一顶层组合根：`bootstrap / ui` 零业务依赖，`composition` 集中装配与跨服务联线 | `bootstrap` 与 `ui` 反向引用业务层，或 `composition` 静态绑定按需 `.spck` 玩法包 |
 | `src/assets/` | 纯媒体运行时资产池，由 `res://addressables/groups/` 集中编排切片 | 混入 `.gd` 脚本、DCC 源文件或旧式 `pack.json` |
-| `src/features/` 无头 `domain/` & `data/` | 纯领域模型、持久化实体、规则、命令与查询 | 继承或实例化 `Node`、引用 `.tscn` 或媒体资产 |
-| `src/features/` 表现 `views/` & `stage/` | 离散界面与实时玩法编排、哑视图渲染 | 哑视图直调 `*Cmd`/`App.storage`/`App.net`/`App.auth` |
+| `src/game/services/` | 全局有状态业务服务与内聚纯领域算法、持久化实体与共享契约 | 继承或实例化 `Node`、引用 `.tscn` 或媒体资产、平级服务横切互引 |
+| `src/game/scenes/<scene>/` | 四层内聚垂直场景包：根入口 + `controller / presentation / domain / runtime` | 建独立 `prefabs/` 镜像夹、`presentation` 直调 `runtime / controller / services`、`domain` 触碰 `Node` 或 `App` |
+| `src/game/{widgets,gameplay}/` | 纯表现跨场景复用组件与可插拔局内舞台 | `widgets` 或 `hud` 直调 `App.storage`、`App.net`、`App.auth`；`gameplay` 依赖局外 `services / scenes / widgets` |
 | `Addressables` 远端分包 | 按 `Local / Remote × Scripts / Assets` 四象限隔离的热更与按需切片 | 被底包或未声明依赖的其他分包静态硬引用符号或路径 |
 
 ## 二、高内聚与反上帝类检查清单
@@ -28,7 +29,7 @@
    - 排查过度设计信号：无断环必要的单实现抽象接口、假想未来需求引入的工厂或策略壳、仅原样转发不增值的薄包装、过度碎片化的单方法小类。
 4. **正交边界核查**：
    - 状态变更与只读查询分离：`rules/` 零副作用，`queries/` 零写操作，`commands/` 封装原子写事务。
-   - 跨模块协作走单向契约：业务模块仅通过 `api/` 公开门面交互，远端按需分包进场严格走 `Addressables.ensure_group_ready_async` ➔ `Addressables.resolve_path` ➔ `App.scene.replace`。
+   - 跨模块协作走单向契约：全局服务在 `game/composition/` 显式构造注入并集中联线，远端按需分包进场严格走 `GameRouter.enter_gameplay_async` ➔ `Addressables.ensure_group_ready_async` ➔ `App.scene.replace`。
    - 模块文档同步：每个业务模块须具备与目录结构一致的 `_doc_<short>.md`。
 
 ## 三、扣分判定标准

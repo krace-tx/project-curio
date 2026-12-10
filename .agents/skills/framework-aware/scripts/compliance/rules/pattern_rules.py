@@ -138,7 +138,7 @@ DECLARATIVE_PATTERN_SPECS: Tuple[ForbiddenPatternSpec, ...] = (
         pass_summary="No raw print() statements found",
         fail_header="Raw print() statements found; use App.logger",
         pattern=re.compile(r"^\s*print\("),
-        prefixes=("src/framework/", "src/app/", "src/features/"),
+        prefixes=("src/framework/", "src/game/"),
         exts=(".gd",),
         as_warning=True,
     ),
@@ -150,8 +150,7 @@ DECLARATIVE_PATTERN_SPECS: Tuple[ForbiddenPatternSpec, ...] = (
         pattern=re.compile(r"\bDirAccess\b|ResourceLoader\.list_directory\b"),
         prefixes=(
             "src/framework/",
-            "src/app/",
-            "src/features/",
+            "src/game/",
         ),
         exclude_paths=("src/framework/platform/io/sandbox_fs.gd",),
         exts=(".gd",),

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Project Curio"
 config/version="0.1.0"
-run/main_scene="res://src/app/boot/boot_scene.tscn"
+run/main_scene="res://src/game/bootstrap/boot_scene.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="project_curio"
 config/features=PackedStringArray("4.7", "Forward Plus")
@@ -20,7 +20,8 @@ boot_splash/bg_color=Color(0.992125, 0.959447, 0.892338, 1)
 config/icon="res://icon.png"
 config/macos_native_icon="res://icon.icns"
 config/windows_native_icon="res://icon.ico"
-env/registry_path="res://src/app/boot/configs/env_registry.tres"
+env/registry_path="res://src/game/bootstrap/configs/env_registry.tres"
+boot/standalone_provider_path="res://src/game/bootstrap/boot_pipeline.gd"
 
 [autoload]
 
@@ -56,10 +57,9 @@ folder_colors={
 "res://docs/deployment/": "teal",
 "res://docs/design/": "orange",
 "res://src/": "green",
-"res://src/app/": "blue",
 "res://src/assets/": "orange",
-"res://src/features/": "teal",
 "res://src/framework/": "red",
+"res://src/game/": "teal",
 "res://src/test/": "pink"
 }
 

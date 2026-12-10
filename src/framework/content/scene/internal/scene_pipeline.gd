@@ -23,6 +23,8 @@ var _stack: SceneStack
 var _transition: SceneTransition
 var _assets: SceneAssetCoordinator
 var _overlay_driver: SceneOverlayDriver
+## 新场景入树后且在 _on_enter 执行前触发的外部依赖注入回调。
+var _scene_injector: Callable = Callable()
 #endregion
 
 
@@ -39,6 +41,19 @@ func _init(
 	_transition = transition
 	_assets = assets
 	_overlay_driver = overlay_driver
+#endregion
+
+
+#region Dependency Injection Hook
+## 注册或清空场景前置依赖注入回调，签名为 func(scene: BaseScene) -> void。
+func set_scene_injector(injector: Callable) -> void:
+	_scene_injector = injector
+
+
+## 若已注册有效注入器且场景存活，在 _on_enter 触发前执行显式依赖注入。
+func _apply_scene_injector(scene: BaseScene) -> void:
+	if _scene_injector.is_valid() and is_instance_valid(scene):
+		_scene_injector.call(scene)
 #endregion
 
 
@@ -243,6 +258,7 @@ func execute_bind(path: String, scene: BaseScene, params: BaseParams) -> Result:
 	var entry: Dictionary = _stack.make_entry(path, scene, params, leased)
 	_stack.push_entry(entry)
 	_stack.wake_entry(entry)
+	_apply_scene_injector(scene)
 	await _invoke_hook_1(scene, &"_on_enter", params)
 	if is_instance_valid(scene) and _stack.current() == scene:
 		scene._on_reveal()
@@ -316,6 +332,7 @@ func _stage_incoming_scene(
 		return mount_res
 
 	_stack.push_entry(new_entry)
+	_apply_scene_injector(new_scene)
 	var w_enter: float = weights.y
 	session.report(cursor, SceneNavOptions.LoadPhase.SCENE_ENTER)
 	new_scene.set_enter_progress_sink(func(sub_r: float, hint: StringName) -> void:

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AppEnvConfig" format=3 uid="uid://cf655hfwojmwd"]
+
+[ext_resource type="Script" uid="uid://nc1hxe6kne2t" path="res://src/game/bootstrap/types/app_env_config.gd" id="1_env_cfg"]
+
+[resource]
+script = ExtResource("1_env_cfg")
+env_id = &"dev"
+is_production = false
+save_allow_plaintext_fallback = true
+patch_manifest_urls = PackedStringArray()

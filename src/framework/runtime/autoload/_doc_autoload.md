@@ -2,7 +2,7 @@
 
 > 在 `project.godot` 中自动挂载，作为业务层访问框架能力的唯一全局门户。
 
-- [`app.gd`](app.gd)：`App` 聚合全部 17 大常驻服务公开门面，托管 [`FrameworkRuntime`](../framework_runtime.gd) 单飞启动与系统前后台生命周期分发。
+- [`app.gd`](app.gd)：`App` 聚合全部 17 大常驻服务公开门面，托管 [`FrameworkRuntime`](../framework_runtime.gd) 单飞启动、[`BaseStandaloneBoot`](../types/base_standalone_boot.gd) 单场景直跑桥接、上层前置逆序停机钩子 `register_upper_shutdown` 与系统前后台生命周期分发。
 - [`event_bus.gd`](event_bus.gd)：`EventBus` 提供 `on_scoped` 节点生命周期绑定订阅，节点退树时自动解绑防泄漏。
 
 ## 暴露门面映射

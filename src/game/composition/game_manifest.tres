@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GameManifest" format=3]
+
+[ext_resource type="Script" path="res://src/game/composition/game_manifest.gd" id="1_game_manifest"]
+
+[resource]
+script = ExtResource("1_game_manifest")
+entry_scene_path = ""

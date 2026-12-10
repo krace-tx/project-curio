@@ -1,24 +1,27 @@
 # 声明式预制体分层与脚本解耦契约
 
-## 1. 根入口 + `views/` 预制体单元封装铁律
+## 1. 根入口 + `presentation/` 预制体就近配对铁律
 
-路由级全屏界面/模态弹窗位于 `src/features/<mod>/ui/`（实时游玩舞台位于 `src/features/<mod>/stage/`），局部预制体组件按语义单元子目录组织在 `ui/views/` 或自治分区 `ui/sections/` 下（严禁多个 `.tscn` 混堆在同一扁平目录中）：
+路由级全屏场景位于 `src/game/scenes/<scene>/`（实时游玩舞台位于 `src/game/gameplay/<mode>/stage/`），跨场景复用业务组件位于 `src/game/widgets/`，场景专属子预制体与表现脚本按语义单元子目录成对内聚在 `presentation/` 下，禁止仿照 Unity 额外拆分平行的 `prefabs/` 或 `scenes/` 镜像目录：
 
 ```text
-src/features/<mod>/ui/
-├── <mod>_screen.tscn                         # 路由级顶层入口场景（根节点继承 BaseScene）
-├── <mod>_screen.gd                           # 薄装配脚本（≤ 140 有效行：连接 views/ 与 flows/ 或装配 sections/）
-└── views/
-    ├── <mod>_view.gd                         # 根视图协调器（挂载于 $UI，向根装配层暴露 render_* API 与交互信号）
-    ├── <panel_domain>/                       # 区域级复合面板单元（≤ 30 本地节点）
-    │   ├── <mod>_<panel>_panel.tscn          # 内部通过 instantiate_scene 组合叶组件
-    │   └── <mod>_<panel>_panel.gd
-    └── <atom_domain>/                        # 叶级原子组件单元（≤ 15 本地节点）
-        ├── <mod>_<atom>_card.tscn
-        └── <mod>_<atom>_card.gd
+src/game/scenes/<scene>/
+├── <scene>_scene.tscn                        # 路由级唯一顶层入口场景（根节点继承 BaseScene）
+├── <scene>_scene.gd                          # 控制层根脚本（≤ 140 有效行：通过 inject 接收服务并协调各层）
+├── controller/                               # [按需] 复杂交互拆出的 RefCounted 子控制器
+├── presentation/
+│   ├── <scene>_view.gd                       # 根视图协调器（挂载于 $UI，向控制层暴露 render_* API 与交互信号）
+│   ├── <panel_domain>/                       # 区域级复合面板单元（≤ 30 本地节点，.tscn 与 .gd 同目录成对）
+│   │   ├── <scene>_<panel>_panel.tscn
+│   │   └── <scene>_<panel>_panel.gd
+│   └── <atom_domain>/                        # 叶级原子组件单元（≤ 15 本地节点）
+│       ├── <scene>_<atom>_card.tscn
+│       └── <scene>_<atom>_card.gd
+├── domain/                                   # [按需] 本场景纯状态与纯规则（0 Node / 0 App / 0 I/O）
+└── runtime/                                  # [按需] 本场景局部播控与引擎适配器（非可视，随 _on_exit 销毁）
 ```
 
-- **跨模块原语升级**：若某纯视觉组件被 **≥ 2 个模块** 共同使用且零业务耦合，宿主级 UI 原语上提至 `src/app/ui/`，纯玩法基座组件上提至 `src/features/core/`。
+- **跨模块原语升级**：若某纯视觉组件零游戏业务耦合，上提至宿主级 `src/game/ui/`；跨多个局外页面复用的业务组件归入 `src/game/widgets/`；跨玩法共享的局内基座组件上提至 `src/game/gameplay/core/`。
 - **路由与组件路径规范**：路由级 `BaseScene` / `BaseDialog` 与同名 `.gd` 同目录配对，通过 `Addressables.resolve_path` 或模块 `api/` 的 `SCENE_PATH` 路由；可复用 `.tscn` 组件在自身脚本声明 `const SCENE_PATH: String` 常量管理。
 
 ---

@@ -29,16 +29,6 @@ ASSET_CONTAINERS: Dict[str, Tuple[Set[str], Set[str]]] = {
     "videos": ({"ogv", "mp4", "webm"}, {"vid"}),
 }
 
-RESOURCE_CONTAINERS: Dict[str, Tuple[Set[str], Set[str]]] = {
-    "envs": ({"tres", "json"}, {"env"}),
-    "locales": ({"csv", "po", "translation", "tres"}, {"loc"}),
-    "presets": ({"tres"}, {"prs"}),
-    "tables": ({"json", "csv", "bin"}, {"tbl"}),
-    "defs": ({"tres"}, {"def"}),
-    "stages": ({"tres", "json"}, {"stg", "tls"}),
-}
-
-
 MEDIA_TOP_DIRS: Set[str] = {
     "textures",
     "spines",
@@ -125,23 +115,6 @@ def _audit_asset_file(
         )
 
 
-def _audit_asset_root(
-    ctx: WorkspaceContext,
-    asset_root: Path,
-    expected_domain: str,
-    res: RuleResult,
-) -> int:
-    if not asset_root.is_dir():
-        return 0
-    count = 0
-    for fp in sorted(asset_root.rglob("*")):
-        if not fp.is_file() or _is_ignored_meta(fp.name):
-            continue
-        count += 1
-        _audit_asset_file(ctx, fp, asset_root, expected_domain, res)
-    return count
-
-
 def _audit_assets_pool(ctx: WorkspaceContext, assets_root: Path, res: RuleResult) -> int:
     """Recursively audit unified src/assets/ pool supporting Addressables bundle subtrees."""
     if not assets_root.is_dir():
@@ -184,48 +157,6 @@ def _audit_assets_pool(ctx: WorkspaceContext, assets_root: Path, res: RuleResult
     return count
 
 
-def _audit_resource_root(ctx: WorkspaceContext, resource_root: Path, res: RuleResult) -> int:
-    if not resource_root.is_dir():
-        return 0
-    count = 0
-    for child in sorted(resource_root.iterdir()):
-        if child.is_dir() and not child.name.startswith(".") and child.name not in RESOURCE_CONTAINERS:
-            res.errors.append(
-                Violation(
-                    location=child.relative_to(ctx.root).as_posix(),
-                    message=f"Unknown resource container '{child.name}' (allowed: {sorted(RESOURCE_CONTAINERS)})",
-                )
-            )
-    for fp in sorted(resource_root.rglob("*")):
-        if not fp.is_file() or _is_ignored_meta(fp.name):
-            continue
-        count += 1
-        rel_repo = fp.relative_to(ctx.root).as_posix()
-        rel = fp.relative_to(resource_root).as_posix()
-        container = rel.split("/")[0]
-        if container not in RESOURCE_CONTAINERS:
-            continue
-        stem, ext = fp.name.split(".", 1) if "." in fp.name else (fp.name, "")
-        allowed_exts, allowed_prefixes = RESOURCE_CONTAINERS[container]
-        if ext not in allowed_exts:
-            res.errors.append(
-                Violation(
-                    location=rel_repo,
-                    message=f"Extension '.{ext}' not allowed in '{container}/'",
-                )
-            )
-            continue
-        prefix = stem.split("_")[0]
-        if prefix not in allowed_prefixes:
-            res.errors.append(
-                Violation(
-                    location=rel_repo,
-                    message=f"Prefix '{prefix}_' not allowed in '{container}/' (expect {sorted(allowed_prefixes)})",
-                )
-            )
-    return count
-
-
 def check_asset_governance(ctx: WorkspaceContext) -> RuleResult:
     """R14: Verify per-package asset/table topology, naming grammar, and cross-pack isolation."""
     res = RuleResult(
@@ -238,7 +169,7 @@ def check_asset_governance(ctx: WorkspaceContext) -> RuleResult:
     asset_count = 0
     res_count = 0
 
-    boot_configs_dir = ctx.root / "src" / "app" / "boot" / "configs"
+    boot_configs_dir = ctx.root / "src" / "game" / "bootstrap" / "configs"
     if boot_configs_dir.is_dir():
         for fp in sorted(boot_configs_dir.iterdir()):
             if not fp.is_file() or _is_ignored_meta(fp.name) or fp.suffix == ".gd":
@@ -250,43 +181,53 @@ def check_asset_governance(ctx: WorkspaceContext) -> RuleResult:
                 res.errors.append(
                     Violation(
                         location=fp.relative_to(ctx.root).as_posix(),
-                        message="Boot config asset must be boot_config.tres, env_*.tres, or env_*.json",
+                        message="Bootstrap config asset must be boot_config.tres, env_*.tres, or env_*.json",
                     )
                 )
 
-    app_ui_assets = ctx.root / "src" / "app" / "ui" / "assets"
-    if app_ui_assets.is_dir():
-        asset_count += _audit_asset_root(ctx, app_ui_assets, "ui", res)
+    composition_dir = ctx.root / "src" / "game" / "composition"
+    if composition_dir.is_dir():
+        for fp in sorted(composition_dir.iterdir()):
+            if not fp.is_file() or _is_ignored_meta(fp.name) or fp.suffix == ".gd":
+                continue
+            res_count += 1
+            if not (fp.name.endswith("_manifest.tres") or fp.name == "game_manifest.tres"):
+                res.errors.append(
+                    Violation(
+                        location=fp.relative_to(ctx.root).as_posix(),
+                        message="Composition resource inside 'src/game/composition/' must be '*_manifest.tres'",
+                    )
+                )
 
     asset_count += _audit_assets_pool(ctx, ctx.root / "src" / "assets", res)
 
-    for _, mod_dir, _ in ctx.module_dirs:
-        mod_assets = mod_dir / "assets"
-        if mod_assets.is_dir() and any(
-            fp.is_file() and not _is_ignored_meta(fp.name) for fp in mod_assets.rglob("*")
-        ):
-            res.errors.append(
-                Violation(
-                    location=mod_assets.relative_to(ctx.root).as_posix(),
-                    message="Runtime assets must be placed under 'src/assets/' instead of 'src/features/*/assets/'",
-                )
-            )
-        tables_dir = mod_dir / "tables"
-        if tables_dir.is_dir():
-            for fp in sorted(tables_dir.rglob("*")):
-                if not fp.is_file() or _is_ignored_meta(fp.name):
-                    continue
-                res_count += 1
-                stem, ext = fp.name.split(".", 1) if "." in fp.name else (fp.name, "")
-                if ext not in {"json", "csv", "bin"} or not stem.startswith("tbl_"):
-                    res.errors.append(
-                        Violation(
-                            location=fp.relative_to(ctx.root).as_posix(),
-                            message="Data table must be tbl_*.json / .csv / .bin inside 'tables/'",
-                        )
+    game_root = ctx.root / "src" / "game"
+    if game_root.is_dir():
+        for dir_fp in ctx.iter_active_dirs(game_root):
+            if dir_fp.name == "assets" and any(
+                fp.is_file() and not _is_ignored_meta(fp.name) for fp in dir_fp.rglob("*")
+            ):
+                res.errors.append(
+                    Violation(
+                        location=dir_fp.relative_to(ctx.root).as_posix(),
+                        message="Runtime media assets must reside under 'src/assets/' instead of 'src/game/**/assets/'",
                     )
+                )
+            if dir_fp.name == "tables":
+                for fp in sorted(dir_fp.rglob("*")):
+                    if not fp.is_file() or _is_ignored_meta(fp.name):
+                        continue
+                    res_count += 1
+                    stem, ext = fp.name.split(".", 1) if "." in fp.name else (fp.name, "")
+                    if ext not in {"json", "csv", "bin"} or not stem.startswith("tbl_"):
+                        res.errors.append(
+                            Violation(
+                                location=fp.relative_to(ctx.root).as_posix(),
+                                message="Data table must be tbl_*.json / .csv / .bin inside 'tables/'",
+                            )
+                        )
 
-    re_asset_or_res = re.compile(r"res://src/(app|assets|features)/([A-Za-z0-9_\-./]+)")
+    re_asset_or_res = re.compile(r"res://src/(assets|game)/([A-Za-z0-9_\-./]+)")
     for sf in ctx.iter_files(prefixes=("src/framework/",), exts=(".gd", ".tscn", ".tres")):
         for ln, line in sf.code_lines:
             if re_asset_or_res.search(line) or "res://src/resources/" in line:
@@ -294,11 +235,8 @@ def check_asset_governance(ctx: WorkspaceContext) -> RuleResult:
                     Violation(location=f"{sf.rel_path}:{ln}", message="Framework references business asset or config")
                 )
 
-    for sf in ctx.iter_files(prefixes=("src/app/", "src/assets/", "src/features/"), exts=(".gd", ".tscn", ".tres")):
+    for sf in ctx.iter_files(prefixes=("src/assets/", "src/game/"), exts=(".gd", ".tscn", ".tres")):
         src_pack = ctx.resolve_pack_owner(sf.rel_path)
-        src_mod, src_sub = ("", "")
-        if sf.rel_path.startswith("src/features/"):
-            src_mod, src_sub = ctx.resolve_module_owner(sf.rel_path)
         for ln, line in sf.code_lines:
             for m in re_asset_or_res.finditer(line):
                 tgt_layer = m.group(1)
@@ -306,22 +244,19 @@ def check_asset_governance(ctx: WorkspaceContext) -> RuleResult:
                 tgt_rel = f"src/{tgt_layer}/{tgt_tail}"
                 tgt_pack = ctx.resolve_pack_owner(tgt_rel)
 
-                if tgt_layer == "app":
-                    continue
-
                 if tgt_layer == "assets":
-                    if sf.rel_path.startswith("src/app/boot/"):
+                    if sf.rel_path.startswith(("src/game/bootstrap/", "src/game/composition/")):
                         res.errors.append(
                             Violation(
                                 location=f"{sf.rel_path}:{ln}",
-                                message="Boot layer cannot statically reference runtime assets under 'src/assets/'",
+                                message="Bootstrap and composition layers cannot statically reference runtime assets under 'src/assets/'",
                             )
                         )
-                    elif src_sub.startswith(("domain/", "data/")):
+                    elif sf.rel_path.startswith("src/game/services/") or "/domain/" in sf.rel_path:
                         res.errors.append(
                             Violation(
                                 location=f"{sf.rel_path}:{ln}",
-                                message="Headless system 'domain/' or 'data/' cannot reference media assets",
+                                message="Headless 'services/' or 'domain/' cannot reference media assets under 'src/assets/'",
                             )
                         )
                     elif not ctx.is_pack_reachable(src_pack, tgt_pack):
@@ -331,40 +266,6 @@ def check_asset_governance(ctx: WorkspaceContext) -> RuleResult:
                                 message=f"Pack firewall violation: '{src_pack}' cannot statically reference asset in isolated pack '{tgt_pack}'",
                             )
                         )
-                    continue
 
-                tgt_mod, tgt_sub = ctx.resolve_module_owner(tgt_rel)
-                is_asset = tgt_sub == "assets" or tgt_sub.startswith("assets/")
-                is_table = tgt_sub == "tables" or tgt_sub.startswith("tables/")
-                if not (is_asset or is_table):
-                    continue
-
-                if sf.rel_path.startswith("src/app/"):
-                    res.errors.append(
-                        Violation(
-                            location=f"{sf.rel_path}:{ln}",
-                            message="App layer cannot directly reference module private asset or table",
-                        )
-                    )
-                    continue
-
-                if src_sub.startswith(("domain/", "data/")) and is_asset:
-                    res.errors.append(
-                        Violation(
-                            location=f"{sf.rel_path}:{ln}",
-                            message="Headless system 'domain/' or 'data/' cannot reference media assets",
-                        )
-                    )
-
-                if tgt_mod and tgt_mod != src_mod:
-                    allowed_shared_pack = ctx.is_pack_reachable(src_pack, tgt_pack) and tgt_mod == "core"
-                    if not allowed_shared_pack:
-                        res.errors.append(
-                            Violation(
-                                location=f"{sf.rel_path}:{ln}",
-                                message=f"Cross-module asset/table reference to '{tgt_mod}' forbidden",
-                            )
-                        )
-
-    res.pass_summary = f"Asset & table topology, naming & ownership ({asset_count} assets, {res_count} tables/envs verified)"
+    res.pass_summary = f"Asset & table topology, naming & ownership ({asset_count} assets, {res_count} configs/tables verified)"
     return res

@@ -157,7 +157,7 @@ python3 addons/shield_exporter/native/scripts/shield_doctor.py
 | **已适配** | [`shield_pack_source.h`](../../addons/shield_exporter/native/godot-module/shield/vfs/shield_pack_source.h)、[`shield_patch_guard.h`](../../addons/shield_exporter/native/godot-module/shield/vfs/shield_patch_guard.h) | 支持 `@pack::` 单包级独立序列号防回滚水位与 `@unmount::` 纯资源分包运行期热解挂，`base.spck` 自动内置 `res://.shield/baseline_manifest.json` 并配合 `PatchMountBootStep` 看门狗回滚 | 未改动大体积美术包跨发版零重下复用，纯资源包退场可解挂删包回收空间 |
 | **已加固** | [`sandbox_fs.gd`](../../src/framework/platform/io/sandbox_fs.gd)、[`shader_warmer.gd`](../../src/framework/media/shader/internal/shader_warmer.gd) | 已移除 `ShaderWarmer` 死目录扫描方法；自动化门禁 `R21` 强制拦截 `SandboxFS` 以外的一切 `DirAccess` 与 `ResourceLoader.list_directory` | `SandboxFS` 目录枚举仅限 `user://` 与真实 OS 沙盒，`FileIO` 自身零 `DirAccess`；对 `res://` 一律使用精确路径加载 |
 | **已适配** | [`video_cache_manager.gd`](../../src/framework/media/video/internal/video_cache_manager.gd) | FFmpeg 与移动端原生播放器无法直读 `.spck` 虚拟路径 | 已通过 `SandboxFS.materialize_res_file` 流式实体化至 `user://cache/video` 后播放 |
-| **已适配** | [`app_env_config.gd`](../../src/app/boot/types/app_env_config.gd) | 发布态 `ProjectSettings.load_resource_pack` 被引擎补丁硬禁用 | 已在 `App.patch` 挂载适配器中优先转发至 `ShieldRuntime.mount_verified_patch` |
+| **已适配** | [`app_env_config.gd`](../../src/game/bootstrap/types/app_env_config.gd) | 发布态 `ProjectSettings.load_resource_pack` 被引擎补丁硬禁用 | 已在 `App.patch` 挂载适配器中优先转发至 `ShieldRuntime.mount_verified_patch` |
 
 ### 6.2 业务开发持续遵守红线
 

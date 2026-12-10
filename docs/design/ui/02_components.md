@@ -28,18 +28,18 @@ flowchart TD
     D -->|是| S["拆为 Section"]
     D -->|否| Z["拆为 Panel 区块"]
     C -->|否| I["保留在父场景内联"]
-    P --> E{"被 ≥ 2 个模块复用且零业务"}
-    E -->|是| CORE["上提至 core/widgets"]
-    E -->|否| MOD["留在模块 views/"]
+    P --> E{"被 ≥ 2 个场景复用"}
+    E -->|是| CORE["上提至 game/ui 或 game/widgets"]
+    E -->|否| MOD["留在场景 presentation/"]
 ```
 
 | 判定结果 | 文件落点 | 示例 |
 | :--- | :--- | :--- |
 | 内联 | 父 `.tscn` 内 | 标题行、单个版本号 `Label` |
-| Prefab | `views/<unit>/<mod>_<unit>_<suffix>.tscn` | `lobby_menu_item_button.tscn` |
-| Panel | `views/<unit>/<mod>_<unit>_panel.tscn` | `lobby_profile_panel.tscn` |
-| Section | `sections/<name>/<mod>_<name>_section.tscn` | `settings_audio_section.tscn` |
-| Core 控件 | `src/features/core/widgets/<kind>/` | `confirm_dialog.tscn`、通用按钮 |
+| Prefab | `presentation/<unit>/<scene>_<unit>_<suffix>.tscn` | `lobby_menu_item_button.tscn` |
+| Panel | `presentation/<unit>/<scene>_<unit>_panel.tscn` | `lobby_profile_panel.tscn` |
+| Section | `presentation/<name>/<scene>_<name>_section.tscn` | `settings_audio_section.tscn` |
+| Core 控件 | `src/game/ui/` 或 `src/game/widgets/<kind>/` | `confirm_dialog.tscn`、通用按钮 |
 
 ---
 
@@ -50,7 +50,7 @@ flowchart TD
 | 父 ➔ 子 | 调用子组件强类型公开方法 | `apply(data: XxxData)`、`set_state(state)`、`set_count(n)` |
 | 子 ➔ 父 | 只发信号，禁止 `get_parent()`、`owner` 穿透 | 叶与组件：过去分词 `pressed`、`selected`、`value_changed` |
 | 视图 ➔ 页面 | 视图根 `UI` 将交互收敛为意图信号 | `continue_requested`、`chapter_changed` |
-| 页面 ➔ 流程 | 页面脚本连接视图信号并调度 `flows/` | 页面脚本有效行 ≤ 140 |
+| 页面 ➔ 服务与路由 | 页面脚本连接视图信号并调度注入的 `services` 或 `GameRouter` | 页面脚本有效行 ≤ 140 |
 
 - 组件只接收展示数据 `*Data`，不直接访问 `App.storage`、`App.net`、`App.auth`。
 - `Section` 依赖由所属 `Dialog` 或 `Screen` 通过 `setup()` 注入。

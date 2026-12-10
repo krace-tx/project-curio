@@ -11,31 +11,17 @@ from typing import Dict, Iterable, List, Sequence, Set, Tuple
 
 from .models import SourceFile
 
-# Allowed standard subdirectory names inside any business feature module
-MODULE_STRUCT_DIRS: Set[str] = {
-    "api",
-    "assets",
-    "tables",
-    "data",
-    "model",
-    "flows",
-    "views",
-    "sections",
+# Canonical second-level architectural layers under src/game/
+GAME_LAYER_FOLDERS: Tuple[str, ...] = (
+    "bootstrap",
+    "ui",
+    "composition",
+    "router",
+    "services",
+    "gameplay",
+    "scenes",
     "widgets",
-    "camera",
-    "combat",
-    "enemies",
-    "hero",
-    "hud",
-    "props",
-    "visuals",
-    "world",
-    "native",
-}
-# Feature domains that group multiple child feature modules
-MODULE_CONTAINER_DOMAINS: Set[str] = {"meta", "gameplay", "content"}
-# Feature domains that act as single standalone base modules
-SINGLE_MODULES: Set[str] = {"core", "lobby"}
+)
 
 
 class WorkspaceContext:
@@ -61,14 +47,7 @@ class WorkspaceContext:
                 reverse=True,
             )
         )
-        self.module_dirs: Tuple[Tuple[str, Path, str], ...] = self._discover_modules()
-        self._module_prefixes: Tuple[Tuple[str, str], ...] = tuple(
-            sorted(
-                ((rel_dir + "/", mod_id) for mod_id, _, rel_dir in self.module_dirs),
-                key=lambda item: len(item[0]),
-                reverse=True,
-            )
-        )
+        self.game_slices: Tuple[Tuple[str, str, Path, str], ...] = self._discover_game_slices()
 
     @staticmethod
     def strip_gd_comment(line: str) -> str:
@@ -292,7 +271,7 @@ class WorkspaceContext:
     def resolve_pack_owner(self, rel_path: str) -> str:
         """Resolve owning .spck group ID via exact file or longest prefix in slice_plan.json; defaults to 'base'."""
         norm = rel_path.lstrip("/")
-        if norm.startswith(("app/", "assets/", "features/", "framework/", "test/")):
+        if norm.startswith(("assets/", "game/", "framework/", "test/")):
             norm = "src/" + norm
         if norm in self._pack_exact_files:
             return self._pack_exact_files[norm]
@@ -302,48 +281,26 @@ class WorkspaceContext:
         return "base"
 
     @staticmethod
-    def is_module_dir(directory: Path) -> bool:
-        """A directory is a business module if it contains standard module subdirs."""
-        for sub in MODULE_STRUCT_DIRS:
-            if (directory / sub).is_dir():
-                return True
-        return False
-
-    def _build_module_entry(self, mod_dir: Path, fallback_id: str) -> Tuple[str, Path, str]:
-        """Build normalized module descriptor using owning Addressables group ID when mapped."""
-        rel = mod_dir.relative_to(self.root).as_posix()
-        mapped = self.resolve_pack_owner(rel)
-        mod_id = mapped if mapped != "base" else fallback_id
-        return mod_id, mod_dir, rel
-
-    @staticmethod
     def _list_visible_subdirs(parent: Path) -> List[Path]:
         if not parent.is_dir():
             return []
-        return [d for d in sorted(parent.iterdir()) if d.is_dir() and not d.name.startswith(".")]
+        return [
+            d
+            for d in sorted(parent.iterdir())
+            if d.is_dir() and not d.name.startswith(".") and not (d / ".gdignore").is_file()
+        ]
 
-    def _discover_modules(self) -> Tuple[Tuple[str, Path, str], ...]:
-        """Discover business modules under src/features/ across flat and grouped domain folders."""
-        modules_root = self.root / "src" / "features"
-        found: List[Tuple[str, Path, str]] = []
-        for child in self._list_visible_subdirs(modules_root):
-            if child.name in MODULE_CONTAINER_DOMAINS and not self.is_module_dir(child):
-                for sub in self._list_visible_subdirs(child):
-                    found.append(self._build_module_entry(sub, f"{child.name}_{sub.name}"))
-            else:
-                found.append(self._build_module_entry(child, child.name))
-        found.sort(key=lambda item: item[2])
+    def _discover_game_slices(self) -> Tuple[Tuple[str, str, Path, str], ...]:
+        """Discover child slices under src/game/{services,gameplay,scenes} as (layer, slice_name, path, rel_path)."""
+        game_root = self.root / "src" / "game"
+        found: List[Tuple[str, str, Path, str]] = []
+        for layer in ("services", "gameplay", "scenes"):
+            layer_dir = game_root / layer
+            for sub in self._list_visible_subdirs(layer_dir):
+                rel = sub.relative_to(self.root).as_posix()
+                found.append((layer, sub.name, sub, rel))
+        found.sort(key=lambda item: item[3])
         return tuple(found)
-
-    def resolve_module_owner(self, rel_path: str) -> Tuple[str, str]:
-        """Resolve owning module ID and module-relative subpath via longest directory prefix."""
-        norm = rel_path.lstrip("/")
-        if norm.startswith("features/"):
-            norm = "src/" + norm
-        for prefix, mod_id in self._module_prefixes:
-            if norm.startswith(prefix):
-                return mod_id, norm[len(prefix) :]
-        return "", ""
 
     def _extract_global_classes(self) -> Dict[str, str]:
         re_class = re.compile(r"^class_name\s+([A-Za-z_][A-Za-z0-9_]*)")

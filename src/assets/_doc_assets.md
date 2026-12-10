@@ -1,6 +1,6 @@
 # Assets 运行时美术与媒体资产仓库
 
-> 归属顶层独立资产域 `src/assets/`，与 `src/features/` 业务代码解耦，由 [`addons/addressables`](../../addons/addressables/_doc_addressables.md) 集中纳管分包切片规则与逻辑寻址，源码目录保持零分包配置污染。
+> 归属顶层独立资产域 `src/assets/`，与 [`src/game/`](../game/_doc_game.md) 业务代码解耦，由 [`addons/addressables`](../../addons/addressables/_doc_addressables.md) 集中纳管分包切片规则与逻辑寻址，源码目录保持零分包配置污染。
 
 ---
 
@@ -35,5 +35,5 @@ src/assets/
 2. **源产分离**：`.blend`、`.spp`、`.psd`、`.py` 等 DCC 源工程由外部工作区托管，严禁进入 `src/assets/`。
 3. **零脚本与零配置纯度**：`src/assets/` 严禁存放 `.gd` 脚本或旧式 `pack.json` 分包文件。
 4. **跨包与分层防火墙**：
-   - `src/framework/`、`src/app/boot/` 与 `src/features/*/domain|data/` 严禁静态引用 `src/assets/` 内资产。
+   - `src/framework/`、`src/game/bootstrap/`、`src/game/composition/` 与 `src/game/services/` 严禁静态引用 `src/assets/` 内资产。
    - 按需分包之间仅允许静态依赖 `boot` 基础包或 `AddressableGroup.dependencies` 显式声明的上游分包资产。

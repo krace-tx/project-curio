@@ -7,9 +7,11 @@ extends Node
 ## 2. [b]单飞幂等启动[/b]：通过 [method bootstrap] 委托唯一组合根 [FrameworkRuntime] 完成依赖拓扑校验与显式注入装配；[br]
 ## 3. [b]OS 生命周期中枢[/b]：统一接管焦点切换、前后台挂起自动刷盘、物理返回键、低内存泄压与优雅退出协议。
 
-## 当内核启动流程结束（成功或失败）时触发
+## 当内核启动流程结束时触发。
 signal bootstrap_completed(result: Result)
 
+## ProjectSettings 中声明单场景独立运行冷启提供器脚本路径的配置键。
+const STANDALONE_BOOT_SETTING_KEY: String = "application/boot/standalone_provider_path"
 const _LOG_TAG: String = "App"
 const _ERR_BOOT_FAILED: String = "Core.BootFailed"
 
@@ -40,6 +42,8 @@ var _progress_callbacks: Array[Callable] = []
 var _boot_done: bool = false
 var _booting: bool = false
 var _is_quitting: bool = false
+## 上层宿主与业务组合根注册的前置优雅停机钩子栈，退场时按后进先出逆序执行。
+var _upper_shutdown_hooks: Array[Callable] = []
 ## 前后台与窗口失焦三级裁决状态机
 var _lifecycle: AppLifecycleArbiter = AppLifecycleArbiter.new()
 #endregion
@@ -94,6 +98,17 @@ func set_user_pause_on_focus_out(enabled: bool) -> void:
 ## 当前应用是否正在执行退出关闭流程。
 func is_quitting() -> bool:
 	return _is_quitting
+
+
+## 注册上层宿主或业务组合根的前置优雅停机回调，在底座 17 服务停机前按逆序执行。
+func register_upper_shutdown(callback: Callable) -> void:
+	if callback.is_valid() and not _upper_shutdown_hooks.has(callback):
+		_upper_shutdown_hooks.append(callback)
+
+
+## 注销已登记的上层前置优雅停机回调。
+func unregister_upper_shutdown(callback: Callable) -> void:
+	_upper_shutdown_hooks.erase(callback)
 
 
 ## 获取当前 [FrameworkRuntime] 状态、模块启动耗时与前后台裁决诊断快照。
@@ -153,6 +168,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus != null and EventBus.scene_changed.is_connected(_on_scene_changed):
 		EventBus.scene_changed.disconnect(_on_scene_changed)
+	_upper_shutdown_hooks.clear()
 	_lifecycle.reset(get_tree())
 	if _runtime != null:
 		_runtime.dispose()
@@ -161,14 +177,27 @@ func _exit_tree() -> void:
 		_boot_result = null
 
 
+## 编辑器 F6 单场景独立运行保底：当主入口未抢占启动锁时自动拉起冷启提供器并绑定当前场景。
 func _ensure_standalone_bootstrap() -> void:
 	if _boot_done or _booting:
 		return
 	var current := get_tree().current_scene
-	var res := await bootstrap()
+	var res := await _run_standalone_boot_async()
 	if res.is_ok() and scene != null and scene.is_empty() and is_instance_valid(current) and current is BaseScene:
 		await scene.bind(current.scene_file_path, current as BaseScene)
 		_sync_top_scene_policy()
+
+
+## 优先通过配置的 BaseStandaloneBoot 提供器拉起完整冷启链，未配置时回退至纯框架内核启动。
+func _run_standalone_boot_async() -> Result:
+	var provider_path: String = str(ProjectSettings.get_setting(STANDALONE_BOOT_SETTING_KEY, "")).strip_edges()
+	if not provider_path.is_empty() and ResourceLoader.exists(provider_path):
+		var script_res: GDScript = ResourceLoader.load(provider_path) as GDScript
+		if script_res != null:
+			var instance: Object = script_res.new()
+			if instance is BaseStandaloneBoot:
+				return await (instance as BaseStandaloneBoot).run_standalone_async()
+	return await bootstrap()
 
 
 func _notification(what: int) -> void:
@@ -299,18 +328,31 @@ func _on_app_go_back() -> void:
 	EventBus.app_back_pressed.emit()
 
 
-## 优雅退出：等待异步落盘与逆序停机协议（`shutdown_async`）完成后退出进程。
+## 优雅退出：先按逆序执行上层业务停机钩子，再执行底座逆序落盘停机协议并退出进程。
 func _on_app_quit() -> void:
 	if _is_quitting:
 		return
 	_is_quitting = true
 	_log_info("Quit requested; running graceful shutdown...")
+	await _run_upper_shutdown_async()
 	if _runtime != null:
 		await _runtime.shutdown_async()
 		_runtime = null
 		_boot_done = false
 		_boot_result = null
 	get_tree().quit()
+
+
+## 按后进先出顺序执行全部已注册的上层前置停机回调并清空队列。
+func _run_upper_shutdown_async() -> void:
+	if _upper_shutdown_hooks.is_empty():
+		return
+	var hooks: Array[Callable] = _upper_shutdown_hooks.duplicate()
+	_upper_shutdown_hooks.clear()
+	for idx: int in range(hooks.size() - 1, -1, -1):
+		var cb: Callable = hooks[idx]
+		if cb.is_valid():
+			await cb.call()
 
 
 ## 系统低内存警告：清理非钉住资源池与视频预热流缓存。

@@ -91,7 +91,7 @@ static func derive_default_key(vpath: String, as_folder: bool) -> String:
 		var slash_idx: int = rest.find("/")
 		if slash_idx > 0:
 			trimmed = rest.substr(slash_idx + 1)
-	for prefix: String in ["src/features/", "src/assets/", "features/", "assets/", "src/"]:
+	for prefix: String in ["src/game/", "src/features/", "src/assets/", "game/", "features/", "assets/", "src/"]:
 		if trimmed.begins_with(prefix):
 			trimmed = trimmed.trim_prefix(prefix)
 			break

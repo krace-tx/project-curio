@@ -98,6 +98,8 @@ func _exit_tree() -> void:
 
 func dispose() -> void:
 	_disconnect_bus()
+	if _pipeline != null:
+		_pipeline.set_scene_injector(Callable())
 	if _post_nav_scope != null:
 		_post_nav_scope.dispose("SceneRouter disposed.")
 	for ticket: _NavTicket in _pending:
@@ -123,6 +125,18 @@ func set_asset_system(asset_system: BaseAssetSystem) -> void:
 
 func set_logger(logger: BaseFrameworkLogger) -> void:
 	_logger = logger
+
+
+## 注册场景入树后且在 _on_enter 前自动触发的依赖注入钩子，签名为 func(scene: BaseScene) -> void。
+func set_scene_injector(injector: Callable) -> void:
+	if _pipeline != null:
+		_pipeline.set_scene_injector(injector)
+
+
+## 清空已注册的场景前置依赖注入钩子。
+func clear_scene_injector() -> void:
+	if _pipeline != null:
+		_pipeline.set_scene_injector(Callable())
 
 
 ## 供诊断与单元测试读取当前栈级资产租约引用计数。

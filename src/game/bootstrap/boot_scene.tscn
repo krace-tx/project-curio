@@ -1,0 +1,196 @@
+[gd_scene format=3 uid="uid://m7ms316rsjvr"]
+
+[ext_resource type="Script" uid="uid://crh8nge07jdaq" path="res://src/game/bootstrap/boot_scene.gd" id="1_uqiic"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uqiic"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.14901961, 0.13725491, 0.12156863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27450982, 0.2509804, 0.21960784, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hwp84"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.21960784, 0.2, 0.1764706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32156864, 0.29411766, 0.25882354, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4x3pt"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.18431373, 0.16470589, 0.14509805, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32156864, 0.29411766, 0.25882354, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dkd0s"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.27058825, 0.24705882, 0.21568628, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.41960785, 0.38431373, 0.3372549, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cwon0"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.8980392, 0.72156864, 0.4117647, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8980392, 0.72156864, 0.4117647, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g15wn"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.8117647, 0.6313726, 0.32156864, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8117647, 0.6313726, 0.32156864, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eihfw"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.9372549, 0.7921569, 0.52156866, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9372549, 0.7921569, 0.52156866, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="BootScene" type="Node" unique_id=579301140]
+script = ExtResource("1_uqiic")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=347505934]
+layer = 20
+
+[node name="Stage" type="Control" parent="UI" unique_id=1189447114]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="UI/Stage" unique_id=285633093]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.99215686, 0.95686275, 0.8901961, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="UI/Stage" unique_id=958492888]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ErrorPanel" type="PanelContainer" parent="UI/Stage/CenterContainer" unique_id=1591294287]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_uqiic")
+
+[node name="ContentBox" type="VBoxContainer" parent="UI/Stage/CenterContainer/ErrorPanel" unique_id=649871456]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ErrorTitleLabel" type="Label" parent="UI/Stage/CenterContainer/ErrorPanel/ContentBox" unique_id=226646491]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99215686, 0.95686275, 0.8901961, 1)
+theme_override_font_sizes/font_size = 20
+text = "启动失败"
+
+[node name="ErrorDetailLabel" type="Label" parent="UI/Stage/CenterContainer/ErrorPanel/ContentBox" unique_id=1634078131]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(404, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8392157, 0.8039216, 0.7529412, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="UI/Stage/CenterContainer/ErrorPanel/ContentBox" unique_id=1983213155]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="QuitButton" type="Button" parent="UI/Stage/CenterContainer/ErrorPanel/ContentBox/ActionRow" unique_id=346460189]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8980392, 0.8666667, 0.81960785, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_hwp84")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_4x3pt")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dkd0s")
+text = "退出"
+
+[node name="RetryButton" type="Button" parent="UI/Stage/CenterContainer/ErrorPanel/ContentBox/ActionRow" unique_id=1117316261]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11764706, 0.105882354, 0.09411765, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_cwon0")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_g15wn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_eihfw")
+text = "重试"

@@ -70,16 +70,19 @@ SUFFIX_CLASS_RULES = (
 
 INTERFACE_OVERRIDES = {
     "execute",
+    "execute_async",
     "validate",
     "get_lock_key",
     "to_dict",
     "from_dict",
     "clone",
     "sanitize",
+    "initialize_async",
+    "shutdown_async",
 }
 
 RE_GD_EXTENDS = re.compile(r"^extends\s+([A-Za-z_][A-Za-z0-9_]*)")
-RE_STALE_PATH = re.compile(r"src/game/")
+RE_STALE_PATH = re.compile(r"src/(?:features|app)/")
 RE_GD_CLASS = re.compile(r"^class_name\s+([A-Za-z_][A-Za-z0-9_]*)")
 RE_GD_FUNC = re.compile(
     r"^(?P<indent>[ \t]*)(?:@abstract\s+|@rpc[^\s]*\s+|static\s+)*func\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\((?P<params>[^)]*)\)"
@@ -241,7 +244,7 @@ def _audit_gd_file(fp: Path, rel_path: str, findings: list[Finding]) -> FileMetr
                         dimension="comments",
                         rule="C05",
                         location=f"{rel_path}:{idx}",
-                        message="Stale legacy 'src/game/' path in comment",
+                        message="Stale legacy 'src/features/' or 'src/app/' path in comment",
                     )
                 )
             continue
@@ -301,9 +304,13 @@ def _audit_gd_file(fp: Path, rel_path: str, findings: list[Finding]) -> FileMetr
                     )
                 )
 
-    is_shell = fname.endswith(("_screen.gd", "_stage.gd", "_actor.gd")) or fname == "bootstrap_scene.gd"
+    is_shell = fname.endswith(("_screen.gd", "_scene.gd", "_stage.gd", "_actor.gd")) or fname in {
+        "boot_scene.gd",
+        "game_assembler.gd",
+        "game_manifest.gd",
+    }
     line_limit = 140 if is_shell else 220
-    if rel_path.startswith(("src/features/", "src/app/")) and fm.effective_lines > line_limit:
+    if rel_path.startswith("src/game/") and fm.effective_lines > line_limit:
         findings.append(
             Finding(
                 severity="P0" if is_shell else "P1",
@@ -371,7 +378,7 @@ def _audit_gd_file(fp: Path, rel_path: str, findings: list[Finding]) -> FileMetr
         fm.max_indent_depth = max(fm.max_indent_depth, max_ind)
 
         is_public = not name.startswith("_")
-        is_override = name in INTERFACE_OVERRIDES and (base_class == "GameCommand" or base_class.endswith(("Step", "Params", "Base")))
+        is_override = name in INTERFACE_OVERRIDES
         if is_public:
             fm.public_funcs += 1
             if has_doc:
@@ -420,7 +427,7 @@ def _audit_gd_file(fp: Path, rel_path: str, findings: list[Finding]) -> FileMetr
                     message=f"Coroutine '{name}()' uses await but lacks '_async' suffix",
                 )
             )
-        if not has_await and name.endswith("_async") and "@abstract" not in lines[ln - 1] and (ln < 2 or "@abstract" not in lines[ln - 2]):
+        if not has_await and name.endswith("_async") and not is_override and "@abstract" not in lines[ln - 1] and (ln < 2 or "@abstract" not in lines[ln - 2]):
             findings.append(
                 Finding(
                     severity="P2",
@@ -474,8 +481,16 @@ def _audit_gd_file(fp: Path, rel_path: str, findings: list[Finding]) -> FileMetr
             )
         )
 
-    is_dumb_view = "/ui/views/" in rel_path or "/stage/hud/" in rel_path or "/stage/visuals/" in rel_path
-    is_domain = rel_path.startswith("src/features/") and "/domain/" in rel_path
+    is_dumb_view = (
+        rel_path.startswith("src/game/widgets/")
+        or "/presentation/" in rel_path
+        or "/ui/views/" in rel_path
+        or "/hud/" in rel_path
+        or "/stage/visuals/" in rel_path
+    )
+    is_domain = rel_path.startswith("src/game/services/") or (
+        rel_path.startswith(("src/game/scenes/", "src/game/gameplay/")) and "/domain/" in rel_path
+    )
     for ln, cleaned in code_lines:
         if is_dumb_view and RE_VIEW_LEAK.search(cleaned):
             findings.append(

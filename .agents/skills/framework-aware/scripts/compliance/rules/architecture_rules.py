@@ -3,12 +3,11 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Dict, Set
 
-from ..context import MODULE_STRUCT_DIRS, WorkspaceContext
+from ..context import GAME_LAYER_FOLDERS, WorkspaceContext
 from ..models import RuleResult, Violation
 
 FRAMEWORK_LAYERS: Set[str] = {"core", "platform", "content", "media", "device", "systems", "runtime"}
@@ -41,24 +40,17 @@ FRAMEWORK_MODULE_ROOT_SCRIPTS: Dict[str, Set[str]] = {
     "systems/clock": {"clock_system.gd"},
     "systems/locale": {"localization_system.gd"},
 }
-APP_SUBDIRS: Set[str] = {"boot", "settings", "account", "session", "ui"}
-MODULE_DOMAIN_FOLDERS = ("core", "lobby", "meta", "gameplay", "content")
-MODULE_CONTAINER_DOMAINS = {"meta", "gameplay", "content"}
-SINGLE_MODULES = {"core", "lobby"}
-PACKED_DOMAINS = {"gameplay", "content"}
-MODULE_DOMAIN_PREFIXES = tuple(f"{d}_" for d in MODULE_DOMAIN_FOLDERS)
+GAME_LAYERS: Set[str] = set(GAME_LAYER_FOLDERS)
+SCENE_SUBLAYERS: Set[str] = {"controller", "presentation", "domain", "runtime"}
 
 
-def strip_module_prefix(mod_name: str) -> str:
-    for prefix in MODULE_DOMAIN_PREFIXES:
-        if mod_name.startswith(prefix) and len(mod_name) > len(prefix):
-            return mod_name[len(prefix) :]
-    return mod_name
-
-
-def module_asset_domain(mod_id: str) -> str:
-    """Resolve canonical asset subject token from module id, stripping chapter prefixes like ch1_."""
-    short = strip_module_prefix(mod_id)
+def module_asset_domain(bundle_name: str) -> str:
+    """Resolve canonical asset subject token from bundle id, stripping prefix tags like gameplay_ or ch1_."""
+    short = bundle_name
+    for prefix in ("gameplay_", "game_", "assets_"):
+        if short.startswith(prefix) and len(short) > len(prefix):
+            short = short[len(prefix) :]
+            break
     return re.sub(r"^ch\d+_", "", short)
 
 
@@ -80,168 +72,96 @@ def check_display_video_ui_decoupling(ctx: WorkspaceContext) -> RuleResult:
     return res
 
 
-def _dir_contains_module(directory: Path) -> bool:
-    for child in directory.iterdir():
-        if not child.is_dir() or child.name.startswith("."):
-            continue
-        if WorkspaceContext.is_module_dir(child):
-            return True
-        if _dir_contains_module(child):
-            return True
-    return False
-
-
-def _has_real_content(directory: Path) -> bool:
-    for fp in directory.rglob("*"):
-        if not fp.is_file():
-            continue
-        if fp.name in {".gitkeep", ".DS_Store", ".gdignore"} or fp.name.endswith((".uid", ".import")):
-            continue
-        if fp.name.startswith("_doc_") and fp.name.endswith(".md"):
-            continue
-        return True
-    return False
-
-
-def _validate_module_dir(
-    mod_dir: Path,
-    domain: str,
-    root: Path,
+def _validate_game_dir(
+    ctx: WorkspaceContext,
+    game_root: Path,
     re_snake: re.Pattern,
-    seen_pack_ids: dict,
     res: RuleResult,
 ) -> None:
-    rel_dir = mod_dir.relative_to(root).as_posix()
-    dir_name = mod_dir.name
-    if not re_snake.match(dir_name):
-        res.errors.append(Violation(location=rel_dir, message="Module directory name must be lowercase snake_case"))
-        return
-
-    if (mod_dir / "pack.json").is_file():
-        res.errors.append(
-            Violation(
-                location=f"{rel_dir}/pack.json",
-                message="Legacy pack.json is retired; configure groups in res://addressables/groups/",
-            )
-        )
-
-    allowed_doc = f"_doc_{dir_name}.md"
-    for child in sorted(mod_dir.iterdir()):
+    """Validate Level-2 closed architectural layers under src/game/ and root purity."""
+    for child in sorted(game_root.iterdir()):
         if child.name.startswith("."):
             continue
         if child.is_file():
-            is_allowed_root = (
-                child.name == allowed_doc
-                or child.name.endswith((".gd", ".gd.uid", ".tscn"))
-            )
-            if not is_allowed_root:
+            if child.name != "_doc_game.md" and not child.name.endswith(".uid"):
                 res.errors.append(
                     Violation(
-                        location=f"{rel_dir}/{child.name}",
-                        message=f"Unexpected root file in module (allowed: {allowed_doc}, *.gd, *.tscn)",
+                        location=f"src/game/{child.name}",
+                        message="Root of 'src/game/' may only contain '_doc_game.md' and the 8 standard layer directories",
                     )
                 )
             continue
-
-        if child.name not in MODULE_STRUCT_DIRS:
+        if child.name not in GAME_LAYERS:
             res.errors.append(
                 Violation(
-                    location=f"{rel_dir}/{child.name}",
-                    message=f"Non-standard module directory '{child.name}/' (allowed: {sorted(MODULE_STRUCT_DIRS)})",
+                    location=f"src/game/{child.name}",
+                    message=f"Unexpected directory inside 'src/game/'; allowed layers: {sorted(GAME_LAYERS)}",
                 )
             )
             continue
-
-        if child.name in {"api", "assets", "tables", "native"} and not _has_real_content(child):
-            res.errors.append(
-                Violation(
-                    location=f"{rel_dir}/{child.name}",
-                    message=f"Empty directory '{child.name}/' must not be pre-created without real files",
+        if child.name == "scenes":
+            _validate_scenes_layer(ctx, child, re_snake, res)
+        for sub_dir in ctx.iter_active_dirs(child):
+            if not re_snake.match(sub_dir.name):
+                res.errors.append(
+                    Violation(
+                        location=sub_dir.relative_to(ctx.root).as_posix(),
+                        message="Game subdirectory name must be lowercase snake_case",
+                    )
                 )
+    for req_layer in sorted(GAME_LAYERS):
+        if not (game_root / req_layer).is_dir():
+            res.errors.append(
+                Violation(location=f"src/game/{req_layer}", message=f"Missing required game layer 'src/game/{req_layer}/'")
             )
 
 
-def _validate_container_domain(
-    dom_dir: Path,
-    root: Path,
+def _validate_scenes_layer(
+    ctx: WorkspaceContext,
+    scenes_root: Path,
     re_snake: re.Pattern,
-    seen_pack_ids: dict,
     res: RuleResult,
 ) -> None:
-    """Validate Level-2 container domain folder under src/features/ and any Level-3 child modules."""
-    dom = dom_dir.name
-    expected_doc = f"_doc_{dom}.md"
-    for item in sorted(dom_dir.iterdir()):
+    """Validate 4-layer vertical scene package layout under src/game/scenes/<scene_name>/."""
+    for item in sorted(scenes_root.iterdir()):
         if item.name.startswith("."):
             continue
         if item.is_file():
-            if item.name != expected_doc and not item.name.endswith(".uid"):
+            if item.name != "_doc_scenes.md" and not item.name.endswith(".uid"):
                 res.errors.append(
                     Violation(
-                        location=f"src/features/{dom}/{item.name}",
-                        message=f"Container domain 'src/features/{dom}/' root may only hold '{expected_doc}' and child module folders",
-                    )
-                )
-        else:
-            _validate_module_dir(item, dom, root, re_snake, seen_pack_ids, res)
-
-
-def _validate_features_dir(
-    features_root: Path,
-    root: Path,
-    re_snake: re.Pattern,
-    seen_pack_ids: dict,
-    res: RuleResult,
-) -> None:
-    """Validate Level-2 domain closed set under src/features/."""
-    allowed_domains = set(MODULE_DOMAIN_FOLDERS)
-    for child in sorted(features_root.iterdir()):
-        if child.name.startswith("."):
-            continue
-        if child.is_file():
-            if child.name != "_doc_features.md" and not child.name.endswith(".uid"):
-                res.errors.append(
-                    Violation(
-                        location=f"src/features/{child.name}",
-                        message="Root of 'src/features/' may only contain '_doc_features.md' and Level-2 domain directories",
+                        location=f"src/game/scenes/{item.name}",
+                        message="Root of 'src/game/scenes/' may only contain '_doc_scenes.md' and '<scene_name>/' packages",
                     )
                 )
             continue
-        if child.name not in allowed_domains:
-            res.errors.append(
-                Violation(
-                    location=f"src/features/{child.name}",
-                    message=f"Unexpected directory inside 'src/features/'; allowed Level-2 domains: {sorted(allowed_domains)}",
+        scene_name = item.name
+        rel_scene = item.relative_to(ctx.root).as_posix()
+        if not re_snake.match(scene_name):
+            continue
+        allowed_doc = f"_doc_{scene_name}.md"
+        for sub in sorted(item.iterdir()):
+            if sub.name.startswith("."):
+                continue
+            if sub.is_file():
+                is_allowed_root_file = (
+                    sub.name == allowed_doc
+                    or sub.name.endswith((".gd", ".gd.uid", ".tscn"))
                 )
-            )
-            continue
-        if child.name in MODULE_CONTAINER_DOMAINS:
-            _validate_container_domain(child, root, re_snake, seen_pack_ids, res)
-        else:
-            _validate_module_dir(child, child.name, root, re_snake, seen_pack_ids, res)
-
-
-def _validate_app_dir(app_root: Path, res: RuleResult) -> None:
-    """Validate L1 src/app/ second-level skeleton directories and root living doc."""
-    allowed_files = {"_doc_app.md"}
-    for child in sorted(app_root.iterdir()):
-        if child.name.startswith("."):
-            continue
-        if child.is_dir():
-            if child.name not in APP_SUBDIRS:
+                if not is_allowed_root_file:
+                    res.errors.append(
+                        Violation(
+                            location=f"{rel_scene}/{sub.name}",
+                            message=f"Scene root '{rel_scene}/' may only hold '{allowed_doc}', entry '*.gd', and entry '*.tscn'",
+                        )
+                    )
+            elif sub.name not in SCENE_SUBLAYERS:
                 res.errors.append(
                     Violation(
-                        location=f"src/app/{child.name}",
-                        message=f"Unexpected subdirectory inside 'src/app/'; allowed: {sorted(APP_SUBDIRS)}",
+                        location=f"{rel_scene}/{sub.name}",
+                        message=f"Non-standard scene sublayer '{sub.name}/' (allowed: {sorted(SCENE_SUBLAYERS)}; co-locate sub-prefabs inside 'presentation/')",
                     )
                 )
-        elif child.name not in allowed_files and not child.name.endswith(".uid"):
-            res.errors.append(
-                Violation(
-                    location=f"src/app/{child.name}",
-                    message="Root of 'src/app/' may only contain '_doc_app.md' and standard subdirs",
-                )
-            )
 
 
 def _validate_framework_topology(fw_root: Path, res: RuleResult) -> None:
@@ -450,17 +370,17 @@ def _validate_assets_dir(ctx: WorkspaceContext, assets_root: Path, re_snake: re.
 
 
 def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
-    """R06: Enforce 6-domain + runtime framework layout and 5-domain template topology under src/{framework,app,assets,features,test}."""
+    """R06: Enforce 6-domain + runtime framework layout and topology under src/{framework,assets,game,test}."""
     res = RuleResult(
         rule_id="R06",
-        title="Framework 6-Domain & Template Topology",
-        pass_summary="6-domain framework layout and template topology under framework/app/assets/features/test verified",
-        fail_header="Framework 6-domain topology, template directory topology, or legacy path violation",
+        title="Framework 6-Domain & Game 8-Layer Topology",
+        pass_summary="6-domain framework layout and topology under framework/assets/game/test verified",
+        fail_header="Framework 6-domain topology, game 8-layer topology, or legacy path violation",
     )
 
     src_root = ctx.root / "src"
-    allowed_src_dirs: Set[str] = {"framework", "app", "assets", "features", "test"}
-    required_src_dirs: Set[str] = {"framework"}
+    allowed_src_dirs: Set[str] = {"framework", "assets", "game", "test"}
+    required_src_dirs: Set[str] = {"framework", "game"}
     if src_root.is_dir():
         for child in sorted(src_root.iterdir()):
             if child.name.startswith("."):
@@ -498,19 +418,14 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
         _validate_framework_topology(fw_root, res)
 
     re_snake = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
-    seen_pack_ids: dict = {}
-
-    app_root = src_root / "app"
-    if app_root.is_dir():
-        _validate_app_dir(app_root, res)
 
     assets_root = src_root / "assets"
     if assets_root.is_dir():
         _validate_assets_dir(ctx, assets_root, re_snake, res)
 
-    features_root = src_root / "features"
-    if features_root.is_dir():
-        _validate_features_dir(features_root, ctx.root, re_snake, seen_pack_ids, res)
+    game_root = src_root / "game"
+    if game_root.is_dir():
+        _validate_game_dir(ctx, game_root, re_snake, res)
 
     if src_root.is_dir():
         for dir_fp in ctx.iter_active_dirs(src_root):
@@ -522,19 +437,27 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
                     )
                 )
 
-    for sf in ctx.iter_files(prefixes=("src/app/", "src/features/", "src/test/"), exts=(".gd", ".tscn", ".tres")):
+    for sf in ctx.iter_files(prefixes=("src/game/", "src/test/"), exts=(".gd", ".tscn", ".tres")):
         if "/native/" in f"/{sf.rel_path}":
             res.errors.append(
                 Violation(location=sf.rel_path, message="Pure C++ 'native/' directory must not contain GDScript or Godot scene/resource files")
             )
-    for sf in ctx.iter_files(prefixes=("src/",), exts=(".gd", ".tscn", ".tres")):
-        if sf.ext == ".tscn" and "/domain/" in sf.rel_path and sf.rel_path.startswith(("src/app/", "src/features/")):
+    for sf in ctx.iter_files(prefixes=("src/game/services/", "src/game/composition/"), exts=(".tscn",)):
+        res.errors.append(
+            Violation(location=sf.rel_path, message="Forbidden .tscn scene inside headless 'services/' or 'composition/' directory")
+        )
+    for sf in ctx.iter_files(prefixes=("src/game/scenes/", "src/game/gameplay/"), exts=(".tscn",)):
+        if any(seg in sf.rel_path for seg in ("/controller/", "/domain/", "/runtime/")):
             res.errors.append(
-                Violation(location=sf.rel_path, message="Forbidden .tscn scene inside headless 'domain/' directory")
+                Violation(
+                    location=sf.rel_path,
+                    message="Forbidden .tscn inside 'controller/', 'domain/', or 'runtime/'; place root scene at package root and sub-prefabs in 'presentation/'",
+                )
             )
 
     re_legacy_res_path = re.compile(
-        r"res://src/(?:shared|game|resources|modules/(?:boot|hub|game)|framework/(?:contracts|infra|util|modules|servers|core/(?:utils|types|object|io)))/"
+        r"res://src/(?:shared|app|features|resources|modules/(?:boot|hub|game)|"
+        r"framework/(?:contracts|infra|util|modules|servers|core/(?:utils|types|object|io)))/"
     )
     for sf in ctx.iter_files(prefixes=("src/",), exts=(".gd", ".tscn", ".tres")):
         for ln, text in sf.code_lines:
@@ -547,15 +470,16 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
                 )
 
     re_legacy_dir = re.compile(
-        r"src/(?:shared/|modules/(?:boot|hub|game)/|game/(?:shared|features|bootstrap)/|"
+        r"src/(?:shared/|app/|features/|modules/(?:boot|hub|game)/|"
+        r"game/(?:shared|features|assembly|modules|domain|flows)/|"
         r"framework/(?:contracts|infra|util|modules|servers|core/(?:utils|types|object|io))/|"
         r"framework/[a-z0-9_]+/[a-z0-9_]+/impl/|framework/runtime/impl/)"
     )
     re_legacy_mvc = re.compile(
-        r"src/(?:game|modules|features|shared|app)/[A-Za-z0-9_/<>*]+/(service|services|presenter|presenters|entities)/"
+        r"src/game/[A-Za-z0-9_/<>*]+/(presenter|presenters|entities)/"
     )
     for sf in ctx.iter_files(
-        prefixes=("src/framework/", "src/app/", "src/assets/", "src/features/", "src/test/", "docs/"),
+        prefixes=("src/framework/", "src/assets/", "src/game/", "docs/"),
         exts=(".gd", ".md", ".tscn"),
     ):
         for ln, text in enumerate(sf.lines, start=1):
@@ -572,7 +496,7 @@ def check_five_layer_architecture(ctx: WorkspaceContext) -> RuleResult:
                 res.errors.append(
                     Violation(
                         location=f"{sf.rel_path}:{ln}",
-                        message=f"Legacy MVC/service path detected: {text.strip()}",
+                        message=f"Legacy presenter/entities path detected: {text.strip()}",
                     )
                 )
     return res
@@ -622,7 +546,7 @@ def check_module_dependency_manifests(ctx: WorkspaceContext) -> RuleResult:
 
 
 def check_facade_boundary_isolation(ctx: WorkspaceContext) -> RuleResult:
-    """R10: Block external references to any framework internal/ class from bootstrap, modules, or test."""
+    """R10: Block external references to any framework internal/ class from app, game, or test."""
     internal_symbols: Dict[str, str] = {}
     for res_path, cls_name in ctx.global_classes.items():
         if res_path.startswith("res://src/framework/") and "/internal/" in res_path:
@@ -638,7 +562,7 @@ def check_facade_boundary_isolation(ctx: WorkspaceContext) -> RuleResult:
         return res
 
     re_ident = re.compile(r"\b([A-Z][A-Za-z0-9_]*)\b")
-    for sf in ctx.iter_files(prefixes=("src/app/", "src/features/", "src/test/"), exts=(".gd",)):
+    for sf in ctx.iter_files(prefixes=("src/game/", "src/test/"), exts=(".gd",)):
         for ln, line in sf.code_lines:
             stripped = WorkspaceContext.strip_gd_strings(line)
             for m in re_ident.finditer(stripped):

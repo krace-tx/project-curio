@@ -11,7 +11,7 @@ extends RefCounted
 #region Mode & Policy Enums
 ## 目录拆分分组模式。
 enum GroupMode {
-	ARCHITECTURE = 0, ## 按 framework / assets / features 标准分层拓扑自动拆分
+	ARCHITECTURE = 0, ## 按 framework / assets / game 标准分层拓扑自动拆分
 	TOP_FOLDERS = 1,  ## 按扫描根下的一级子目录逐个建组
 	SUB_FOLDERS = 2,  ## 按扫描根下的二级子目录逐个建组
 	SINGLE_GROUP = 3, ## 将整个扫描根目录合并为单个分组
@@ -37,7 +37,13 @@ enum ContentOption {
 ## 架构模式下保留在隐式底包 base 中的共享资产子目录名。
 const _BASE_ASSET_BUNDLES: PackedStringArray = ["common", "ui"]
 
-## 架构模式下保留在隐式底包 base 中的基础业务域目录名。
+## 架构模式下保留在隐式底包 base 中的常驻业务层目录名。
+const _BASE_GAME_LAYERS: PackedStringArray = ["ui", "router", "services", "scenes", "widgets"]
+
+## 架构模式下强制留在隐式底包 base 中不单独建组的冷启与组合根子目录名。
+const _BOOT_PINNED_GAME_LAYERS: PackedStringArray = ["bootstrap", "composition"]
+
+## 架构模式下保留在隐式底包 base 中的旧版切片基础域目录名，供历史实验室切片兼容。
 const _BASE_FEATURE_DOMAINS: PackedStringArray = ["core", "lobby"]
 
 ## 架构模式下按二级子模块拆包的业务容器域目录名。
@@ -161,6 +167,33 @@ static func _scan_arch_domain_pair(
 		var bundle_dir: String = assets_dir + bundle + "/"
 		_try_register_folder_group(r_planned, gid, bundle_dir, key_pref, [bundle], bundle_local, content_opt)
 
+	var game_dir: String = base_dir + "game/"
+	for layer: String in _list_subdirs(game_dir):
+		if _BOOT_PINNED_GAME_LAYERS.has(layer):
+			continue
+		var layer_dir: String = game_dir + layer + "/"
+		if layer == "gameplay":
+			for mode_name: String in _list_subdirs(layer_dir):
+				var is_core_mode: bool = (mode_name == "core")
+				var mode_local: bool = (
+					location_opt == LocationOption.LOCAL
+					or (location_opt == LocationOption.AUTO and is_core_mode)
+				)
+				var mode_dir: String = layer_dir + mode_name + "/"
+				_try_register_folder_group(
+					r_planned, "gameplay_" + mode_name, mode_dir, "gameplay/" + mode_name, ["gameplay", mode_name], mode_local, content_opt
+				)
+		else:
+			var layer_local: bool = (
+				location_opt == LocationOption.LOCAL
+				or (location_opt == LocationOption.AUTO and _BASE_GAME_LAYERS.has(layer))
+			)
+			var ggid: String = "game_" + layer
+			var gkey: String = (slice_prefix + "/" + layer) if (not slice_prefix.is_empty() and r_planned.has(ggid)) else layer
+			_try_register_folder_group(
+				r_planned, ggid, layer_dir, gkey, ["game", layer], layer_local, content_opt
+			)
+
 	var features_dir: String = base_dir + "features/"
 	for domain: String in _list_subdirs(features_dir):
 		var is_base_domain: bool = _BASE_FEATURE_DOMAINS.has(domain)
@@ -193,7 +226,10 @@ static func _scan_test_slice(
 ) -> void:
 	if _SKIP_DIRS.has(sub_name):
 		return
-	if DirAccess.dir_exists_absolute(slice_dir + "assets") and DirAccess.dir_exists_absolute(slice_dir + "features"):
+	if DirAccess.dir_exists_absolute(slice_dir + "assets") and (
+		DirAccess.dir_exists_absolute(slice_dir + "game")
+		or DirAccess.dir_exists_absolute(slice_dir + "features")
+	):
 		_scan_arch_domain_pair(slice_dir, sub_name, location_opt, content_opt, r_planned)
 		return
 

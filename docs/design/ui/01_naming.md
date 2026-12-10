@@ -140,8 +140,8 @@ Namespace     := Core | {ModulePascal} | Asset
 
 | 命名空间 | 含义 | Godot 落点 |
 | :--- | :--- | :--- |
-| `Core/` | 跨模块零业务通用控件 | `src/features/core/widgets/<kind>/` |
-| `{ModulePascal}/` | 模块私有组件，等于模块目录名 PascalCase | `src/features/<domain>/<mod>/views/<unit>/` |
+| `Core/` | 跨模块零业务通用控件或复用业务组件 | `src/game/ui/` 或 `src/game/widgets/<kind>/` |
+| `{ModulePascal}/` | 页面私有组件，等于场景子目录名 PascalCase | `src/game/scenes/<scene>/presentation/<unit>/` |
 | `Asset/` | 切图与材质母组件，名称为资产文件 ID | `src/assets/<domain>/<media>/` |
 
 - Figma 命名空间必须与 Godot 模块目录一致：大厅模块目录为 `lobby`，Figma 使用 `Lobby/`，不使用 `Home/`。
@@ -173,7 +173,7 @@ Namespace     := Core | {ModulePascal} | Asset
 | GDScript 字段 | `_` + snake_case | `_continue_button` | — |
 | 场景与脚本文件 | 模块前缀 + snake_case | — | `lobby_menu_item_button.tscn` / `.gd` |
 | `class_name` | 模块前缀 + PascalCase | — | `LobbyMenuItemButton` |
-| 所在目录 | `views/<subject 首词 snake>/` | — | `views/menu_item/` |
+| 所在目录 | `presentation/<subject 首词 snake>/` | — | `presentation/menu_item/` |
 
 ```gdscript
 @onready var _continue_button: LobbyMenuItemButton = %ContinueButton
